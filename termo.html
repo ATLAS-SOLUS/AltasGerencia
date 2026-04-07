@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Termos de Uso</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+        
+        /* Estilos para o documento parecer oficial */
+        .doc-content h2 { color: #001e40; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 1.125rem; margin-top: 1.5rem; margin-bottom: 0.5rem; }
+        .doc-content p { color: #43474f; font-family: 'Inter', sans-serif; font-size: 0.875rem; line-height: 1.6; margin-bottom: 1rem; }
+        .doc-content ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; color: #43474f; font-size: 0.875rem; }
+        .doc-content li { margin-bottom: 0.25rem; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low relative">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm">Configurações e Segurança</span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Termos de Uso e Privacidade</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="window.print()" class="bg-primary/10 text-primary px-4 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[18px]">print</span> Imprimir Documento
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto">
+            
+            <div class="max-w-4xl mx-auto bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-md overflow-hidden">
+                
+                <div class="bg-primary p-8 text-center text-on-primary">
+                    <span class="material-symbols-outlined text-5xl mb-2 text-[#3ce36a]">gavel</span>
+                    <h1 class="font-headline text-3xl font-bold uppercase tracking-wider mb-2">Termos e Condições de Uso</h1>
+                    <p class="text-sm font-medium opacity-80">Software de Gestão e Business Intelligence - Atlas Gerência</p>
+                </div>
+
+                <div class="p-10 doc-content bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjZmZmIi8+CjxwYXRoIGQ9Ik0xIDFoMnYySDF6IiBmaWxsPSIjZjhmOWZhIi8+Cjwvc3ZnPg==')]">
+                    
+                    <div class="mb-8 border-l-4 border-l-primary pl-4 bg-surface-container-high/30 py-3 pr-3 rounded-r-md">
+                        <p class="mb-0 font-bold">Última atualização: 25 de Março de 2026.</p>
+                        <p class="mb-0 text-xs">Ao acessar e utilizar o sistema Atlas Gerência, o utilizador concorda integralmente com as condições descritas neste documento.</p>
+                    </div>
+
+                    <h2>1. Aceitação dos Termos</h2>
+                    <p>O presente documento estabelece as condições de uso do sistema corporativo <strong>Atlas Gerência</strong>, doravante denominado "Software", desenvolvido e mantido pela <strong>Atlas Lab</strong>. A utilização da plataforma por parte de diretores, gestores, recepcionistas ou qualquer outro colaborador implica a aceitação automática e irrevogável de todas as diretrizes aqui impostas.</p>
+
+                    <h2>2. Confidencialidade e Sigilo Médico</h2>
+                    <p>O Software processa e armazena informações sensíveis relacionadas a operações laboratoriais, incluindo, mas não se limitando a:</p>
+                    <ul>
+                        <li>Dados demográficos de pacientes (nome, idade, sexo).</li>
+                        <li>Informações financeiras e de convénios de saúde.</li>
+                        <li>Histórico de exames, requisições médicas e informações de caráter clínico.</li>
+                    </ul>
+                    <p>É expressamente <strong>proibido</strong> o compartilhamento, extração não autorizada, venda ou divulgação destes dados a terceiros. O utilizador compromete-se a manter o sigilo absoluto, sob pena de responsabilização cível e criminal.</p>
+
+                    <h2>3. Proteção de Dados (LGPD)</h2>
+                    <p>O Atlas Gerência opera em conformidade com a <strong>Lei Geral de Proteção de Dados Pessoais (LGPD - Lei nº 13.709/2018)</strong>. O acesso aos dados é monitorizado e os níveis de permissão são geridos pelo administrador do sistema. As informações extraídas via API do servidor "Bioteste Inline" são processadas em ambiente seguro e utilizadas exclusivamente para fins de Business Intelligence (BI) e melhoria da gestão laboratorial.</p>
+
+                    <h2>4. Propriedade Intelectual</h2>
+                    <p>Todos os direitos sobre o código-fonte, layout, logotipos, marcas, algoritmos de cálculo financeiro e lógicas de estruturação visual pertencem exclusivamente à <strong>Atlas Lab</strong>. A engenharia reversa, cópia, modificação ou redistribuição do Software, seja parcial ou total, constitui violação de direitos autorais.</p>
+
+                    <h2>5. Credenciais de Acesso</h2>
+                    <p>O acesso ao sistema é pessoal e intransferível. O utilizador é o único responsável pela guarda e segurança da sua senha (Login). A Atlas Lab não se responsabiliza por invasões ou vazamentos de dados decorrentes do compartilhamento de credenciais ou do uso de senhas fracas por parte dos utilizadores cadastrados no banco de dados.</p>
+
+                    <h2>6. Limitação de Responsabilidade</h2>
+                    <p>O Software foi desenvolvido para fornecer estimativas precisas de gestão, projeções financeiras (pré-faturamento) e estatísticas de volume de atendimento. No entanto, os dados gerados dependem da qualidade da informação inserida no servidor principal. A Atlas Lab não se responsabiliza por decisões financeiras, operacionais ou médicas tomadas com base em relatórios não aferidos com o setor contabilístico oficial da clínica.</p>
+
+                    <h2>7. Atualizações do Sistema e dos Termos</h2>
+                    <p>A Atlas Lab reserva-se o direito de atualizar o Software (inclusão de novas rotas de API, alteração de layout) e modificar estes Termos de Uso a qualquer momento, com o objetivo de adaptar a ferramenta a inovações tecnológicas ou novas exigências legais.</p>
+
+                    <div class="mt-12 pt-8 border-t border-outline-variant/30 text-center">
+                        <p class="font-bold text-on-surface mb-6">Cachoeiro de Itapemirim - ES, Brasil<br><span class="font-normal text-sm">25 de Março de 2026</span></p>
+                        
+                        <div class="inline-block">
+                            <div class="border-b border-on-surface-variant/50 w-64 mx-auto mb-2"></div>
+                            <h3 class="font-headline font-bold text-primary">Atlas Lab</h3>
+                            <p class="text-xs text-on-surface-variant uppercase tracking-widest">Desenvolvimento e Inovação</p>
+                        </div>
+                    </div>
+
+                </div>
+                
+                <div class="bg-surface-container-low p-4 flex justify-center border-t border-outline-variant/30">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">verified</span> Documento Oficial do Sistema
+                    </p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        window.onload = () => {
+            const savedUserStr = localStorage.getItem('atlas_logged_user');
+            if (!savedUserStr) { window.location.replace('index.html'); return; }
+        };
+    </script>
+</body>
+</html>

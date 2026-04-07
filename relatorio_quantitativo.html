@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Simulador de Preços</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                        "warning": "#eab308", "bi-accent": "#0ea5e9", "bi-purple": "#8b5cf6"
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low relative">
+        <!-- HEADER -->
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-4 flex justify-between items-center z-10 shadow-sm flex-shrink-0">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-on-primary uppercase tracking-widest bg-bi-purple px-2 py-0.5 rounded-sm flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">calculate</span> Simulador B.I.
+                    </span>
+                    <span id="badge-status" class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm transition-colors">
+                        Aguardando leitura de arquivos...
+                    </span>
+                </div>
+                <h1 class="font-headline text-xl font-bold text-on-surface tracking-tight">Simulador de Faturamento — Particular vs Todas as Tabelas</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="carregarArquivos()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2 shadow-md">
+                    <span class="material-symbols-outlined text-[16px]">folder_open</span> Recarregar Tabelas
+                </button>
+            </div>
+        </header>
+
+        <!-- LAYOUT PRINCIPAL -->
+        <div class="flex-grow flex overflow-hidden">
+
+            <!-- SIDEBAR -->
+            <aside class="w-72 flex-shrink-0 flex flex-col gap-4 p-4 border-r border-outline-variant/30 bg-surface-container-lowest overflow-y-auto">
+
+                <!-- Qtd Pacientes -->
+                <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/30 border-t-4 border-t-primary">
+                    <h3 class="text-[11px] font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">group</span> Projeção de Pacientes
+                    </h3>
+                    <input type="number" id="input-pacientes" value="100" min="1" onchange="calcularCenario()"
+                        class="w-full bg-surface-container-lowest px-4 py-2 text-xl font-bold text-primary rounded-md border border-outline-variant focus:border-bi-purple outline-none transition-colors">
+                </div>
+
+                <!-- Busca e Seleção de Exames -->
+                <div class="bg-surface-container-low p-4 rounded-xl border border-outline-variant/30 flex flex-col flex-grow">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="text-[11px] font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">science</span> Seleção de Exames
+                        </h3>
+                        <button onclick="limparCarrinho()" class="text-[10px] font-bold uppercase tracking-widest bg-error/10 text-error px-2 py-1 rounded hover:bg-error/20 transition-colors">
+                            Limpar
+                        </button>
+                    </div>
+
+                    <div class="relative mb-2">
+                        <input type="text" id="busca-exame" placeholder="Buscar por código ou nome..."
+                            onkeyup="filtrarBusca()"
+                            class="w-full bg-surface-container-lowest px-3 py-2 text-sm rounded-md border border-outline-variant focus:border-primary outline-none pl-9">
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">search</span>
+                    </div>
+
+                    <div class="flex justify-between items-center mb-1 px-1">
+                        <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest" id="contador-busca">0 disponíveis</span>
+                        <button onclick="adicionarTodosDaBusca()" class="text-[10px] font-bold text-bi-accent uppercase hover:underline flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[12px]">playlist_add</span> Adicionar Visíveis
+                        </button>
+                    </div>
+
+                    <div class="overflow-y-auto border border-outline-variant/20 rounded-md p-1 bg-surface-container-lowest h-48" id="lista-busca"></div>
+
+                    <div class="mt-3 border-t border-outline-variant/30 pt-3">
+                        <h4 class="text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-2 flex justify-between">
+                            Exames no Cenário
+                            <span id="contador-carrinho" class="bg-primary text-on-primary px-2 rounded-full">0</span>
+                        </h4>
+                        <div id="carrinho-exames" class="space-y-1 max-h-40 overflow-y-auto">
+                            <p class="text-xs text-on-surface-variant italic text-center py-3">Nenhum exame selecionado.</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ÁREA PRINCIPAL -->
+            <div class="flex-grow flex flex-col overflow-y-auto p-4 gap-4">
+
+                <!-- KPI GRID — Todas as tabelas -->
+                <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-sm p-4">
+                    <h3 class="text-[11px] font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-[16px]">payments</span>
+                        Faturamento por Tabela
+                        <span class="text-on-surface-variant font-normal normal-case tracking-normal">(<span id="label-pacientes-kpi">100</span> pacientes)</span>
+                    </h3>
+                    <div id="kpi-todas-tabelas" class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));"></div>
+                </div>
+
+                <!-- GRÁFICOS -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+
+                    <!-- Receita Projetada -->
+                    <div class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col">
+                        <h3 class="text-[11px] font-bold text-primary uppercase tracking-wider mb-3 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px]">bar_chart</span> Receita Projetada por Tabela
+                        </h3>
+                        <div class="relative w-full" style="height: 280px;">
+                            <canvas id="graficoReceita" role="img" aria-label="Faturamento projetado por tabela"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Ponto de Equilíbrio -->
+                    <div class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm border-l-4 border-l-bi-purple flex flex-col">
+                        <h3 class="text-[11px] font-bold text-primary uppercase tracking-wider mb-1 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[16px] text-bi-purple">balance</span> Ponto de Equilíbrio (Volume)
+                        </h3>
+                        <p class="text-[10px] text-on-surface-variant mb-3 font-bold">Quantos pacientes preciso para igualar ao Particular?</p>
+                        <div class="relative w-full flex-grow" id="wrap-volume" style="min-height: 280px;">
+                            <canvas id="graficoVolume" role="img" aria-label="Pacientes necessários por convênio para igualar faturamento particular"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        const formatBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        let examesDB = {};
+        let tabelasDisponiveis = [];
+        let carrinho = [];
+        let examesVisiveisNaBusca = [];
+
+        let chartReceita = null;
+        let chartVolume = null;
+
+        // Paleta de cores por ordem de tabela
+        const CORES_TABELAS = [
+            '#001e40', // particular — azul escuro
+            '#0ea5e9', // unimed — azul claro
+            '#3ce36a', // especial — verde
+            '#8b5cf6', // desconto — roxo
+            '#eab308', // saobernador — amarelo
+            '#f97316', // sus_central — laranja
+            '#e11d48', // samp — vermelho
+            '#06b6d4', // geap — ciano
+            '#84cc16', // cim — lima
+        ];
+
+        window.onload = () => {
+            const savedUserStr = localStorage.getItem('atlas_logged_user');
+            if (!savedUserStr) { window.location.replace('index.html'); return; }
+            carregarArquivos();
+        };
+
+        // ========================================================
+        // FUNÇÕES ROBUSTAS DE LEITURA LOCAL (Electron)
+        // ========================================================
+        function normalizarCaminhoArquivo(filePath) {
+            if (!filePath) return '';
+            let finalPath = decodeURIComponent(filePath);
+            if (process.platform === 'win32' && finalPath.startsWith('/')) {
+                finalPath = finalPath.slice(1);
+            }
+            return finalPath;
+        }
+
+        function obterPastasBase(path) {
+            const bases = new Set();
+            try { bases.add(normalizarCaminhoArquivo(path.dirname(window.location.pathname || ''))); } catch (_) {}
+            try { bases.add(normalizarCaminhoArquivo(__dirname)); } catch (_) {}
+            try { bases.add(normalizarCaminhoArquivo(process.cwd())); } catch (_) {}
+            try { bases.add(normalizarCaminhoArquivo(path.dirname(process.execPath))); } catch (_) {}
+            try { bases.add(normalizarCaminhoArquivo(path.dirname(require.main?.filename || ''))); } catch (_) {}
+            return Array.from(bases).filter(Boolean);
+        }
+
+        function rastrearArquivo(fs, path, nomeArquivo) {
+            const bases = obterPastasBase(path);
+            const candidatos = [];
+            bases.forEach(base => {
+                [
+                    base,
+                    path.join(base, 'Json_tabelas'),
+                    path.join(base, 'json_tabelas'),
+                    path.join(base, 'JSON_TABELAS'),
+                    path.join(base, 'json'),
+                    path.join(base, 'tabelas'),
+                    path.join(base, 'dados'),
+                    path.join(base, 'arquivos')
+                ].forEach(pasta => candidatos.push(path.join(pasta, nomeArquivo)));
+            });
+            for (const caminho of candidatos) {
+                if (fs.existsSync(caminho)) return caminho;
+            }
+            console.warn('Arquivo não localizado:', nomeArquivo, 'Locais testados:', candidatos);
+            return null;
+        }
+
+        function parseJsonFlexivel(conteudo) {
+            let texto = String(conteudo || '').replace(/^﻿/, '').trim();
+            if (!texto) return [];
+            try {
+                return JSON.parse(texto);
+            } catch (_) {
+                try {
+                    return JSON.parse(`[${texto.replace(/,\s*$/, '')}]`);
+                } catch (erro2) {
+                    const saneado = texto
+                        .replace(/^\s*,+/, '')
+                        .replace(/,\s*$/, '')
+                        .replace(/}\s*,\s*{/g, '},{');
+                    return JSON.parse(`[${saneado}]`);
+                }
+            }
+        }
+
+        // ========================================================
+        // 1. LEITURA DE ARQUIVOS USANDO ELECTRON E RASTREADOR
+        // ========================================================
+        function carregarArquivos() {
+            const badge = document.getElementById('badge-status');
+            badge.innerText = 'Rastreando arquivos...';
+            badge.className = 'text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm transition-colors';
+
+            try {
+                const fs = require('fs');
+                const path = require('path');
+
+                let htmlPath = window.location.pathname;
+                if (process.platform === 'win32' && htmlPath.startsWith('/')) {
+                    htmlPath = htmlPath.slice(1);
+                }
+                htmlPath = decodeURIComponent(htmlPath);
+                const dirPath = path.dirname(htmlPath);
+                console.log('Base HTML:', dirPath, 'CWD:', process.cwd(), '__dirname:', __dirname);
+
+                const arquivosParaLer = [
+                    { id: 'particular',   nome: 'Tabela Particular',  arquivo: 'particular.json' },
+                    { id: 'especial',     nome: 'Desconto Especial',   arquivo: 'tabela desconto especial.json' },
+                    { id: 'desconto',     nome: 'Tabela Desconto 1',   arquivo: 'tabela desconto (1).json' },
+                    { id: 'unimed',       nome: 'Unimed',              arquivo: 'unimed.json' },
+                    { id: 'saobernador',  nome: 'São Bernardo',        arquivo: 'saobernador.json' },
+                    { id: 'sus_central',  nome: 'SUS Central',         arquivo: 'sus central.json' },
+                    { id: 'samp',         nome: 'Samp',                arquivo: 'samp.json' },
+                    { id: 'geap',         nome: 'Geap',                arquivo: 'geap.json' },
+                    { id: 'cim',          nome: 'CIM Polo Sul',        arquivo: 'cim Polo Sul.json' }
+                ];
+
+                examesDB = {};
+                tabelasDisponiveis = [];
+                let arquivosComErro = [];
+
+                arquivosParaLer.forEach(tabela => {
+                    const caminhoFicheiro = rastrearArquivo(fs, path, tabela.arquivo);
+
+                    if (caminhoFicheiro) {
+                        try {
+                            let conteudo = fs.readFileSync(caminhoFicheiro, 'utf-8');
+                            let objetoBruto = parseJsonFlexivel(conteudo);
+                            let arrayDeExames = [];
+
+                            if (Array.isArray(objetoBruto)) {
+                                arrayDeExames = objetoBruto;
+                            } else if (objetoBruto && objetoBruto.dados && Array.isArray(objetoBruto.dados)) {
+                                arrayDeExames = objetoBruto.dados;
+                            } else if (objetoBruto && objetoBruto.registros && Array.isArray(objetoBruto.registros)) {
+                                arrayDeExames = objetoBruto.registros;
+                            } else if (typeof objetoBruto === 'object') {
+                                arrayDeExames = [objetoBruto];
+                            }
+
+                            tabelasDisponiveis.push(tabela);
+
+                            arrayDeExames.forEach(item => {
+                                const cod = item.TITA_Anal || item.codigo || item.TITA_Codi;
+                                const preco = parseFloat(item.TI_PrezTota || item.TI_Prez) || 0;
+
+                                if (cod && preco > 0) {
+                                    if (!examesDB[cod]) {
+                                        examesDB[cod] = {
+                                            codigo: cod,
+                                            nome: item.Anal ? item.Anal.replace(/\*/g, '').trim() : 'Desconhecido',
+                                            precos: {}
+                                        };
+                                    }
+                                    examesDB[cod].precos[tabela.id] = preco;
+                                }
+                            });
+                        } catch (err) {
+                            arquivosComErro.push(tabela.arquivo);
+                            console.error(`Erro ao processar JSON: ${tabela.arquivo}`, err);
+                        }
+                    } else {
+                        console.warn(`Aviso: Arquivo não encontrado: ${tabela.arquivo}`);
+                    }
+                });
+
+                if (tabelasDisponiveis.length === 0) {
+                    throw new Error("Nenhum arquivo JSON foi encontrado. O Rastreador verificou a raiz e as subpastas.");
+                }
+
+                if (arquivosComErro.length > 0) {
+                    alert(`Aviso: Os ficheiros abaixo têm erros de formatação JSON e foram ignorados:\n\n${arquivosComErro.join('\n')}`);
+                }
+
+                badge.innerText = `${tabelasDisponiveis.length} Tabelas Carregadas`;
+                badge.className = 'text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm transition-colors bg-[#3ce36a]/20 text-[#003c13]';
+
+                renderizarListaDeBusca();
+                renderizarCarrinho();
+                calcularCenario();
+
+            } catch (erro) {
+                console.error("Falha grave na leitura:", erro);
+                badge.innerText = 'Erro de Leitura';
+                badge.className = 'text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-sm transition-colors bg-error/20 text-error';
+                alert(erro.message);
+            }
+        }
+
+        // ========================================================
+        // 2. BUSCA INTELIGENTE DE EXAMES
+        // ========================================================
+        function removerAcentos(str) {
+            return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+        }
+
+        function renderizarListaDeBusca(filtro = '') {
+            const container = document.getElementById('lista-busca');
+            const termoBusca = removerAcentos(filtro);
+
+            let html = '';
+            let count = 0;
+            examesVisiveisNaBusca = [];
+
+            for (let codigo in examesDB) {
+                const ex = examesDB[codigo];
+                const stringExame = removerAcentos(`${ex.codigo} ${ex.nome}`);
+                const precoBase = ex.precos['particular'] || 0;
+
+                if (stringExame.includes(termoBusca)) {
+                    if (!carrinho.includes(codigo)) {
+                        examesVisiveisNaBusca.push(codigo);
+                        html += `
+                            <div class="flex justify-between items-center bg-surface-container-lowest p-2 rounded border border-outline-variant/30 mb-1 hover:border-primary transition-colors cursor-pointer group" onclick="adicionarAoCarrinho('${codigo}')">
+                                <div class="overflow-hidden">
+                                    <span class="text-[11px] font-bold text-primary block truncate group-hover:text-bi-accent transition-colors">${ex.codigo} - ${ex.nome}</span>
+                                    <span class="text-[10px] text-on-surface-variant font-mono">Part: ${formatBRL.format(precoBase)}</span>
+                                </div>
+                                <span class="material-symbols-outlined text-[18px] text-bi-accent opacity-30 group-hover:opacity-100 transition-opacity">add_circle</span>
+                            </div>
+                        `;
+                        count++;
+                    }
+                }
+                if (count >= 300) break;
+            }
+
+            if (count === 0) {
+                html = '<p class="text-xs text-center py-4 text-on-surface-variant">Nenhum exame disponível encontrado.</p>';
+            } else if (count >= 300) {
+                html += '<p class="text-[10px] text-center text-warning mt-2 italic font-bold">Mostrando 300 itens. Digite mais letras para refinar.</p>';
+            }
+
+            container.innerHTML = html;
+            document.getElementById('contador-busca').innerText = `${count} disponíveis`;
+        }
+
+        function filtrarBusca() { renderizarListaDeBusca(document.getElementById('busca-exame').value); }
+
+        // ========================================================
+        // 3. AÇÕES DO CARRINHO
+        // ========================================================
+        function adicionarAoCarrinho(codigo) {
+            if (!carrinho.includes(codigo)) {
+                carrinho.push(codigo);
+                document.getElementById('busca-exame').value = '';
+                renderizarListaDeBusca();
+                renderizarCarrinho();
+                calcularCenario();
+            }
+        }
+
+        function adicionarTodosDaBusca() {
+            if (examesVisiveisNaBusca.length === 0) return;
+            examesVisiveisNaBusca.forEach(codigo => {
+                if (!carrinho.includes(codigo)) carrinho.push(codigo);
+            });
+            document.getElementById('busca-exame').value = '';
+            renderizarListaDeBusca();
+            renderizarCarrinho();
+            calcularCenario();
+        }
+
+        function removerDoCarrinho(codigo) {
+            carrinho = carrinho.filter(c => c !== codigo);
+            renderizarListaDeBusca(document.getElementById('busca-exame').value);
+            renderizarCarrinho();
+            calcularCenario();
+        }
+
+        function limparCarrinho() {
+            carrinho = [];
+            document.getElementById('busca-exame').value = '';
+            renderizarListaDeBusca();
+            renderizarCarrinho();
+            calcularCenario();
+        }
+
+        function renderizarCarrinho() {
+            const container = document.getElementById('carrinho-exames');
+            document.getElementById('contador-carrinho').innerText = carrinho.length;
+            container.innerHTML = '';
+
+            if (carrinho.length === 0) {
+                container.innerHTML = '<p class="text-xs text-on-surface-variant italic text-center py-3">Nenhum exame selecionado.</p>';
+                return;
+            }
+
+            carrinho.forEach(codigo => {
+                const ex = examesDB[codigo];
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-primary/5 p-2 rounded border border-primary/20 hover:bg-error/5 group transition-colors">
+                        <div class="truncate w-[80%]">
+                            <span class="text-[11px] font-bold text-primary block truncate">${ex.codigo} - ${ex.nome}</span>
+                        </div>
+                        <button onclick="removerDoCarrinho('${codigo}')" class="text-on-surface-variant hover:text-error hover:scale-110 transition-all">
+                            <span class="material-symbols-outlined text-[18px]">delete</span>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        // ========================================================
+        // 4. MOTOR DO B.I. — CÁLCULO COM TODAS AS TABELAS
+        // ========================================================
+        function calcularCenario() {
+            const qtdPacientes = parseInt(document.getElementById('input-pacientes').value) || 0;
+            document.getElementById('label-pacientes-kpi').innerText = qtdPacientes;
+
+            // Soma preço de cada tabela para os exames no carrinho
+            const somasPorTabela = {};
+            tabelasDisponiveis.forEach(t => { somasPorTabela[t.id] = 0; });
+
+            carrinho.forEach(codigo => {
+                const ex = examesDB[codigo];
+                tabelasDisponiveis.forEach(t => {
+                    somasPorTabela[t.id] += ex.precos[t.id] || 0;
+                });
+            });
+
+            const fatPart = somasPorTabela['particular'] * qtdPacientes;
+
+            // ---- KPI Cards ----
+            const kpiContainer = document.getElementById('kpi-todas-tabelas');
+            kpiContainer.innerHTML = '';
+
+            tabelasDisponiveis.forEach((tab, i) => {
+                const fat = somasPorTabela[tab.id] * qtdPacientes;
+                const pct = fatPart > 0 ? ((fat - fatPart) / fatPart) * 100 : 0;
+                const isBase = tab.id === 'particular';
+                const cor = CORES_TABELAS[i] || '#888';
+
+                let diffHtml = '';
+                if (isBase) {
+                    diffHtml = `<p class="text-[10px] font-bold text-[#003c13] mt-1">Referência 100%</p>`;
+                } else if (fatPart === 0 || carrinho.length === 0) {
+                    diffHtml = `<p class="text-[10px] text-on-surface-variant mt-1">—</p>`;
+                } else if (pct < 0) {
+                    diffHtml = `<p class="text-[10px] font-bold text-error mt-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">trending_down</span>
+                        ${pct.toFixed(1)}% vs Particular
+                    </p>`;
+                } else {
+                    diffHtml = `<p class="text-[10px] font-bold text-[#003c13] mt-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">trending_up</span>
+                        +${pct.toFixed(1)}% vs Particular
+                    </p>`;
+                }
+
+                kpiContainer.innerHTML += `
+                    <div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant/30 border-l-4 flex flex-col justify-between" style="border-left-color: ${cor};">
+                        <div>
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest truncate" title="${tab.nome}">${tab.nome}</p>
+                        </div>
+                        <div class="mt-2">
+                            <p class="text-lg font-headline font-bold" style="color: ${cor};">${formatBRL.format(fat)}</p>
+                            ${diffHtml}
+                        </div>
+                    </div>
+                `;
+            });
+
+            // ---- Dados para gráficos ----
+            const nomes       = tabelasDisponiveis.map(t => t.nome);
+            const faturamentos = tabelasDisponiveis.map(t => somasPorTabela[t.id] * qtdPacientes);
+            const bgColors    = tabelasDisponiveis.map((t, i) => CORES_TABELAS[i] || '#888');
+
+            // Ponto de equilíbrio: quantos pacientes do convênio X = receita base (particular)
+            const volumes = tabelasDisponiveis.map((t, i) => {
+                if (t.id === 'particular') return qtdPacientes;
+                if (somasPorTabela[t.id] > 0 && carrinho.length > 0 && qtdPacientes > 0) {
+                    return Math.ceil(fatPart / somasPorTabela[t.id]);
+                }
+                return 0;
+            });
+
+            // Ajusta altura do gráfico horizontal conforme número de linhas
+            const alturaVolume = Math.max(280, tabelasDisponiveis.length * 42 + 60);
+            document.getElementById('wrap-volume').style.minHeight = alturaVolume + 'px';
+
+            desenharGraficos(nomes, faturamentos, volumes, bgColors);
+        }
+
+        function desenharGraficos(nomes, dadosReceita, dadosVolume, bgColors) {
+            // ---- Gráfico de Receita (barras verticais) ----
+            const ctxRec = document.getElementById('graficoReceita').getContext('2d');
+            if (chartReceita) chartReceita.destroy();
+            chartReceita = new Chart(ctxRec, {
+                type: 'bar',
+                data: {
+                    labels: nomes,
+                    datasets: [{
+                        label: 'Faturamento (R$)',
+                        data: dadosReceita,
+                        backgroundColor: bgColors,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(c) { return formatBRL.format(c.parsed.y); }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: {
+                                callback: v => 'R$ ' + Intl.NumberFormat('pt-BR', { notation: 'compact' }).format(v),
+                                font: { size: 10 }
+                            }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { weight: 'bold', size: 9 },
+                                maxRotation: 40,
+                                autoSkip: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // ---- Gráfico de Ponto de Equilíbrio (barras horizontais) ----
+            const ctxVol = document.getElementById('graficoVolume').getContext('2d');
+            if (chartVolume) chartVolume.destroy();
+            chartVolume = new Chart(ctxVol, {
+                type: 'bar',
+                data: {
+                    labels: nomes,
+                    datasets: [{
+                        label: 'Pacientes Necessários',
+                        data: dadosVolume,
+                        backgroundColor: bgColors,
+                        borderRadius: 5
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: c => c.parsed.x + ' pacientes'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0,0,0,0.05)' },
+                            ticks: { font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

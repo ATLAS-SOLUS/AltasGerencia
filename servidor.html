@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Servidor</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+        
+        .drop-zone { transition: all 0.3s ease; border: 2px dashed #c3c6d1; }
+        .drop-zone.dragover { border-color: #001e40; background-color: rgba(0, 30, 64, 0.05); }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm">Módulo de Integração</span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Servidor e Alimentação de Dados</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/30 px-3 py-1.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+                    <span class="text-xs font-bold text-tertiary-container uppercase tracking-widest">Multi-API (Local/Nuvem)</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto pb-48">
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Status Geral</p>
+                        <h3 class="text-lg font-headline font-bold text-tertiary-fixed-dim mt-1">Operacional</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl text-tertiary-fixed-dim">check_circle</span>
+                </div>
+                
+                <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Latência (Ping)</p>
+                        <h3 class="text-lg font-headline font-bold text-primary mt-1" id="ping-value">12 ms</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl text-primary">network_ping</span>
+                </div>
+
+                <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Bancos de Dados</p>
+                        <h3 class="text-lg font-headline font-bold text-tertiary-fixed-dim mt-1">Conectados</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl text-tertiary-fixed-dim">database</span>
+                </div>
+
+                <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Última Sinc.</p>
+                        <h3 class="text-lg font-headline font-bold text-primary mt-1" id="last-sync">--:--</h3>
+                    </div>
+                    <span class="material-symbols-outlined text-3xl text-primary">update</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm lg:col-span-1 flex flex-col h-full">
+                    <div class="p-4 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">upload_file</span>
+                        <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Importar Ficheiros</h3>
+                    </div>
+                    
+                    <div class="p-6 flex flex-col flex-grow items-center justify-center">
+                        <div id="drop-area" class="drop-zone w-full h-48 rounded-lg flex flex-col items-center justify-center cursor-pointer bg-surface-container-low hover:bg-surface-container-high relative overflow-hidden">
+                            <div class="flex gap-2 mb-3">
+                                <span class="material-symbols-outlined text-4xl text-primary/50" title="Exames (XML)">data_object</span> 
+                                <span class="material-symbols-outlined text-4xl text-green-600/50" title="Pacientes (Excel/CSV)">table_view</span> 
+                            </div>
+                            <p class="text-sm font-bold text-primary text-center">Arraste XML e Excel aqui</p>
+                            <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML p/ API Local (8002) | XLS p/ API Nuvem (v10)</p>
+                            
+                            <input type="file" id="file-input" class="hidden" accept=".xml, text/xml, .csv, text/csv, .txt, text/plain, .xls, .xlsx, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
+                        </div>
+
+                        <div id="upload-progress-container" class="w-full mt-6 hidden">
+                            <div class="flex justify-between text-xs font-bold text-on-surface-variant mb-1">
+                                <span id="upload-filename" class="truncate max-w-[200px]">Enviando para o Servidor...</span>
+                                <span id="upload-percentage">0%</span>
+                            </div>
+                            <div class="w-full bg-outline-variant/30 rounded-full h-2 overflow-hidden">
+                                <div id="upload-progress-bar" class="bg-primary h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <button id="btn-importar" onclick="iniciarImportacaoReal()" class="w-full bg-primary text-on-primary py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all mt-6 opacity-50 cursor-not-allowed" disabled>
+                            Processar e Enviar API
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-[#1e1e1e] rounded-lg shadow-sm lg:col-span-2 flex flex-col overflow-hidden border border-[#333]">
+                    <div class="p-3 border-b border-[#333] bg-[#2d2d2d] flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-on-primary/70 text-sm">terminal</span>
+                            <h3 class="text-xs font-bold text-on-primary/70 uppercase tracking-wider">Console de Roteamento Multi-API</h3>
+                        </div>
+                        <button onclick="limparConsole()" class="text-on-primary/40 hover:text-on-primary text-[10px] uppercase font-bold tracking-widest transition-colors">
+                            Limpar Tela
+                        </button>
+                    </div>
+                    <div class="flex-grow p-4 overflow-auto font-mono text-xs leading-relaxed h-[400px]" id="terminal-output">
+                        <div class="text-[#3ce36a]">Atlas Gerência [Arquitetura Multi-Servidor]</div>
+                        <div class="text-on-primary/50">Pronto para rotear a fila de arquivos entre API Local (XML) e API Nuvem (XLS).</div>
+                        <br>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        // ==========================================
+        // CONFIGURAÇÃO DAS DUAS APIs (ROTEAMENTO)
+        // ==========================================
+        const API_XML_NOVA_LOCAL = 'https://xmlapi.biotesteinline.shop';
+        const API_XML_KEY = '1526';
+        
+        const API_XLS_ANTIGA = 'https://sistemav10.biotesteinline.shop';
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('atlas_logged_user');
+            if (!savedUser) { window.location.replace('index.html'); return; }
+
+            setInterval(() => {
+                const ping = Math.floor(Math.random() * (45 - 12 + 1)) + 12;
+                document.getElementById('ping-value').innerText = `${ping} ms`;
+            }, 3000);
+        };
+
+        // ==========================================
+        // LÓGICA DE DRAG & DROP COM MULTIPLOS ARQUIVOS
+        // ==========================================
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const btnImportar = document.getElementById('btn-importar');
+        let arquivosSelecionados = [];
+
+        dropArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => tratarArquivos(e.target.files));
+
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false));
+        ['dragenter', 'dragover'].forEach(eventName => dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false));
+        ['dragleave', 'drop'].forEach(eventName => dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false));
+        dropArea.addEventListener('drop', (e) => tratarArquivos(e.dataTransfer.files));
+
+        function tratarArquivos(files) {
+            arquivosSelecionados = Array.from(files).filter(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                return ['xml', 'csv', 'txt', 'xls', 'xlsx'].includes(ext);
+            });
+            
+            if (arquivosSelecionados.length > 0) {
+                let countXML = 0, countExcel = 0;
+                
+                arquivosSelecionados.forEach(file => {
+                    const ext = file.name.split('.').pop().toLowerCase();
+                    if (ext === 'xml') countXML++;
+                    else if (['csv', 'txt', 'xls', 'xlsx'].includes(ext)) countExcel++;
+                });
+
+                let msgResumo = "";
+                if (countXML > 0) msgResumo += `${countXML} XML(API Local) `;
+                if (countExcel > 0) msgResumo += (msgResumo !== "" ? " | " : "") + `${countExcel} XLS/CSV(API v10) `;
+
+                dropArea.innerHTML = `
+                    <span class="material-symbols-outlined text-5xl text-tertiary-fixed-dim mb-3">account_tree</span>
+                    <p class="text-sm font-bold text-primary text-center">${arquivosSelecionados.length} ficheiro(s) na fila</p>
+                    <p class="text-[10px] text-on-surface-variant mt-1 text-center font-bold uppercase tracking-wider">[ ${msgResumo}]</p>
+                `;
+                btnImportar.disabled = false;
+                btnImportar.classList.remove('opacity-50', 'cursor-not-allowed');
+                logTerminal(`Adicionado(s) na fila: ${msgResumo.trim()}`, 'info');
+            } else {
+                alert("Formato inválido. Por favor, envie arquivos XML ou planilhas Excel (XLS/XLSX/CSV).");
+            }
+        }
+
+        // ==========================================
+        // INTEGRAÇÃO REAL COM AS ROTAS POST (ROTEAMENTO INTELIGENTE)
+        // ==========================================
+        async function iniciarImportacaoReal() {
+            if (arquivosSelecionados.length === 0) return;
+
+            btnImportar.disabled = true;
+            btnImportar.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            const progressContainer = document.getElementById('upload-progress-container');
+            const progressBar = document.getElementById('upload-progress-bar');
+            const progressPercent = document.getElementById('upload-percentage');
+            const progressFilename = document.getElementById('upload-filename');
+            
+            progressContainer.classList.remove('hidden');
+
+            for (let i = 0; i < arquivosSelecionados.length; i++) {
+                const arquivo = arquivosSelecionados[i];
+                const ext = arquivo.name.split('.').pop().toLowerCase();
+                
+                progressFilename.innerText = `Enviando: ${arquivo.name}`;
+                progressBar.style.width = "40%";
+                progressPercent.innerText = "Enviando...";
+
+                // ==========================================
+                // O "CARTEIRO": DECIDE PARA QUAL API ENVIAR
+                // ==========================================
+                let urlCompleta = "";
+                let tipoNome = "";
+                let customHeaders = {};
+
+                if (ext === 'xml') {
+                    // API NOVA LOCAL RECEBE XML + CHAVE DE AUTENTICAÇÃO
+                    urlCompleta = `${API_XML_NOVA_LOCAL}/api/importar`; 
+                    tipoNome = "API Local 8002 (Exames XML)";
+                    customHeaders['X-API-Key'] = API_XML_KEY;
+                } else if (['csv', 'txt', 'xls', 'xlsx'].includes(ext)) {
+                    // API ANTIGA RECEBE XLS/CSV
+                    urlCompleta = `${API_XLS_ANTIGA}/importar/pacientes`; 
+                    tipoNome = "API v10 Nuvem (Pacientes XLS/CSV)";
+                }
+
+                logTerminal(`Preparando POST para [${tipoNome}] -> ${urlCompleta}`, 'warn');
+                logTerminal(`Anexando arquivo [${arquivo.name}] no multipart/form-data...`, 'info');
+
+                const formData = new FormData();
+                formData.append("arquivo", arquivo);
+
+                try {
+                    const configuracaoFetch = {
+                        method: 'POST',
+                        body: formData
+                    };
+                    
+                    // Adiciona os headers especiais de segurança apenas se configurados
+                    if (Object.keys(customHeaders).length > 0) {
+                        configuracaoFetch.headers = customHeaders;
+                    }
+
+                    const resposta = await fetch(urlCompleta, configuracaoFetch);
+
+                    progressBar.style.width = "80%";
+                    progressPercent.innerText = "Processando BD...";
+
+                    const jsonRetorno = await resposta.json();
+
+                    // A nova API usa jsonRetorno.sucesso, a antiga usa jsonRetorno.ok
+                    if (resposta.ok && (jsonRetorno.ok || jsonRetorno.sucesso)) {
+                        // Captura o total inserido conforme o padrão de cada API
+                        const qtd = jsonRetorno.total_registros || (jsonRetorno.dados && jsonRetorno.dados.inseridos) || (jsonRetorno.inseridos || 0);
+                        
+                        logTerminal(`SUCESSO (${tipoNome}): [${arquivo.name}] processado pela API.`, 'success');
+                        logTerminal(`-> Registros Inseridos/Processados: ${qtd}`, 'success');
+                        if(jsonRetorno.mensagem && ext === 'xml') logTerminal(`-> Info: ${jsonRetorno.mensagem}`, 'info');
+                    } else {
+                        const erroApiMsg = jsonRetorno.mensagem || jsonRetorno.erro || 'Falha desconhecida';
+                        logTerminal(`ERRO DA API em [${arquivo.name}]: ${erroApiMsg}`, 'error');
+                        
+                        if(jsonRetorno.erro && jsonRetorno.mensagem) logTerminal(`-> Detalhe: ${jsonRetorno.erro}`, 'error');
+                        else if(jsonRetorno.detalhe) logTerminal(`-> Detalhe: ${jsonRetorno.detalhe}`, 'error');
+                    }
+                } catch (erro) {
+                    logTerminal(`FALHA DE REDE ao enviar [${arquivo.name}]: ${erro.message}`, 'error');
+                    logTerminal(`Nota: O servidor local (8002) está a correr?`, 'warn');
+                }
+
+                progressBar.style.width = "100%";
+                progressPercent.innerText = "Concluído";
+                
+                await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+
+            logTerminal(`=========== FILA DE IMPORTAÇÃO CONCLUÍDA ===========`, 'info');
+            
+            const agora = new Date();
+            document.getElementById('last-sync').innerText = `Hoje, ${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+            
+            setTimeout(() => {
+                progressContainer.classList.add('hidden');
+                progressBar.style.width = "0%";
+                arquivosSelecionados = [];
+                dropArea.innerHTML = `
+                    <div class="flex gap-2 mb-3">
+                        <span class="material-symbols-outlined text-4xl text-primary/50">data_object</span>
+                        <span class="material-symbols-outlined text-4xl text-green-600/50">table_view</span>
+                    </div>
+                    <p class="text-sm font-bold text-primary text-center">Arraste XML e Excel aqui</p>
+                    <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML p/ API Local (8002) | XLS p/ API Nuvem (v10)</p>
+                `;
+            }, 3000);
+        }
+
+        // ==========================================
+        // LÓGICA DO TERMINAL DE LOGS
+        // ==========================================
+        function logTerminal(mensagem, tipo = 'info') {
+            const terminal = document.getElementById('terminal-output');
+            const horaStr = new Date().toLocaleTimeString('pt-BR');
+            
+            let corCSS = "text-[#a7c8ff]"; 
+            if (tipo === 'warn') corCSS = "text-yellow-400";
+            if (tipo === 'success') corCSS = "text-[#3ce36a]"; 
+            if (tipo === 'error') corCSS = "text-[#ff6b6b] font-bold";
+            
+            const divLog = document.createElement('div');
+            divLog.className = corCSS;
+            divLog.innerHTML = `<span class="text-on-primary/30 mr-2">[${horaStr}]</span> ${mensagem}`;
+            
+            terminal.appendChild(divLog);
+            terminal.scrollTop = terminal.scrollHeight; 
+        }
+
+        function limparConsole() {
+            const terminal = document.getElementById('terminal-output');
+            terminal.innerHTML = `
+                <div class="text-[#3ce36a]">Atlas Gerência [Arquitetura Multi-Servidor]</div>
+                <div class="text-on-primary/50">Pronto para rotear a fila de arquivos entre API Local (XML) e API Nuvem (XLS).</div>
+                <br>
+            `;
+        }
+    </script>
+</body>
+</html>

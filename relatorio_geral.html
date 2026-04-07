@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Relatório Geral</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm">Visão Executiva</span>
+                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
+                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Fundir APIs...
+                    </span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Relatório Geral Consolidado</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Atualizar Tudo
+                </button>
+                <button onclick="limparFiltros()" class="text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-error transition-colors ml-2">
+                    Limpar Filtros
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto pb-48">
+            
+            <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Ponto de Coleta (Unidade)</label>
+                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                        <option value="todas">Todas as Unidades</option>
+                        <option value="CT">Central (CT)</option>
+                        <option value="JSN">Bioteste JSN (Jones dos Santos Neves)</option>
+                        <option value="NP">Novo Parque (NP)</option>
+                        <option value="RN">Rio Novo (RN)</option>
+                        <option value="JM">Jerónimo (JM)</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial Geral</label>
+                    <div class="relative">
+                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final Geral</label>
+                    <div class="relative">
+                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#799dd6] flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Pacientes Atendidos</p>
+                    <div class="flex items-end gap-2">
+                        <h3 class="text-3xl font-headline font-bold text-primary" id="kpi-pacientes">0</h3>
+                        <span class="material-symbols-outlined text-primary/30 text-3xl mb-1">group</span>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-tertiary-fixed-dim flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Exames Realizados</p>
+                    <div class="flex items-end gap-2">
+                        <h3 class="text-3xl font-headline font-bold text-on-surface" id="kpi-exames">0</h3>
+                        <span class="material-symbols-outlined text-tertiary-fixed-dim/40 text-3xl mb-1">science</span>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Taxa de Terceirização</p>
+                    <div class="flex items-end gap-2">
+                        <h3 class="text-3xl font-headline font-bold text-error" id="kpi-taxa-terc">0%</h3>
+                        <span class="material-symbols-outlined text-error/30 text-3xl mb-1">local_shipping</span>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Unidade Destaque</p>
+                    <h3 class="text-2xl font-headline font-bold text-primary truncate" id="kpi-unidade">-</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Maior fluxo combinado</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">timeline</span> 
+                        Evolução Diária (Pacientes vs Exames)
+                    </h3>
+                    <div class="flex-grow relative min-h-[280px] w-full flex items-center justify-center">
+                        <canvas id="graficoEvolucao"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-1">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">pie_chart</span> 
+                        Internos vs Apoio (*)
+                    </h3>
+                    <div class="flex-grow relative min-h-[280px] w-full flex items-center justify-center">
+                        <canvas id="graficoProporcao"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">stethoscope</span>
+                        <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Top 5 Médicos Requisitantes</h3>
+                    </div>
+                    <div class="flex-grow overflow-auto p-4" id="lista-medicos">
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">verified_user</span>
+                        <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Top 5 Planos / Convênios</h3>
+                    </div>
+                    <div class="flex-grow overflow-auto p-4" id="lista-convenios">
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        // CONFIGURAÇÃO DAS DUAS APIs
+        const API_XLS_ANTIGA = 'https://sistemav10.biotesteinline.shop';
+        const API_XML_NOVA = 'https://xmlapi.biotesteinline.shop';
+        const API_KEY = '1526';
+        
+        let chartEvolucao = null;
+        let chartProporcao = null;
+        let calInicial, calFinal;
+        
+        // Bases Globais Brutas
+        let basePacientes = []; 
+        let baseExames = []; 
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('atlas_logged_user');
+            if (!savedUser) { window.location.replace('index.html'); return; }
+            buscarDadosDaAPI();
+        };
+
+        // Extratores Universais de Datas (Uniformizando o YYYY-MM-DD para as duas APIs)
+        function formatarDataPacientes(str) { // "27/02/2026 16:18:00" -> "2026-02-27"
+            if(!str) return null;
+            try {
+                const [d, m, y] = str.split(' ')[0].split('/');
+                return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            } catch(e) { return null; }
+        }
+
+        function formatarDataExames(str) { // "2026-03-25T05:59:00" -> "2026-03-25"
+            if(!str) return null;
+            return str.split('T')[0];
+        }
+
+        // ==========================================
+        // 1. REQUISIÇÃO DUPLA EM SIMULTÂNEO (MÁGICA DO PROMISE.ALL)
+        // ==========================================
+        async function buscarDadosDaAPI() {
+            document.getElementById('badge-loading').classList.remove('hidden');
+            
+            try {
+                // Dispara as duas chamadas ao mesmo tempo para máxima performance
+                const [resPacientes, resExames] = await Promise.all([
+                    fetch(`${API_XLS_ANTIGA}/pacientes?limite=todos`),
+                    fetch(`${API_XML_NOVA}/api/exames?api_key=${API_KEY}&limite=100000`)
+                ]);
+
+                const dadosPac = await resPacientes.json();
+                const dadosExa = await resExames.json();
+
+                // Verifica sucesso nas duas APIs
+                if (dadosPac.ok && (dadosExa.sucesso || dadosExa.ok) && dadosExa.dados) {
+                    basePacientes = dadosPac.dados.registros || [];
+                    baseExames = dadosExa.dados;
+                } else {
+                    throw new Error("Uma das APIs retornou falha na validação do JSON.");
+                }
+            } catch (erro) {
+                console.error("Falha ao fundir APIs:", erro);
+                alert("Não foi possível carregar os dados completos. Verifique a conexão com as APIs.");
+            } finally {
+                document.getElementById('badge-loading').classList.add('hidden');
+                configurarCalendarioMestre();
+                aplicarFiltros();
+            }
+        }
+
+        // ==========================================
+        // 2. CALENDÁRIO UNIFICADO
+        // ==========================================
+        function configurarCalendarioMestre() {
+            const diasSet = new Set();
+            
+            basePacientes.forEach(p => {
+                const d = formatarDataPacientes(p.dataCadastro);
+                if(d) diasSet.add(d);
+            });
+            baseExames.forEach(e => {
+                const d = formatarDataExames(e.OH_DataEntr);
+                if(d) diasSet.add(d);
+            });
+
+            const diasComDados = Array.from(diasSet);
+            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+
+            if(calInicial) calInicial.destroy();
+            if(calFinal) calFinal.destroy();
+            
+            document.getElementById('data-inicial').disabled = false;
+            document.getElementById('data-inicial').placeholder = "Selecione...";
+            document.getElementById('data-final').disabled = false;
+            document.getElementById('data-final').placeholder = "Selecione...";
+
+            calInicial = flatpickr("#data-inicial", configCalendario);
+            calFinal = flatpickr("#data-final", configCalendario);
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtro-unidade').value = 'todas';
+            if(calInicial) calInicial.clear();
+            if(calFinal) calFinal.clear();
+            aplicarFiltros();
+        }
+
+        // ==========================================
+        // 3. APLICAÇÃO DO FILTRO NAS DUAS BASES
+        // ==========================================
+        function aplicarFiltros() {
+            const fUnidade = document.getElementById('filtro-unidade').value;
+            const fDataIni = document.getElementById('data-inicial').value;
+            const fDataFim = document.getElementById('data-final').value;
+
+            // Filtra Pacientes (API Antiga)
+            const pacFiltrados = basePacientes.filter(p => {
+                const dt = formatarDataPacientes(p.dataCadastro);
+                if(!dt) return false;
+                let cUni = (fUnidade === 'todas') || (p.pColeta === fUnidade);
+                let cIni = (!fDataIni) || (dt >= fDataIni);
+                let cFim = (!fDataFim) || (dt <= fDataFim);
+                return cUni && cIni && cFim;
+            });
+
+            // Filtra Exames (API Nova)
+            const exaFiltrados = baseExames.filter(e => {
+                const dt = formatarDataExames(e.OH_DataEntr);
+                if(!dt) return false;
+                let cUni = (fUnidade === 'todas') || (e.OH_Unit === fUnidade);
+                let cIni = (!fDataIni) || (dt >= fDataIni);
+                let cFim = (!fDataFim) || (dt <= fDataFim);
+                return cUni && cIni && cFim;
+            });
+
+            atualizarPainelMestre(pacFiltrados, exaFiltrados);
+        }
+
+        // ==========================================
+        // 4. MOTOR DO RELATÓRIO GERAL
+        // ==========================================
+        function atualizarPainelMestre(pacientes, exames) {
+            
+            // --- 4.1 Processamento de Exames ---
+            let intCount = 0;
+            let extCount = 0;
+            let examesPorDia = {};
+            let medicosTop = {};
+            let unidadesTop = {};
+
+            exames.forEach(ex => {
+                // Ajustado para chaves da nova API
+                const nomeEx = ex.TA_Desc || ex.OA_Anal || "";
+                if(nomeEx.includes("*")) extCount++; else intCount++;
+
+                const dt = formatarDataExames(ex.OH_DataEntr);
+                if(dt) examesPorDia[dt] = (examesPorDia[dt] || 0) + 1;
+
+                let med = `${ex.RM_Nome || ''} ${ex.RM_Cogn || ''}`.trim();
+                if(med === "") med = "NÃO INFORMADO";
+                if(med !== "NÃO INFORMADO") medicosTop[med] = (medicosTop[med] || 0) + 1;
+
+                const uni = ex.OH_Unit || "N/A";
+                unidadesTop[uni] = (unidadesTop[uni] || 0) + 1;
+            });
+
+            // --- 4.2 Processamento de Pacientes ---
+            let pacientesPorDia = {};
+            let conveniosTop = {};
+
+            pacientes.forEach(pa => {
+                const dt = formatarDataPacientes(pa.dataCadastro);
+                if(dt) pacientesPorDia[dt] = (pacientesPorDia[dt] || 0) + 1;
+
+                const conv = pa.convenio || "NÃO INFORMADO";
+                conveniosTop[conv] = (conveniosTop[conv] || 0) + 1;
+
+                const uni = pa.pColeta || "N/A";
+                unidadesTop[uni] = (unidadesTop[uni] || 0) + 1; // Soma o fluxo da unidade combinando os dois lados
+            });
+
+            // --- 4.3 KPIs ---
+            const totalPacientes = pacientes.length;
+            const totalExames = exames.length;
+            const taxaTerc = totalExames > 0 ? (extCount / totalExames) * 100 : 0;
+            
+            let melhorUnidade = "-";
+            try { melhorUnidade = Object.keys(unidadesTop).reduce((a, b) => unidadesTop[a] > unidadesTop[b] ? a : b); } catch(e){}
+
+            document.getElementById('kpi-pacientes').innerText = totalPacientes;
+            document.getElementById('kpi-exames').innerText = totalExames;
+            document.getElementById('kpi-taxa-terc').innerText = `${taxaTerc.toFixed(1)}%`;
+            document.getElementById('kpi-unidade').innerText = melhorUnidade;
+
+            // --- 4.4 Listas Top 5 ---
+            const divMedicos = document.getElementById('lista-medicos');
+            divMedicos.innerHTML = '';
+            Object.keys(medicosTop).sort((a,b) => medicosTop[b] - medicosTop[a]).slice(0,5).forEach(m => {
+                divMedicos.innerHTML += `
+                    <div class="flex justify-between items-center py-2 border-b border-outline-variant/10 last:border-0">
+                        <span class="text-sm font-bold text-on-surface truncate">Dr(a). ${m}</span>
+                        <span class="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded font-bold">${medicosTop[m]} exames</span>
+                    </div>
+                `;
+            });
+
+            const divConvenios = document.getElementById('lista-convenios');
+            divConvenios.innerHTML = '';
+            Object.keys(conveniosTop).sort((a,b) => conveniosTop[b] - conveniosTop[a]).slice(0,5).forEach(c => {
+                divConvenios.innerHTML += `
+                    <div class="flex justify-between items-center py-2 border-b border-outline-variant/10 last:border-0">
+                        <span class="text-sm font-bold text-on-surface truncate">${c}</span>
+                        <span class="text-xs bg-tertiary-fixed-dim/20 text-tertiary-container px-2 py-0.5 rounded font-bold">${conveniosTop[c]} pac.</span>
+                    </div>
+                `;
+            });
+
+            // --- 4.5 Preparar Gráficos ---
+            // Prepara a linha do tempo com todas as datas únicas que existirem
+            const todosDias = Array.from(new Set([...Object.keys(pacientesPorDia), ...Object.keys(examesPorDia)])).sort();
+            const arrLabels = []; const arrPac = []; const arrExa = [];
+
+            todosDias.forEach(d => {
+                const p = d.split('-');
+                arrLabels.push(`${p[2]}/${p[1]}`);
+                arrPac.push(pacientesPorDia[d] || 0);
+                arrExa.push(examesPorDia[d] || 0);
+            });
+
+            desenharGraficos(arrLabels, arrPac, arrExa, intCount, extCount);
+        }
+
+        function desenharGraficos(labels, pacData, exaData, internoQtd, externoQtd) {
+            // 1. Gráfico de Evolução (Linha Dupla)
+            const ctxEvolucao = document.getElementById('graficoEvolucao').getContext('2d');
+            if (chartEvolucao) chartEvolucao.destroy();
+
+            chartEvolucao = new Chart(ctxEvolucao, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Pacientes',
+                            data: pacData,
+                            borderColor: '#3ce36a', backgroundColor: '#3ce36a',
+                            borderWidth: 3, tension: 0.3
+                        },
+                        {
+                            label: 'Exames',
+                            data: exaData,
+                            borderColor: '#001e40', backgroundColor: '#001e40',
+                            borderWidth: 3, tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, font: { family: 'Inter', size: 12 } } } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // 2. Gráfico Proporção (Pizza)
+            const ctxProp = document.getElementById('graficoProporcao').getContext('2d');
+            if (chartProporcao) chartProporcao.destroy();
+
+            chartProporcao = new Chart(ctxProp, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Internos', 'Apoio (*)'],
+                    datasets: [{
+                        data: [internoQtd, externoQtd],
+                        backgroundColor: ['#003366', '#ba1a1a'], // Azul Escuro e Vermelho
+                        borderWidth: 2, borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12 } } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

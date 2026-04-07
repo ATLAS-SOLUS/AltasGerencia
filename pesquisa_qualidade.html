@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - B.I. Avançado de Qualidade</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                        "warning": "#eab308", "bi-accent": "#0ea5e9"
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+        
+        /* Estilos para as Abas */
+        .tab-btn { border-bottom: 3px solid transparent; color: #43474f; transition: all 0.2s ease; }
+        .tab-btn.active { border-bottom-color: #0ea5e9; color: #0ea5e9; font-weight: 800; }
+        
+        /* Matriz de calor */
+        .bg-excelente { background-color: rgba(60, 227, 106, 0.2); color: #003c13; }
+        .bg-alerta { background-color: rgba(234, 179, 8, 0.2); color: #713f12; }
+        .bg-critico { background-color: rgba(186, 26, 26, 0.15); color: #ba1a1a; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low relative">
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm flex-shrink-0">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-on-primary uppercase tracking-widest bg-bi-accent px-2 py-0.5 rounded-sm flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[12px]">leaderboard</span> Dashboard B.I. Multi-Dimensional
+                    </span>
+                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
+                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> Sincronizando...
+                    </span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Análise Avançada de Qualidade</h1>
+            </div>
+        </header>
+
+        <div class="flex-grow flex flex-col overflow-hidden">
+            
+            <div class="p-6 bg-surface-container-low border-b border-outline-variant/30 flex-shrink-0">
+                <div class="bg-surface-container-lowest p-4 rounded-lg shadow-sm flex flex-wrap gap-4 items-end border-l-4 border-l-bi-accent">
+                    <div class="flex-1 min-w-[200px]">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade Geral</label>
+                        <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-bi-accent outline-none">
+                            <option value="todas">Todas as Unidades</option>
+                        </select>
+                    </div>
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial</label>
+                        <div class="relative">
+                            <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant pl-9">
+                            <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final</label>
+                        <div class="relative">
+                            <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant pl-9">
+                            <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        </div>
+                    </div>
+                    <button onclick="buscarDadosDaAPI()" class="bg-bi-accent text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 shadow-md">
+                        <span class="material-symbols-outlined text-[16px]">filter_alt</span> Atualizar B.I.
+                    </button>
+                </div>
+
+                <div class="flex gap-6 mt-6 border-b border-outline-variant/30 overflow-x-auto">
+                    <button onclick="mudarGuia('guia-geral')" id="btn-guia-geral" class="tab-btn active pb-3 text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">pie_chart</span> Visão Geral
+                    </button>
+                    <button onclick="mudarGuia('guia-unidades')" id="btn-guia-unidades" class="tab-btn pb-3 text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">domain</span> Análise por Unidade
+                    </button>
+                    <button onclick="mudarGuia('guia-calendario')" id="btn-guia-calendario" class="tab-btn pb-3 text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">event_available</span> Calendário de Dados
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-grow p-6 overflow-y-auto pb-32">
+                
+                <div id="guia-geral" class="block space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm">
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Pesquisas Captadas</p>
+                            <h3 class="text-3xl font-headline font-bold text-primary" id="kpi-total">0</h3>
+                        </div>
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-[#3ce36a]">
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Índice Satisfação Geral</p>
+                            <h3 class="text-3xl font-headline font-bold text-[#2ea84e]" id="kpi-satisfacao">0%</h3>
+                        </div>
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-primary">
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Unidade Destaque</p>
+                            <h3 class="text-xl font-headline font-bold text-primary mt-1 truncate" id="kpi-unidade">-</h3>
+                        </div>
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-warning">
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Principal Motivação</p>
+                            <h3 class="text-xl font-headline font-bold text-on-surface mt-1 truncate" id="kpi-motivo">-</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
+                            <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Evolução Diária</h3>
+                            <div class="flex-grow relative min-h-[250px]"><canvas id="graficoEvolucao"></canvas></div>
+                        </div>
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col">
+                            <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Convênios</h3>
+                            <div class="flex-grow relative min-h-[250px]"><canvas id="graficoConvenios"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="guia-unidades" class="hidden space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col">
+                            <div class="flex justify-between items-center mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Perfil Multidimensional (Radar)</h3>
+                                    <p class="text-[10px] text-on-surface-variant uppercase font-bold mt-1">Comparação de Excelência (Ótimo/Bom)</p>
+                                </div>
+                                <span class="material-symbols-outlined text-bi-accent">radar</span>
+                            </div>
+                            <div class="flex-grow relative min-h-[350px] w-full flex justify-center items-center">
+                                <canvas id="graficoRadarUnidades"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col">
+                            <div class="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Distribuição de Sentimento</h3>
+                                    <p class="text-[10px] text-on-surface-variant uppercase font-bold mt-1">Ótimo vs Bom vs Regular vs Ruim</p>
+                                </div>
+                                <select id="seletor-pergunta-stacked" onchange="atualizarGraficoStacked()" class="bg-surface-container-low px-2 py-1.5 text-xs font-bold rounded border border-outline-variant text-primary outline-none">
+                                    <option value="Recepção">Cordialidade Recepção</option>
+                                    <option value="Coleta">Cordialidade Coleta</option>
+                                    <option value="Espera">Tempo de Espera</option>
+                                    <option value="Clareza">Clareza Informações</option>
+                                    <option value="Prazo">Prazo Estipulado</option>
+                                </select>
+                            </div>
+                            <div class="flex-grow relative min-h-[350px] w-full"><canvas id="graficoStackedSentimento"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-sm flex flex-col overflow-hidden">
+                        <div class="p-4 border-b border-outline-variant/30 bg-primary flex items-center gap-2">
+                            <span class="material-symbols-outlined text-bi-accent">grid_on</span>
+                            <h3 class="text-sm font-bold text-on-primary uppercase tracking-wider">Matriz de Qualidade (% de Ótimo/Bom)</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-center border-collapse text-sm">
+                                <thead class="bg-surface-container-high text-on-surface-variant text-[11px] uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-3 font-bold text-left border-r border-outline-variant/30">Unidade</th>
+                                        <th class="p-3 font-bold border-r border-outline-variant/30">Recepção</th>
+                                        <th class="p-3 font-bold border-r border-outline-variant/30">Coleta</th>
+                                        <th class="p-3 font-bold border-r border-outline-variant/30">T. Espera</th>
+                                        <th class="p-3 font-bold border-r border-outline-variant/30">Clareza</th>
+                                        <th class="p-3 font-bold">Prazo</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="matriz-unidades" class="divide-y divide-outline-variant/20"></tbody>
+                            </table>
+                        </div>
+                        <div class="p-3 bg-surface-container-low text-[10px] font-bold flex gap-4 text-on-surface-variant justify-center">
+                            <span class="flex items-center gap-1"><div class="w-3 h-3 bg-excelente rounded-sm"></div> Acima de 85% (Excelente)</span>
+                            <span class="flex items-center gap-1"><div class="w-3 h-3 bg-alerta rounded-sm"></div> 70% a 84% (Atenção)</span>
+                            <span class="flex items-center gap-1"><div class="w-3 h-3 bg-critico rounded-sm"></div> Abaixo de 70% (Crítico)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="guia-calendario" class="hidden space-y-6">
+                    <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm">
+                        <div class="flex items-center justify-between border-b border-outline-variant/20 pb-4 mb-4">
+                            <div>
+                                <h3 class="text-lg font-bold text-primary font-headline flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-bi-accent text-2xl">calendar_month</span> 
+                                    Mapa de Captação do Sistema
+                                </h3>
+                                <p class="text-xs text-on-surface-variant mt-1">Visualize exatamente em quais meses e dias o sistema registrou pesquisas no período filtrado.</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Total de Dias Úteis Captados</p>
+                                <h4 class="text-3xl font-headline font-bold text-bi-accent" id="kpi-dias-coleta">0</h4>
+                            </div>
+                        </div>
+
+                        <div id="container-meses" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                            </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbyRZshs-O-9aG4x_JVviBQMqTAbsoEYOmgkrloSYWmfZYUJdYdskz56nQpYNDzutZdUig/exec';
+        
+        let baseOriginal = [];
+        let baseFiltrada = [];
+        let dadosUnidadesPorPergunta = {}; 
+        let chartEvolucao, chartConvenios, chartRadar, chartStacked;
+
+        window.onload = () => {
+            const savedUserStr = localStorage.getItem('atlas_logged_user');
+            if (!savedUserStr) { window.location.replace('index.html'); return; }
+
+            const hoje = new Date();
+            const tresMesesAtras = new Date();
+            tresMesesAtras.setMonth(hoje.getMonth() - 3);
+
+            flatpickr("#data-inicial", { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", defaultDate: tresMesesAtras.toISOString().split('T')[0] });
+            flatpickr("#data-final", { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", defaultDate: hoje.toISOString().split('T')[0] });
+
+            buscarDadosDaAPI();
+        };
+
+        // --- NAVEGAÇÃO ENTRE GUIAS ---
+        function mudarGuia(guiaId) {
+            ['guia-geral', 'guia-unidades', 'guia-calendario'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById('btn-' + id).classList.remove('active');
+            });
+
+            document.getElementById(guiaId).classList.remove('hidden');
+            document.getElementById('btn-' + guiaId).classList.add('active');
+        }
+
+        // --- BUSCA NA API ---
+        async function buscarDadosDaAPI() {
+            document.getElementById('badge-loading').classList.remove('hidden');
+            const dtIni = document.getElementById('data-inicial').value;
+            const dtFim = document.getElementById('data-final').value;
+
+            try {
+                const res = await fetch(`${API_URL}?action=pesquisas_periodo&data_inicial=${dtIni}&data_final=${dtFim}`);
+                const json = await res.json();
+
+                if (res.ok && json.ok && json.data && json.data.dados) {
+                    baseOriginal = json.data.dados;
+                    atualizarSelectUnidades(baseOriginal);
+                    processarTodasAbas();
+                } else {
+                    alert("Aviso: " + (json.erro || "Falha na API."));
+                }
+            } catch (erro) {
+                alert("Erro de conexão com a API.");
+            } finally {
+                document.getElementById('badge-loading').classList.add('hidden');
+            }
+        }
+
+        function atualizarSelectUnidades(dados) {
+            const select = document.getElementById('filtro-unidade');
+            const valorAtual = select.value;
+            const unidSet = new Set(dados.map(d => d.de_qual_unidade).filter(Boolean));
+            const arr = Array.from(unidSet).sort();
+            
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            arr.forEach(u => select.innerHTML += `<option value="${u}">${u}</option>`);
+            if (arr.includes(valorAtual) || valorAtual === 'todas') select.value = valorAtual;
+        }
+
+        function processarTodasAbas() {
+            const unidFiltro = document.getElementById('filtro-unidade').value;
+            baseFiltrada = unidFiltro === 'todas' ? baseOriginal : baseOriginal.filter(p => p.de_qual_unidade === unidFiltro);
+
+            processarGuiaGeral(baseFiltrada);
+            processarGuiaUnidades(baseFiltrada);
+            processarGuiaCalendario(baseFiltrada); // NOVO PROCESSO PARA O CALENDÁRIO
+        }
+
+        // ==========================================
+        // LÓGICA: GUIA 1 (VISÃO GERAL)
+        // ==========================================
+        function processarGuiaGeral(dados) {
+            let dias = {}, convenios = {}, motivos = {}, unidades = {};
+            let totalPerg = 0, totalBons = 0;
+            const isBom = (t) => t && (t.includes('Ótimo') || t.includes('Bom'));
+
+            dados.forEach(p => {
+                if(p._data_iso) dias[p._data_iso] = (dias[p._data_iso] || 0) + 1;
+                const c = p.convenios_ou_planos || 'Outros'; convenios[c] = (convenios[c]||0) + 1;
+                const m = p.gostariamos_de_saber_o_que_o_a_motivou_a_procurar_nossos_servicos || 'Outros'; motivos[m] = (motivos[m]||0) + 1;
+                const u = p.de_qual_unidade || 'N/A'; unidades[u] = (unidades[u]||0) + 1;
+
+                [   p.qual_e_a_sua_avaliacao_sobre_o_tempo_de_espera_para_ser_atendido,
+                    p.em_relacao_a_cordialidade_de_nossa_equipe_de_recepcao_como_voce_classificaria_o_atendimento,
+                    p.sobre_a_cordialidade_do_a_profissional_de_coleta_responsavel_pelo_seu_exame_qual_sua_avaliacao,
+                    p.como_o_a_senhor_a_avalia_a_clareza_das_informacoes_que_lhe_foram_fornecidas,
+                    p.quanto_ao_prazo_estipulado_para_a_entrega_do_seu_resultado_qual_e_a_sua_avaliacao
+                ].forEach(resp => { if(resp) { totalPerg++; if(isBom(resp)) totalBons++; } });
+            });
+
+            document.getElementById('kpi-total').innerText = dados.length;
+            document.getElementById('kpi-satisfacao').innerText = totalPerg > 0 ? ((totalBons/totalPerg)*100).toFixed(1) + '%' : '0%';
+            try { document.getElementById('kpi-unidade').innerText = Object.keys(unidades).reduce((a,b)=>unidades[a]>unidades[b]?a:b) || '-'; } catch(e){}
+            try { document.getElementById('kpi-motivo').innerText = Object.keys(motivos).reduce((a,b)=>motivos[a]>motivos[b]?a:b) || '-'; } catch(e){}
+
+            const dOrd = Object.keys(dias).sort();
+            if(chartEvolucao) chartEvolucao.destroy();
+            chartEvolucao = new Chart(document.getElementById('graficoEvolucao'), {
+                type: 'line', data: { labels: dOrd.map(d=>d.split('-').reverse().slice(0,2).join('/')), datasets: [{ data: dOrd.map(d=>dias[d]), borderColor: '#0ea5e9', backgroundColor:'rgba(14,165,233,0.1)', fill:true, tension:0.3 }] },
+                options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{grid:{display:false}}} }
+            });
+
+            const cOrd = Object.keys(convenios).map(k=>({n:k, v:convenios[k]})).sort((a,b)=>b.v-a.v).slice(0,5);
+            if(chartConvenios) chartConvenios.destroy();
+            chartConvenios = new Chart(document.getElementById('graficoConvenios'), {
+                type: 'doughnut', data: { labels: cOrd.map(i=>i.n), datasets:[{ data: cOrd.map(i=>i.v), backgroundColor:['#001e40','#0ea5e9','#3ce36a','#eab308','#64748b'], borderWidth:0 }] },
+                options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'right', labels:{boxWidth:12, font:{size:10}}}} }
+            });
+        }
+
+        // ==========================================
+        // LÓGICA: GUIA 2 (ANÁLISE POR UNIDADE)
+        // ==========================================
+        function processarGuiaUnidades(dados) {
+            dadosUnidadesPorPergunta = {};
+            const chavesAPI = {
+                "Espera": "qual_e_a_sua_avaliacao_sobre_o_tempo_de_espera_para_ser_atendido", "Recepção": "em_relacao_a_cordialidade_de_nossa_equipe_de_recepcao_como_voce_classificaria_o_atendimento",
+                "Coleta": "sobre_a_cordialidade_do_a_profissional_de_coleta_responsavel_pelo_seu_exame_qual_sua_avaliacao", "Clareza": "como_o_a_senhor_a_avalia_a_clareza_das_informacoes_que_lhe_foram_fornecidas",
+                "Prazo": "quanto_ao_prazo_estipulado_para_a_entrega_do_seu_resultado_qual_e_a_sua_avaliacao"
+            };
+
+            dados.forEach(p => {
+                const uni = p.de_qual_unidade || 'Desconhecida';
+                if (!dadosUnidadesPorPergunta[uni]) {
+                    dadosUnidadesPorPergunta[uni] = {};
+                    for(let c in chavesAPI) dadosUnidadesPorPergunta[uni][c] = { otimo:0, bom:0, regular:0, ruim:0, total:0 };
+                }
+                for(let c in chavesAPI) {
+                    const resp = p[chavesAPI[c]];
+                    if (resp) {
+                        const ptr = dadosUnidadesPorPergunta[uni][c]; ptr.total++;
+                        if (resp.includes('Ótimo')) ptr.otimo++; else if (resp.includes('Bom')) ptr.bom++;
+                        else if (resp.includes('Regular')) ptr.regular++; else ptr.ruim++;
+                    }
+                }
+            });
+
+            const chavesRadar = Object.keys(chavesAPI);
+            const matrizTbody = document.getElementById('matriz-unidades'); matrizTbody.innerHTML = '';
+            const datasetsRadar = []; const paletaCores = ['#0ea5e9', '#3ce36a', '#ba1a1a', '#eab308', '#a855f7', '#f97316'];
+            let corIdx = 0; const calcPct = (o,b,t) => t > 0 ? ((o+b)/t)*100 : null;
+            const classCor = (pct) => pct === null ? '' : (pct >= 85 ? 'bg-excelente font-bold' : (pct >= 70 ? 'bg-alerta font-bold' : 'bg-critico font-bold'));
+
+            for (let unid in dadosUnidadesPorPergunta) {
+                let dataRadar = []; let rowHtml = `<td class="p-3 font-bold text-left text-primary border-r border-outline-variant/30">${unid}</td>`;
+                chavesRadar.forEach(c => {
+                    const d = dadosUnidadesPorPergunta[unid][c]; const pct = calcPct(d.otimo, d.bom, d.total);
+                    dataRadar.push(pct !== null ? pct : 0); rowHtml += `<td class="p-3 border-r border-outline-variant/30 ${classCor(pct)}">${pct !== null ? pct.toFixed(1)+'%' : '-'}</td>`;
+                });
+                matrizTbody.innerHTML += `<tr class="border-b border-outline-variant/20 hover:bg-surface-container-high">${rowHtml}</tr>`;
+                datasetsRadar.push({ label: unid, data: dataRadar, borderColor: paletaCores[corIdx % paletaCores.length], backgroundColor: paletaCores[corIdx % paletaCores.length] + '33', borderWidth: 2, pointRadius: 3 });
+                corIdx++;
+            }
+
+            if(chartRadar) chartRadar.destroy();
+            chartRadar = new Chart(document.getElementById('graficoRadarUnidades'), { type: 'radar', data: { labels: chavesRadar, datasets: datasetsRadar }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels:{font:{size:10}} } }, scales: { r: { min: 0, max: 100, ticks: { display: false } } } } });
+            atualizarGraficoStacked();
+        }
+
+        function atualizarGraficoStacked() {
+            const perg = document.getElementById('seletor-pergunta-stacked').value;
+            const labels = Object.keys(dadosUnidadesPorPergunta);
+            let dOtimo=[], dBom=[], dRegular=[], dRuim=[];
+            labels.forEach(unid => {
+                const d = dadosUnidadesPorPergunta[unid][perg];
+                if (d.total > 0) { dOtimo.push((d.otimo/d.total)*100); dBom.push((d.bom/d.total)*100); dRegular.push((d.regular/d.total)*100); dRuim.push((d.ruim/d.total)*100); }
+                else { dOtimo.push(0); dBom.push(0); dRegular.push(0); dRuim.push(0); }
+            });
+            if(chartStacked) chartStacked.destroy();
+            chartStacked = new Chart(document.getElementById('graficoStackedSentimento'), {
+                type: 'bar', data: { labels: labels, datasets: [ { label: 'Ótimo', data: dOtimo, backgroundColor: '#3ce36a' }, { label: 'Bom', data: dBom, backgroundColor: '#0ea5e9' }, { label: 'Regular', data: dRegular, backgroundColor: '#eab308' }, { label: 'Ruim', data: dRuim, backgroundColor: '#ba1a1a' } ] },
+                options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { position: 'top', labels: { font: { size: 10 } } }, tooltip: { callbacks: { label: function(c) { return c.dataset.label + ': ' + c.parsed.x.toFixed(1) + '%'; } } } }, scales: { x: { stacked: true, max: 100 }, y: { stacked: true, ticks: { font: { weight: 'bold', size: 11 } } } } }
+            });
+        }
+
+        // ==========================================
+        // LÓGICA: GUIA 3 (CALENDÁRIO DE DADOS)
+        // ==========================================
+        function processarGuiaCalendario(dados) {
+            const container = document.getElementById('container-meses');
+            let estruturaMeses = {};
+            let totalDiasUnicos = new Set();
+
+            if (!dados || dados.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-on-surface-variant font-bold p-8">Nenhum dado encontrado para o período/filtro atual.</div>';
+                document.getElementById('kpi-dias-coleta').innerText = '0';
+                return;
+            }
+
+            // Agrupa as datas 
+            dados.forEach(p => {
+                const mesIso = p._ano_mes || (p._data_iso ? p._data_iso.substring(0,7) : null);
+                if (!mesIso) return; // Ignora se a data for inválida
+
+                const mesBr = p._mes_br || mesIso;
+                const dataIso = p._data_iso;
+                const dataBr = p._data_br;
+                const diaNum = p._dia || dataBr.split('/')[0];
+
+                if (!estruturaMeses[mesIso]) {
+                    estruturaMeses[mesIso] = { nome: mesBr, total_pesquisas: 0, dias: {} };
+                }
+
+                estruturaMeses[mesIso].total_pesquisas++;
+                totalDiasUnicos.add(dataIso);
+
+                if (!estruturaMeses[mesIso].dias[dataIso]) {
+                    estruturaMeses[mesIso].dias[dataIso] = { label: diaNum, total: 0 };
+                }
+                estruturaMeses[mesIso].dias[dataIso].total++;
+            });
+
+            // Atualiza KPI
+            document.getElementById('kpi-dias-coleta').innerText = totalDiasUnicos.size;
+
+            // Renderiza Interface
+            let htmlMeses = '';
+            const mesesOrdenados = Object.keys(estruturaMeses).sort(); // YYYY-MM order (crescente)
+
+            mesesOrdenados.forEach(mesKey => {
+                const objMes = estruturaMeses[mesKey];
+                
+                // Ordenar dias dentro do mês
+                const diasOrdenados = Object.keys(objMes.dias).sort();
+                
+                let htmlDias = '';
+                diasOrdenados.forEach(diaKey => {
+                    const diaVal = objMes.dias[diaKey];
+                    htmlDias += `
+                        <div class="flex items-center justify-between bg-surface-container-lowest border border-outline-variant/30 px-3 py-2 rounded shadow-sm hover:border-bi-accent transition-colors cursor-default group">
+                            <span class="text-xs font-bold text-on-surface-variant group-hover:text-primary transition-colors">Dia ${diaVal.label}</span>
+                            <span class="text-[10px] bg-primary/10 text-primary font-bold px-2 py-0.5 rounded-full">${diaVal.total} av.</span>
+                        </div>
+                    `;
+                });
+
+                htmlMeses += `
+                    <div class="bg-surface-container-low border border-outline-variant/30 rounded-lg p-5 flex flex-col">
+                        <div class="flex justify-between items-center border-b border-outline-variant/40 pb-3 mb-4">
+                            <h4 class="font-bold text-sm text-primary uppercase tracking-wider">${objMes.nome}</h4>
+                            <span class="text-[10px] bg-primary text-on-primary font-bold px-2 py-1 rounded shadow-sm">
+                                ${objMes.total_pesquisas} Registros
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 flex-grow content-start">
+                            ${htmlDias}
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = htmlMeses;
+        }
+
+    </script>
+</body>
+</html>

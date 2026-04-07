@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Finanças - Login Desktop</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-primary": "#ffffff", "on-background": "#1c1b1b", "inverse-on-surface": "#f3f0ef",
+                        "secondary-container": "#d1e2ec", "on-secondary-fixed": "#0d1e25", "primary-fixed": "#d5e3ff",
+                        "surface-bright": "#fcf9f8", "tertiary": "#002409", "on-surface-variant": "#43474f",
+                        "tertiary-container": "#003c13", "surface-container-low": "#f6f3f2",
+                        "error": "#ba1a1a", "primary-container": "#003366", "on-surface": "#1c1b1b",
+                        "primary": "#001e40", "surface": "#fcf9f8", "surface-container-lowest": "#ffffff",
+                        "tertiary-fixed-dim": "#3ce36a", "outline-variant": "#c3c6d1", "surface-container-high": "#ebe7e7"
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"] },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.125rem", "xl": "0.25rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .sidebar-pattern {
+            background-color: #001e40;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+        button:disabled { opacity: 0.7; cursor: not-allowed; }
+    </style>
+</head>
+<body class="bg-surface-container-lowest font-body text-on-surface min-h-screen flex flex-col">
+    
+    <header class="w-full bg-surface-container-high border-b border-outline-variant/30 px-4 py-2 flex justify-between items-center z-50">
+        <div class="flex items-center gap-3">
+            <div class="flex gap-1.5">
+                <div class="w-3 h-3 rounded-full bg-error/40"></div>
+                <div class="w-3 h-3 rounded-full bg-tertiary-fixed-dim/40"></div>
+                <div class="w-3 h-3 rounded-full bg-primary-fixed-dim/40"></div>
+            </div>
+            <div class="h-4 w-px bg-outline-variant mx-2"></div>
+            <div class="text-xs font-bold tracking-tight text-primary font-headline uppercase">
+                Atlas <span class="text-on-surface-variant font-normal">Finanças Desktop</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-stretch">
+        <div class="hidden lg:flex w-2/5 sidebar-pattern relative overflow-hidden flex-col justify-between p-12 text-white border-r border-primary-container">
+            <div class="relative z-10">
+                <div class="flex items-center gap-2 mb-8">
+                    <span class="material-symbols-outlined text-primary-fixed text-4xl">account_balance_wallet</span>
+                    <div class="text-2xl font-extrabold tracking-tighter font-headline">ATLAS</div>
+                </div>
+                <h2 class="text-3xl font-bold font-headline leading-tight mb-4">Gestão Empresarial</h2>
+                <p class="text-primary-fixed-dim/80 text-sm max-w-sm leading-relaxed">Faça login para acessar seu terminal seguro.</p>
+            </div>
+            <div class="relative z-10 space-y-4">
+                <div class="p-4 bg-primary-container/40 border border-primary-fixed-dim/20 rounded-sm backdrop-blur-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[10px] uppercase font-bold tracking-widest text-primary-fixed-dim">Status WS <span id="ws-status-badge">Conectando...</span></span>
+                        <span id="ws-pulse" class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+                    </div>
+                    <div class="text-xs font-mono text-primary-fixed-dim/60" id="device-id-display">ID_DISPOSITIVO: Aguardando...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex-grow flex items-center justify-center bg-surface p-8 lg:p-16 relative">
+            
+            <div id="sync-screen" class="w-full max-w-[380px] text-center">
+                <span class="material-symbols-outlined text-primary text-6xl animate-spin mb-4" style="animation-duration: 3s;">settings</span>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight mb-2">Sincronizando Terminal</h1>
+                <p id="sync-log" class="text-xs font-mono text-on-surface-variant/70 uppercase tracking-widest">Estabelecendo Handshake...</p>
+            </div>
+
+            <div id="login-screen" class="hidden w-full max-w-[380px]">
+                <div class="mb-10">
+                    <div class="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mb-2">Portal de Acesso</div>
+                    <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Autenticação de Terminal</h1>
+                </div>
+                <form id="form-login" class="space-y-5">
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Usuário</label>
+                        <input id="login-user" class="w-full bg-surface-container-low px-3 py-2.5 text-sm rounded-sm border border-outline-variant focus:border-primary focus:ring-0 transition-all text-on-surface outline-none" placeholder="ana.souza" type="text" required/>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Senha</label>
+                        <input id="login-pass" class="w-full bg-surface-container-low px-3 py-2.5 text-sm rounded-sm border border-outline-variant focus:border-primary focus:ring-0 transition-all text-on-surface outline-none" placeholder="••••••••" type="password" required/>
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        <button id="btn-login" class="w-full bg-primary text-on-primary py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-center gap-2" type="submit">
+                            Acessar Conta <span class="material-symbols-outlined text-[16px]">login</span>
+                        </button>
+                        <button id="btn-goto-register" class="w-full bg-surface-container-lowest text-on-surface-variant border border-outline-variant py-2.5 rounded-sm font-bold text-[10px] uppercase tracking-widest hover:bg-surface-container-high transition-all flex items-center justify-center gap-2" type="button">
+                            Criar Conta <span class="material-symbols-outlined text-[14px]">person_add</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="register-screen" class="hidden w-full max-w-[380px]">
+                <div class="mb-10">
+                    <div class="text-[10px] font-bold text-primary uppercase tracking-[0.2em] mb-2">Novo Operador</div>
+                    <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Registro de Terminal</h1>
+                </div>
+                <form id="form-register" class="space-y-5">
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Nome Completo</label>
+                        <input id="reg-name" class="w-full bg-surface-container-low px-3 py-2.5 text-sm rounded-sm border border-outline-variant focus:border-primary transition-all text-on-surface outline-none" type="text" required/>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Usuário</label>
+                        <input id="reg-user" class="w-full bg-surface-container-low px-3 py-2.5 text-sm rounded-sm border border-outline-variant focus:border-primary transition-all text-on-surface outline-none" type="text" required/>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide">Senha Segura</label>
+                        <input id="reg-pass" class="w-full bg-surface-container-low px-3 py-2.5 text-sm rounded-sm border border-outline-variant focus:border-primary transition-all text-on-surface outline-none" type="password" required/>
+                    </div>
+                    <div class="space-y-3 pt-2">
+                        <button id="btn-register" class="w-full bg-primary text-on-primary py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all flex items-center justify-center gap-2" type="submit">
+                            Registrar Operador <span class="material-symbols-outlined text-[16px]">how_to_reg</span>
+                        </button>
+                        <button id="btn-goto-login" class="w-full text-on-surface-variant py-2.5 rounded-sm font-bold text-[10px] uppercase tracking-widest hover:text-primary transition-all flex items-center justify-center gap-2" type="button">
+                            Voltar para o Login
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const WS_URL = 'wss://sistemav10.biotesteinline.shop'; 
+        const HTTP_URL = 'https://sistemav10.biotesteinline.shop';
+
+        let ws;
+        let deviceToken = localStorage.getItem('atlas_device_token');
+
+        const screens = {
+            sync: document.getElementById('sync-screen'),
+            login: document.getElementById('login-screen'),
+            register: document.getElementById('register-screen')
+        };
+        const syncLog = document.getElementById('sync-log');
+
+        function showScreen(name) {
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            screens[name].classList.remove('hidden');
+            if(name === 'login') document.getElementById('login-user').focus();
+        }
+
+        // ==========================================
+        // 1. WEBSOCKET E SESSÃO DO DISPOSITIVO
+        // ==========================================
+        function connectWS() {
+            ws = new WebSocket(WS_URL);
+
+            ws.onopen = () => {
+                syncLog.innerText = 'Servidor conectado. Aguardando handshake...';
+                document.getElementById('ws-pulse').classList.replace('bg-error', 'bg-tertiary-fixed-dim');
+                document.getElementById('ws-status-badge').innerText = 'Online';
+            };
+
+            ws.onmessage = (event) => {
+                if (event.data === 'ping') { ws.send('pong'); return; }
+
+                try {
+                    const data = JSON.parse(event.data);
+
+                    if (data.evento === 'conectado') { 
+                        if (deviceToken) {
+                            syncLog.innerText = 'Validando token de sessão seguro...';
+                            ws.send(JSON.stringify({ acao: 'dispositivo.autenticar', requestId: 'auth-1', token: deviceToken }));
+                        } else {
+                            syncLog.innerText = 'Registrando máquina na rede corporativa...';
+                            ws.send(JSON.stringify({ acao: 'dispositivo.registrar', requestId: 'reg-1', nome: 'Atlas-Estacao', tipo: 'estacao' }));
+                        }
+                    }
+
+                    if (data.requestId === 'reg-1' && data.ok) {
+                        deviceToken = data.dados.token;
+                        localStorage.setItem('atlas_device_token', deviceToken);
+                        document.getElementById('device-id-display').innerText = `ID_DISPOSITIVO: ${data.dados.id.substring(0,8)}...`;
+                        setTimeout(() => checkSavedUser(), 500);
+                    }
+
+                    if (data.requestId === 'auth-1') {
+                        if (data.ok) {
+                            document.getElementById('device-id-display').innerText = `ID_DISPOSITIVO: ${data.dados.id.substring(0,8)}...`;
+                            setTimeout(() => checkSavedUser(), 500);
+                        } else {
+                            localStorage.removeItem('atlas_device_token');
+                            deviceToken = null;
+                            ws.send(JSON.stringify({ acao: 'dispositivo.registrar', requestId: 'reg-1', nome: 'Atlas-Estacao', tipo: 'estacao' }));
+                        }
+                    }
+                } catch (err) {}
+            };
+
+            ws.onclose = () => {
+                syncLog.innerText = 'Conexão perdida. Tentando reconectar...';
+                document.getElementById('ws-pulse').classList.replace('bg-tertiary-fixed-dim', 'bg-error');
+                document.getElementById('ws-status-badge').innerText = 'Offline';
+                setTimeout(connectWS, 5000);
+            };
+        }
+
+        // ==========================================
+        // 2. REQUISIÇÕES HTTP (LOGIN E CRIAÇÃO)
+        // ==========================================
+        document.getElementById('form-login').addEventListener('submit', async (event) => {
+            event.preventDefault(); 
+            const user = document.getElementById('login-user').value;
+            const pass = document.getElementById('login-pass').value;
+            const btn = document.getElementById('btn-login');
+
+            btn.innerHTML = 'Processando...';
+            btn.disabled = true;
+
+            try {
+                // Rota HTTP conforme documentação [cite: 189]
+                const res = await fetch(`${HTTP_URL}/usuarios/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nomeUsuario: user, senha: pass })
+                });
+
+                const data = await res.json();
+                
+                // Se o servidor retornou sucesso, salvamos o dado e REDIRECIONAMOS!
+                if (res.ok && data.ok !== false) {
+                    const userData = data.dados ? data.dados : data; 
+                    localStorage.setItem('atlas_logged_user', JSON.stringify(userData));
+                    
+                    // AQUI ESTÁ O REDIRECIONAMENTO PARA BOAS VINDAS
+                    window.location.href = 'boasvindas.html';
+                } else {
+                    alert(`Falha na autenticação: ${data.erro || 'Credenciais inválidas'}`);
+                    document.getElementById('login-pass').value = '';
+                    document.getElementById('login-pass').focus();
+                }
+            } catch (err) {
+                alert('Falha na comunicação segura. Tente novamente.');
+            } finally {
+                btn.innerHTML = 'Acessar Conta <span class="material-symbols-outlined text-[16px]">login</span>';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('form-register').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const nome = document.getElementById('reg-name').value;
+            const user = document.getElementById('reg-user').value;
+            const pass = document.getElementById('reg-pass').value;
+            const btn = document.getElementById('btn-register');
+
+            btn.innerHTML = 'Registrando...';
+            btn.disabled = true;
+
+            try {
+                // Rota HTTP conforme documentação [cite: 141]
+                const res = await fetch(`${HTTP_URL}/usuarios/criar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nome, nomeUsuario: user, senha: pass })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.ok !== false) {
+                    alert('Operador registrado com sucesso! Efetue o login.');
+                    document.getElementById('form-register').reset();
+                    showScreen('login');
+                } else {
+                    alert(`Falha no registro: ${data.erro || 'Verifique se o usuário já existe.'}`);
+                }
+            } catch (err) {
+                alert('Erro ao tentar registrar terminal.');
+            } finally {
+                btn.innerHTML = 'Registrar Operador <span class="material-symbols-outlined text-[16px]">how_to_reg</span>';
+                btn.disabled = false;
+            }
+        });
+
+        document.getElementById('btn-goto-register').addEventListener('click', () => {
+            document.getElementById('form-login').reset();
+            showScreen('register');
+        });
+        document.getElementById('btn-goto-login').addEventListener('click', () => {
+            document.getElementById('form-register').reset();
+            showScreen('login');
+        });
+
+        // Função que checa se o usuário já tem login salvo no PC
+        function checkSavedUser() {
+            const savedUser = localStorage.getItem('atlas_logged_user');
+            if (savedUser) {
+                try {
+                    const userData = JSON.parse(savedUser);
+                    if(userData && userData.nome) {
+                        // SE JÁ TIVER SALVO, VAI DIRETO PRO BOAS VINDAS
+                        window.location.href = 'boasvindas.html';
+                        return;
+                    }
+                } catch(e) {}
+            }
+            showScreen('login');
+        }
+
+        connectWS();
+    </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Pré-Faturamento</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+        select[multiple] option:checked { background-color: #001e40; color: white; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-tertiary-container uppercase tracking-widest bg-tertiary-fixed-dim/20 px-2 py-0.5 rounded-sm">Módulo Financeiro</span>
+                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
+                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar Nova API...
+                    </span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Pré-Faturamento (Exames)</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                </button>
+                <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
+                </button>
+                <button onclick="limparFiltros()" class="text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-error transition-colors ml-2">
+                    Limpar Filtros
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto pb-64">
+            
+            <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-start">
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade</label>
+                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                        <option value="todas">Todas as Unidades</option>
+                        <option value="CT">Central (CT)</option>
+                        <option value="JSN">Bioteste JSN</option>
+                        <option value="NP">Novo Parque (NP)</option>
+                        <option value="RN">Rio Novo (RN)</option>
+                        <option value="JM">Jerónimo (JM)</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[180px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1 flex justify-between">
+                        <span>Convênios</span>
+                        <span class="text-[9px] text-primary/60 font-normal normal-case">(CTRL p/ vários)</span>
+                    </label>
+                    <select id="filtro-convenio" multiple size="3" class="w-full bg-surface-container-low px-3 py-1 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                        <option value="todos" selected class="font-bold border-b border-outline-variant/20 pb-1 mb-1">Mostrar Todos</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial</label>
+                    <div class="relative">
+                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final</label>
+                    <div class="relative">
+                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mt-4">
+                    <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a] flex flex-col justify-center relative overflow-hidden bg-green-50/20">
+                    <span class="material-symbols-outlined absolute -right-4 -bottom-4 text-7xl text-[#3ce36a]/10">payments</span>
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 z-10">Faturamento Bruto</p>
+                    <h3 class="text-3xl font-headline font-bold text-[#2ea84e] z-10" id="resumo-faturamento">R$ 0,00</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold z-10">Soma da receita dos exames</p>
+                </div>
+                
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center bg-red-50/20">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Custo Estimado</p>
+                    <h3 class="text-3xl font-headline font-bold text-error" id="resumo-custo">R$ 0,00</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Custos operacionais / Apoio</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-primary flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Lucro Bruto</p>
+                    <h3 class="text-3xl font-headline font-bold text-primary" id="resumo-lucro">R$ 0,00</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Faturamento - Custo</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#799dd6] flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Volume de Exames</p>
+                    <h3 class="text-3xl font-headline font-bold text-on-surface" id="resumo-volume">0</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Exames contabilizados</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">show_chart</span> 
+                        Curva de Faturamento Diário
+                    </h3>
+                    <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
+                        <canvas id="graficoFaturamento"></canvas>
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-1">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">leaderboard</span> 
+                        Exames Mais Rentáveis
+                    </h3>
+                    <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
+                        <canvas id="graficoTopExames"></canvas>
+                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center gap-2 justify-between">
+                    <div class="flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">receipt_long</span>
+                        <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Tabela de Dados (Fatura por Paciente)</h3>
+                    </div>
+                </div>
+                <div class="flex-grow overflow-auto max-h-[500px]">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-surface-container-high text-on-surface-variant text-[11px] uppercase tracking-wider sticky top-0 shadow-sm z-10">
+                            <tr>
+                                <th class="p-3 font-bold">Data Importação</th>
+                                <th class="p-3 font-bold">Paciente</th>
+                                <th class="p-3 font-bold w-1/3">Exames Realizados</th>
+                                <th class="p-3 font-bold text-center">Unidade / Conv.</th>
+                                <th class="p-3 font-bold text-right text-error">Custo</th>
+                                <th class="p-3 font-bold text-right text-[#2ea84e]">Fatura</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="modal-json" class="fixed inset-0 bg-on-surface/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-surface-container-lowest w-full max-w-4xl h-[80vh] rounded-lg shadow-2xl flex flex-col overflow-hidden border border-outline-variant/50 m-4">
+            <div class="bg-primary p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim">api</span>
+                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno da API (/exames) - Foco Faturamento</h2>
+                </div>
+                <button onclick="fecharModalJSON()" class="text-on-primary/60 hover:text-on-primary transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex-grow bg-[#1e1e1e] p-4 overflow-auto">
+                <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
+            </div>
+            <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
+                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos.
+            </div>
+        </div>
+    </div>
+
+    <script src="menu.js"></script>
+
+    <script>
+        // ROTA DA NOVA API
+        const HTTP_URL = 'https://xmlapi.biotesteinline.shop';
+        const API_KEY = '1526';
+        
+        let chartFaturamento = null;
+        let chartTopExames = null;
+        let calInicial, calFinal;
+        
+        let baseExamesFinanceiro = []; 
+        let dadosAtuaisGlobais = [];
+        const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('atlas_logged_user');
+            if (!savedUser) { window.location.replace('index.html'); return; }
+            buscarDadosDaAPI();
+        };
+
+        // ==========================================
+        // 1. REQUISIÇÃO REAL À API NOVA
+        // ==========================================
+        async function buscarDadosDaAPI() {
+            document.getElementById('badge-loading').classList.remove('hidden');
+            document.getElementById('loading-grafico1').classList.remove('hidden');
+            document.getElementById('loading-grafico2').classList.remove('hidden');
+            
+            const tbody = document.getElementById('tabela-dados');
+            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined animate-spin text-3xl">sync</span> Consultando nova API...</td></tr>';
+            
+            try {
+                const resposta = await fetch(`${HTTP_URL}/api/exames?api_key=${API_KEY}&limite=100000`);
+                const dadosJson = await resposta.json();
+
+                if (resposta.ok && (dadosJson.sucesso || dadosJson.ok) && dadosJson.dados) {
+                    baseExamesFinanceiro = dadosJson.dados;
+                } else {
+                    const erroMsg = dadosJson.mensagem || dadosJson.erro || "O servidor não retornou a lista de exames.";
+                    alert("Aviso: " + erroMsg);
+                    baseExamesFinanceiro = [];
+                }
+            } catch (erro) {
+                console.error("ERRO FATAL NA API:", erro.message || erro);
+                alert("Falha de conexão com a API. Verifique a sua internet ou o CORS.");
+                baseExamesFinanceiro = [];
+            } finally {
+                document.getElementById('loading-grafico1').classList.add('hidden');
+                document.getElementById('loading-grafico2').classList.add('hidden');
+                document.getElementById('badge-loading').classList.add('hidden');
+                
+                preencherDropdownConvenios(baseExamesFinanceiro);
+                configurarCalendarioDinamico(baseExamesFinanceiro);
+                aplicarFiltros();
+            }
+        }
+
+        // ==========================================
+        // 2. PREENCHIMENTO DE FILTROS E CALENDÁRIO
+        // ==========================================
+        function preencherDropdownConvenios(registros) {
+            const selectConvenio = document.getElementById('filtro-convenio');
+            const convSet = new Set();
+            registros.forEach(ex => { if (ex.OH_Conv) convSet.add(ex.OH_Conv); });
+            
+            selectConvenio.innerHTML = '<option value="todos" selected class="font-bold border-b border-outline-variant/20 pb-1 mb-1">Mostrar Todos</option>';
+            Array.from(convSet).sort().forEach(conv => {
+                const opt = document.createElement('option');
+                opt.value = conv; opt.innerText = conv; opt.className = "py-0.5 px-1";
+                selectConvenio.appendChild(opt);
+            });
+        }
+
+        function configurarCalendarioDinamico(registros) {
+            const diasSet = new Set();
+            registros.forEach(exame => { if(exame.OH_DataEntr) diasSet.add(exame.OH_DataEntr.split('T')[0]); });
+            const diasComDados = Array.from(diasSet);
+            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+            
+            if(calInicial) calInicial.destroy();
+            if(calFinal) calFinal.destroy();
+            document.getElementById('data-inicial').disabled = false;
+            document.getElementById('data-final').disabled = false;
+            
+            calInicial = flatpickr("#data-inicial", configCalendario);
+            calFinal = flatpickr("#data-final", configCalendario);
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtro-unidade').value = 'todas';
+            const selConv = document.getElementById('filtro-convenio');
+            for(let i=0; i<selConv.options.length; i++) selConv.options[i].selected = (selConv.options[i].value === 'todos');
+            if(calInicial) calInicial.clear();
+            if(calFinal) calFinal.clear();
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const fUnidade = document.getElementById('filtro-unidade').value;
+            const fDataIni = document.getElementById('data-inicial').value;
+            const fDataFim = document.getElementById('data-final').value;
+            const selectConv = document.getElementById('filtro-convenio');
+            const fConveniosSelecionados = Array.from(selectConv.selectedOptions).map(opt => opt.value);
+
+            const dadosFiltrados = baseExamesFinanceiro.filter(exame => {
+                if(!exame.OH_DataEntr) return false;
+                const dataExame = exame.OH_DataEntr.split('T')[0];
+                let pUnidade = (fUnidade === 'todas') || (exame.OH_Unit === fUnidade);
+                let pDataIni = (!fDataIni) || (dataExame >= fDataIni);
+                let pDataFim = (!fDataFim) || (dataExame <= fDataFim);
+                let pConvenio = fConveniosSelecionados.includes('todos') || fConveniosSelecionados.includes(exame.OH_Conv || "");
+                return pUnidade && pDataIni && pDataFim && pConvenio;
+            });
+
+            dadosAtuaisGlobais = dadosFiltrados;
+            atualizarPainel(dadosFiltrados);
+        }
+
+        // ==========================================
+        // 3. RENDERIZAÇÃO FINANCEIRA (MESCLAGEM POR PACIENTE)
+        // ==========================================
+        function atualizarPainel(dados) {
+            let totalExames = 0;
+            let faturamentoTotal = 0;
+            let custoTotal = 0;
+            let faturamentoPorDia = {};
+            let faturamentoPorExame = {};
+            let pacientesAgrupados = {};
+
+            const tbody = document.getElementById('tabela-dados');
+            tbody.innerHTML = '';
+
+            if(dados.length === 0) {
+                document.getElementById('resumo-faturamento').innerText = 'R$ 0,00';
+                document.getElementById('resumo-custo').innerText = 'R$ 0,00';
+                document.getElementById('resumo-lucro').innerText = 'R$ 0,00';
+                document.getElementById('resumo-volume').innerText = '0';
+                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-error font-bold">Nenhum exame encontrado no período.</td></tr>`;
+                if(chartFaturamento) chartFaturamento.destroy();
+                if(chartTopExames) chartTopExames.destroy();
+                return;
+            }
+
+            dados.forEach(exame => {
+                totalExames++; 
+                
+                // Usando as nomenclaturas do XML
+                let preco = parseFloat(exame.TI_PrezTota || exame.OA_PrezTota || exame.TI_Prez || exame.OH_CashTota || 0);
+                let custo = parseFloat(exame.TI_PrezCost || 0);
+
+                faturamentoTotal += preco;
+                custoTotal += custo;
+
+                const dataRaw = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0] : 'N/A';
+                if (dataRaw !== 'N/A') faturamentoPorDia[dataRaw] = (faturamentoPorDia[dataRaw] || 0) + preco;
+                
+                const nomeExame = exame.TA_Desc || exame.OA_Anal || "Desconhecido";
+                faturamentoPorExame[nomeExame] = (faturamentoPorExame[nomeExame] || 0) + preco;
+
+                const pacienteStr = `${exame.PA_Nome || ''} ${exame.PA_Cogn || ''}`.trim();
+                const unidade = exame.OH_Unit || 'N/A';
+                const convenio = exame.OH_Conv || 'N/A';
+                const dataVis = dataRaw !== 'N/A' ? dataRaw.split('-').reverse().join('/') : 'N/A';
+
+                // Ordenação pela importação ou data do exame
+                const timestampImportacao = new Date(exame.data_importacao || exame.criado_em || exame.OH_DataEntr || 0).getTime();
+
+                const chaveUnica = `${pacienteStr}|${dataRaw}|${unidade}`;
+
+                if(!pacientesAgrupados[chaveUnica]) {
+                    pacientesAgrupados[chaveUnica] = {
+                        dataVis: dataVis,
+                        nome: pacienteStr,
+                        unidade: unidade,
+                        convenio: convenio,
+                        listaExames: [],
+                        faturaTotalPaciente: 0,
+                        custoTotalPaciente: 0,
+                        ordemData: timestampImportacao
+                    };
+                }
+
+                pacientesAgrupados[chaveUnica].listaExames.push(nomeExame);
+                pacientesAgrupados[chaveUnica].faturaTotalPaciente += preco;
+                pacientesAgrupados[chaveUnica].custoTotalPaciente += custo;
+            });
+
+            document.getElementById('resumo-faturamento').innerText = formatadorBRL.format(faturamentoTotal);
+            document.getElementById('resumo-custo').innerText = formatadorBRL.format(custoTotal);
+            document.getElementById('resumo-lucro').innerText = formatadorBRL.format(faturamentoTotal - custoTotal);
+            document.getElementById('resumo-volume').innerText = totalExames;
+
+            // Ordena para os mais recentes ficarem no topo
+            const arrayPacientesOrdenados = Object.values(pacientesAgrupados).sort((a, b) => b.ordemData - a.ordemData);
+
+            arrayPacientesOrdenados.forEach(pac => {
+                const examesTexto = pac.listaExames.join(', ');
+                const qtdExames = pac.listaExames.length;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-primary">${pac.dataVis}</td>
+                    <td class="p-3 font-bold text-on-surface truncate max-w-[150px]">${pac.nome}</td>
+                    <td class="p-3">
+                        <div class="text-xs text-on-surface-variant max-w-sm truncate" title="${examesTexto}">${examesTexto}</div>
+                        <div class="text-[10px] font-bold text-primary mt-1">${qtdExames} exame(s) faturado(s)</div>
+                    </td>
+                    <td class="p-3 text-center">
+                        <div class="font-bold text-xs text-primary">${pac.unidade}</div>
+                        <div class="text-[10px] text-on-surface-variant mt-0.5">${pac.convenio}</div>
+                    </td>
+                    <td class="p-3 text-right font-mono text-error font-semibold">${formatadorBRL.format(pac.custoTotalPaciente)}</td>
+                    <td class="p-3 text-right font-mono text-[#2ea84e] font-bold text-base bg-green-50/10">${formatadorBRL.format(pac.faturaTotalPaciente)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const somaPorDiaOrdenado = {};
+            Object.keys(faturamentoPorDia).sort().forEach(d => {
+                const p = d.split('-');
+                somaPorDiaOrdenado[`${p[2]}/${p[1]}`] = faturamentoPorDia[d];
+            });
+
+            desenharGraficos(somaPorDiaOrdenado, faturamentoPorExame);
+        }
+
+        // ==========================================
+        // 4. GRÁFICOS FINANCEIROS
+        // ==========================================
+        function desenharGraficos(faturamentoDiario, faturamentoExames) {
+            const ctxFat = document.getElementById('graficoFaturamento').getContext('2d');
+            if (chartFaturamento) chartFaturamento.destroy();
+
+            chartFaturamento = new Chart(ctxFat, {
+                type: 'line',
+                data: {
+                    labels: Object.keys(faturamentoDiario),
+                    datasets: [{
+                        label: 'Receita Bruta (R$)',
+                        data: Object.values(faturamentoDiario),
+                        borderColor: '#3ce36a', backgroundColor: 'rgba(60, 227, 106, 0.15)', 
+                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#3ce36a',
+                        pointRadius: 4, pointHoverRadius: 6, fill: true, tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: function(value) { return 'R$ ' + value; } } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
+                    },
+                    plugins: { tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.y); } } } }
+                }
+            });
+
+            const ctxTop = document.getElementById('graficoTopExames').getContext('2d');
+            if (chartTopExames) chartTopExames.destroy();
+
+            const top5 = Object.keys(faturamentoExames).map(nome => ({ nome, valor: faturamentoExames[nome] })).sort((a, b) => b.valor - a.valor).slice(0, 5);
+
+            chartTopExames = new Chart(ctxTop, {
+                type: 'bar',
+                data: {
+                    labels: top5.map(item => item.nome),
+                    datasets: [{
+                        label: 'Receita Total',
+                        data: top5.map(item => item.valor),
+                        backgroundColor: '#001e40', borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', 
+                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, ticks: { callback: function(value) { return 'R$ ' + value; } } },
+                        y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
+                    },
+                    plugins: { tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.x); } } } }
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. MODAL JSON (PARA DEBUG)
+        // ==========================================
+        function abrirModalJSON() {
+            const jsonFormatado = JSON.stringify({ 
+                "ok": true, "evento": "faturamento.listar", "total_filtrado": dadosAtuaisGlobais.length,
+                "registros": dadosAtuaisGlobais 
+            }, null, 4);
+            document.getElementById('json-code').textContent = jsonFormatado;
+            document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length;
+            document.getElementById('modal-json').classList.remove('hidden');
+        }
+
+        function fecharModalJSON() {
+            document.getElementById('modal-json').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

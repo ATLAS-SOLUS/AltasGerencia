@@ -1,0 +1,2131 @@
+
+ {
+  "TITA_Anal": "17OH",
+  "Anal": "17 HIDROXIPROGESTERONA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "AAT",
+  "Anal": "ANTICORPOS ANTI-TIREOGLOBULINA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ACBL",
+  "Anal": "ACETILCOLINA - Anticorpo Bloqu",
+  "TI_PrezTota": 540
+ },
+ {
+  "TITA_Anal": "ACETIL",
+  "Anal": "ACETILCOLINA - Anticorpo Ligad",
+  "TI_PrezTota": 180
+ },
+ {
+  "TITA_Anal": "ACI",
+  "Anal": "ACIDO URICO",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "ACIDODAM",
+  "Anal": "ACIDO DELTA-AMINOLEVULINICO AM",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "ACIDOGRA",
+  "Anal": "PERFIL ACIDOS GRAXOS",
+  "TI_PrezTota": 320
+ },
+ {
+  "TITA_Anal": "ACIMAND",
+  "Anal": "ACIDO MANDELICO",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ACMO",
+  "Anal": "ACETILCOLINA - Anticorpo Modul",
+  "TI_PrezTota": 570
+ },
+ {
+  "TITA_Anal": "ACTH",
+  "Anal": "ACTH (HORM.ADRENOCORTICOTROFIC",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "ACU",
+  "Anal": "ACIDO URICO URINA 24H",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "ACUR",
+  "Anal": "ACIDO URICO URINARIO AMOSTRA I",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "ACVMAAND",
+  "Anal": "AC. VANIL MANDELICO",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "AEO",
+  "Anal": "ANTI-ESTREPTOLISINA - ASO",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "AFP",
+  "Anal": "ALFAFETOPROTEINA (AFP)",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "AFR",
+  "Anal": "EXAME DIRETO A FRESCO",
+  "TI_PrezTota": 11
+ },
+ {
+  "TITA_Anal": "AGHP",
+  "Anal": "ANTIGENO HELICOBACTER PYLORI",
+  "TI_PrezTota": 75
+ },
+ {
+  "TITA_Anal": "AHBCM",
+  "Anal": "HEPAT. B-ANTI HBc IgM",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "AHBCT",
+  "Anal": "HEPAT. B-ANTI HBc IgG",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "AHBS",
+  "Anal": "HEPATITE B - ANTI - HBS",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "AHIP",
+  "Anal": "ACIDO HIPURICO",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "AHP",
+  "Anal": "ANTIGENO HELICOBACTER PYLORI",
+  "TI_PrezTota": 85
+ },
+ {
+  "TITA_Anal": "ALB",
+  "Anal": "ALBUMINA",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "ALD",
+  "Anal": "ALDOLASE",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "ALDO",
+  "Anal": "ALDOSTERONA",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "ALFA1",
+  "Anal": "ALFA 1 GLICOPROTEINA ACIDA",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "ALFA1TRI",
+  "Anal": "ALFA 1 ANTITRIPSINA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ALIM.FX5",
+  "Anal": "IGE MÚLTIPLO ALIMENTOS (FX5)",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ALUMINIO",
+  "Anal": "ALUMINIO SANGUE",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ALUMIURI",
+  "Anal": "ALUMINIO URINARIO 24 HORAS",
+  "TI_PrezTota": 55
+ },
+ {
+  "TITA_Anal": "AMET",
+  "Anal": "ACIDO METIL HIPURICO",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "AMI",
+  "Anal": "AMILASE",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "ANCAC",
+  "Anal": "ANCA C - ANTICITOP. NEUTRÓFILO",
+  "TI_PrezTota": 45
+ },
+ {
+  "TITA_Anal": "ANCAP",
+  "Anal": "ANCA P - ANTICITOP. NEUTRÓFILO",
+  "TI_PrezTota": 45
+ },
+ {
+  "TITA_Anal": "AND",
+  "Anal": "ANDROSTENEDIONA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ANFETA",
+  "Anal": "ANFETAMINAS - TESTE DE TRIAGEM",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "ANGIO",
+  "Anal": "ENZIMA CONVERSORA DA ANGIOTENS",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "ANT",
+  "Anal": "ANTIBIOGRAMA",
+  "TI_PrezTota": 0
+ },
+ {
+  "TITA_Anal": "ANTDENGU",
+  "Anal": "DENGUE  -  ANTIGENO NS1",
+  "TI_PrezTota": 340
+ },
+ {
+  "TITA_Anal": "ANTGGA",
+  "Anal": "ANT. ANTITRANSGLUTAMINASE IGA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ANTGLIA",
+  "Anal": "ANTICORPOS ANTI-GLIADINA IgA",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "ANTGLID",
+  "Anal": "ANTICORPOS ANTI-GLIADINA IgG",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "ANTIA2",
+  "Anal": "ANTI IA2",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ANTIBETA",
+  "Anal": "ANTICORPOS IGA ANTI BETA2 GLIC",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "ANTICARG",
+  "Anal": "ANTICORPOS ANTI-CARDIOLIPINA I",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "ANTICARM",
+  "Anal": "ANTICORPOS ANTI-CARDIOLIPINA I",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "ANTIENDA",
+  "Anal": "ANTICORPO ANTI ENDOMISIO IgA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ANTIENDG",
+  "Anal": "ANTICORPO ANTI ENDOMISIO IgG",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ANTIGAD",
+  "Anal": "ANTI-GAD",
+  "TI_PrezTota": 90
+ },
+ {
+  "TITA_Anal": "ANTIGLU",
+  "Anal": "ANT. ANTITRANSGLUTAMINASE IGG",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "ANTIHBE",
+  "Anal": "HEPATITE B - ANTI - HBE",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ANTIIHOT",
+  "Anal": "ANTICORPOS ANTI ILHOTA",
+  "TI_PrezTota": 48
+ },
+ {
+  "TITA_Anal": "ANTIJO",
+  "Anal": "ANTICORPOS ANTI-JO",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "ANTIMUK",
+  "Anal": "ANTI-MUSK (ANTITIROQUINASE)",
+  "TI_PrezTota": 620
+ },
+ {
+  "TITA_Anal": "ANTIMUSC",
+  "Anal": "ANTICORPO ANTI-MUSCULO LISO",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "ANTISCL7",
+  "Anal": "ANTICORPOS ANTI-SCL-70",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "ANTITROM",
+  "Anal": "ANTI - TROMBINA III",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ANTMULER",
+  "Anal": "HORMONIO ANTI-MULLERIANO",
+  "TI_PrezTota": 250
+ },
+ {
+  "TITA_Anal": "APOLA",
+  "Anal": "APOLIPOPROTEINA A-1",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "APOLIB",
+  "Anal": "APOLIPOPROTEINA B",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ARRG",
+  "Anal": "ANTICORPOS ANTI RICKETTSIA RIC",
+  "TI_PrezTota": 140
+ },
+ {
+  "TITA_Anal": "ARRM",
+  "Anal": "ANTICORPOS ANTI RICKETTSIA RIC",
+  "TI_PrezTota": 140
+ },
+ {
+  "TITA_Anal": "ARSENICO",
+  "Anal": "ARSENICO - URINA ISOLADA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ARSESAN",
+  "Anal": "ARSENICO SANGUE",
+  "TI_PrezTota": 37
+ },
+ {
+  "TITA_Anal": "ASCA",
+  "Anal": "SACCHAROMYCES CEREVISIAE (ASCA",
+  "TI_PrezTota": 80
+ },
+ {
+  "TITA_Anal": "ASM",
+  "Anal": "ANTICORPO ANTI-SM",
+  "TI_PrezTota": 24
+ },
+ {
+  "TITA_Anal": "B12",
+  "Anal": "VITAMINA B12 ",
+  "TI_PrezTota": 24
+ },
+ {
+  "TITA_Anal": "B5",
+  "Anal": "VITAMINA B5",
+  "TI_PrezTota": 450
+ },
+ {
+  "TITA_Anal": "BACGE",
+  "Anal": "BACTERIOSCOPIA DE SECREÇAO",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "BENCJONE",
+  "Anal": "PROTEINA DE BENCE- JONES - URI",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "BETA2",
+  "Anal": "BETA2 GLICOPROTEINA IGG\/IGM",
+  "TI_PrezTota": 90
+ },
+ {
+  "TITA_Anal": "BETA2MIC",
+  "Anal": "BETA 2 MICROGLOBULINA",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "BETAHOME",
+  "Anal": "BETA HCG - HOMENS",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "BETAQ",
+  "Anal": "BETA HCG - QUANTITATIVO",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "BICARBON",
+  "Anal": "BICARBONATO - CO2",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "BIL",
+  "Anal": "BILIRRUBINAS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "BLOMIA",
+  "Anal": "IGE ESP. BLOMIA TROPICALIS (D2",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "BNP",
+  "Anal": "BNP - PEPTIDEO NATRIURETICO CE",
+  "TI_PrezTota": 110
+ },
+ {
+  "TITA_Anal": "C3",
+  "Anal": "COMPLEMENTO SERICO C3",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "C4",
+  "Anal": "COMPLEMENTO SERICO C4",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CA125",
+  "Anal": "ANTIGENO CA 125",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CA153",
+  "Anal": "ANTIGENO CA 15-3",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CA199",
+  "Anal": "ANTIGENO CA 19-9",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CACAU",
+  "Anal": "IGE ESP. CACAU (F93)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CADM",
+  "Anal": "CADMIO URINÁRIO (24h)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CADMIO",
+  "Anal": "CADMIO SANGUE",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "CAL",
+  "Anal": "CALCIO",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "CALCION",
+  "Anal": "CALCIO IONICO",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "CALCIT",
+  "Anal": "CALCITONINA",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "CALCUR",
+  "Anal": "CÁLCIO URINÁRIO - AMOSTRA ISOL",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "CALPRFEZ",
+  "Anal": "CALPROTECTINA EM FEZES",
+  "TI_PrezTota": 130
+ },
+ {
+  "TITA_Anal": "CANAB",
+  "Anal": "MACONHA CANABINÓIDES - TRIAGEM",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CAOPELO",
+  "Anal": "IGE ESP. CASPA\/PELO DE CAO",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CAPFIXA",
+  "Anal": "CAPACIDADE TOTAL DE FIXAÇAO DO",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "CAR",
+  "Anal": "CARBAMAZEPINA",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "CARBOXIH",
+  "Anal": "CARBOXIHEMOGLOBINA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CARIOSAN",
+  "Anal": "CARIOTIPO BANDA G",
+  "TI_PrezTota": 500
+ },
+ {
+  "TITA_Anal": "CASEINA",
+  "Anal": "IGE ESP. CASEINA F78",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CATECO",
+  "Anal": "CATECOLAMINAS PLASMATICAS",
+  "TI_PrezTota": 75
+ },
+ {
+  "TITA_Anal": "CATECOLA",
+  "Anal": "CATECOLAMINAS URINARIAS",
+  "TI_PrezTota": 68
+ },
+ {
+  "TITA_Anal": "CAU",
+  "Anal": "CALCIO URINA - 24H",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "CCP",
+  "Anal": "ANTICORPOS ANTI CITRULINA - CC",
+  "TI_PrezTota": 100
+ },
+ {
+  "TITA_Anal": "CCRE",
+  "Anal": "CLEARANCE DE CREATININA",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "CD16",
+  "Anal": "CD16 - CELULAS NK",
+  "TI_PrezTota": 90
+ },
+ {
+  "TITA_Anal": "CD19",
+  "Anal": "DOSAGEM SERICA DE LINFOCITOS B",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "CD20",
+  "Anal": "CD20",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "CD348",
+  "Anal": "CD4 E CD8 + CD3 - SUBPOPULACAO",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "CDI",
+  "Anal": "COOMBS DIRETO",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "CEA",
+  "Anal": "CEA-ANTIG.CARCINOEMBRIOGENICO",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CELULAPA",
+  "Anal": "CELULA PARIETAL-ANTICORPOS",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "CENTROME",
+  "Anal": "ANTICORPOS ANTI CENTROMERO",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CERULOPL",
+  "Anal": "CERULOPLASMINA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CESBL",
+  "Anal": "CULTURA DE VIGILÂNCIA - PESQUI",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "CFUNGOS",
+  "Anal": "CULTURA PARA FUNGOS",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CG4",
+  "Anal": "CURVA GLICEMICA-4 DOSAGENS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "CG5",
+  "Anal": "CURVA GLICEMICA-5 DOSAGENS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "CH100",
+  "Anal": "COMPLEMENTO SERICO TOTAL",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "CH50",
+  "Anal": "COMPLEMENTO TOTAL - CH50",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "CHAIGG",
+  "Anal": "CHAGAS IGG",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CHAIGM",
+  "Anal": "CHAGAS IGM",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CHIKUNGU",
+  "Anal": "CHIKUNGUNYA IGG E IGM",
+  "TI_PrezTota": 200
+ },
+ {
+  "TITA_Anal": "CHUMBO",
+  "Anal": "CHUMBO SANGUE",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "CHUMURI",
+  "Anal": "CHUMBO URINA 24 HORAS",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CI5",
+  "Anal": "CURVA INSULINICA ",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "CIN",
+  "Anal": "COOMBS INDIRETO",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "CINE",
+  "Anal": "PERFIL BIOQUÍMICO DO FERRO",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "CISTINUR",
+  "Anal": "CISTINURIA - URINA 24 HORAS",
+  "TI_PrezTota": 85
+ },
+ {
+  "TITA_Anal": "CITOG",
+  "Anal": "CITOMEGALOVIRUS IGG",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "CITOL",
+  "Anal": "CITOLOGIA EM MEIO LÍQUIDO",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "CITOM",
+  "Anal": "CITOMEGALOVIRUS IGM",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "CITRATO",
+  "Anal": "CITRATO URINA 24 HORAS",
+  "TI_PrezTota": 33
+ },
+ {
+  "TITA_Anal": "CITRI",
+  "Anal": "CITRATO URINÁRIO AMOSTRA ISOLA",
+  "TI_PrezTota": 13
+ },
+ {
+  "TITA_Anal": "CKMB",
+  "Anal": "CREATINO QUINASE FRACAO MB - C",
+  "TI_PrezTota": 13
+ },
+ {
+  "TITA_Anal": "CLA.OVO",
+  "Anal": "IGE ESP. CLARA DE OVO (F1)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CLAA",
+  "Anal": "CHLAMYDIA TRACHOMATIS - ANTICO",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "CLAG",
+  "Anal": "CHLAMYDIA TRACHOMATIS - IgG ",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "CLAM",
+  "Anal": "CHLAMYDIA TRACHOMATIS - IgM ",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "CLE",
+  "Anal": "CELULAS LE ",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "CLF",
+  "Anal": "CAPACIDADE LATENTE DE FIXAÇAO ",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "CLO",
+  "Anal": "CLORETO",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "CLOSTRID",
+  "Anal": "CLOSTRIDIUM DIFFICILE",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "COAGU",
+  "Anal": "COAGULOGRAMA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "COAGU1",
+  "Anal": "COAGULOGRAMA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "COBA",
+  "Anal": "COBALTO SANGUE",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "COBAIA",
+  "Anal": "IGE ESP. COBAIA (E6)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "COBALTO",
+  "Anal": "COBALTO - URINA",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "COBRE",
+  "Anal": "COBRE",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "COELHO",
+  "Anal": "IGE ESP. EPITELIO\/PELO DE COEL",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "COL",
+  "Anal": "COLESTEROL TOTAL",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "COLINERI",
+  "Anal": "COLINESTERASE ERITROCITARIA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "COLINEST",
+  "Anal": "COLINESTERASE PLASMATICA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "COLPOC",
+  "Anal": "COLPOCITOLÓGICO \/ CITOLOGIA ON",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "COPROLOG",
+  "Anal": "COPROLOGICO FUNCIONAL DE FEZES",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "CORS2",
+  "Anal": "CORTISOL SALIVAR - TARDE",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CORSAL",
+  "Anal": "CORTISOL SALIVAR - NOITE",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CORT",
+  "Anal": "CORTISOL (08:00 H)",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "CORTS",
+  "Anal": "CORTISOL SALIVAR - MANHÃ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "CPK",
+  "Anal": "CREATINA QUINASE - CK TOTAL",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "CRE",
+  "Anal": "CREATININA",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "CREATALE",
+  "Anal": "CREATININA URINA ALEATORIA",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "CREU",
+  "Anal": "CREATININA URINA - 24 HORAS",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "CRIOA",
+  "Anal": "CRIOAGLUTININAS",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "CRIOGLOB",
+  "Anal": "CRIOGLOBULINAS",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "CROMO",
+  "Anal": "CROMO SANGUE",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "CROMOU",
+  "Anal": "CROMO URINA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "CTX",
+  "Anal": "CTX C - TELOPEPTIDEO",
+  "TI_PrezTota": 100
+ },
+ {
+  "TITA_Anal": "CUDE",
+  "Anal": "CULTURA DE ESPERMA",
+  "TI_PrezTota": 55
+ },
+ {
+  "TITA_Anal": "CUL1JATO",
+  "Anal": "CULTURA DE URINA PRIMEIRO JATO",
+  "TI_PrezTota": 13
+ },
+ {
+  "TITA_Anal": "CULF",
+  "Anal": "COPROCULTURA - CULTURA DE FEZE",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "CULMRSA",
+  "Anal": "CULTURA DE VIGILÂNCIA - PESQUI",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "CULTURA",
+  "Anal": "CULTURA DE SECREÇAO",
+  "TI_PrezTota": 27
+ },
+ {
+  "TITA_Anal": "CULU",
+  "Anal": "CULTURA DE URINA",
+  "TI_PrezTota": 13
+ },
+ {
+  "TITA_Anal": "CVRE",
+  "Anal": "CULTURA DE VIGILÂNCIA - PESQUI",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "D.FARIN",
+  "Anal": "IGE ESP. DERMATOPHAG. FARINAE ",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "D.PTERON",
+  "Anal": "IGE ESP. DERMAT. PTERONYSSINUS",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "D71",
+  "Anal": "IGE ESP. LEPIDOGLYPHUS DESTRUC",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "DENG",
+  "Anal": "DENGUE - ANTICORPOS IgG",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "DENGGQ",
+  "Anal": "DENGUE - ANTICORPOS IgG QUANTI",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "DENGM",
+  "Anal": "DENGUE - ANTICORPOS IgM",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "DENGMQ",
+  "Anal": "DENGUE - ANTICORPOS IgM QUANTI",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "DHEA",
+  "Anal": "DEHIDROEPIANDROSTERONA - DHEA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "DHL",
+  "Anal": "DESIDROGENASE LACTICA - DHL",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "DHT",
+  "Anal": "DI-HIDROTESTOSTERONA - DHT",
+  "TI_PrezTota": 37
+ },
+ {
+  "TITA_Anal": "DIMERO",
+  "Anal": "D - DIMERO",
+  "TI_PrezTota": 90
+ },
+ {
+  "TITA_Anal": "DISMORFI",
+  "Anal": "DISMORFISMO ERITROCITÁRIO URIN",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "DNAHEL",
+  "Anal": "ANTI-DNA (DUPLA HELICE) OU NAT",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "DNANATI",
+  "Anal": "ANTI-DNA (DUPLA HELICE) OU NAT",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "EAS",
+  "Anal": "EAS - ROTINA DE URINA ",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "EBM",
+  "Anal": "EPSTEIN BARR VIRUS-IgM",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "EBNAG",
+  "Anal": "ANTICORPOS IGG - ANTIGENO NUCL",
+  "TI_PrezTota": 150
+ },
+ {
+  "TITA_Anal": "EBNAM",
+  "Anal": "ANTICORPOS IGM - ANTIGENO NUCL",
+  "TI_PrezTota": 130
+ },
+ {
+  "TITA_Anal": "EBV",
+  "Anal": "EPSTEIN BARR VIRUS-IgG",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "EDOMIIGM",
+  "Anal": "ANTICORPO ANTI ENDOMISIO IgM",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "EHG",
+  "Anal": "ELETROFORESE DE HEMOGLOBINA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "ELP",
+  "Anal": "ELETROFORESE DE PROTEINAS",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ELPURIN",
+  "Anal": "ELETROFORESE DE PROTEINAS - UR",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "EOL",
+  "Anal": "ESTRIOL - E3",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "EPF",
+  "Anal": "PARASITOLOGICO - EPF",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "ERI",
+  "Anal": "ERITROGRAMA",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "ESP",
+  "Anal": "ESPERMOGRAMA ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ESP2",
+  "Anal": "ESPERMOGRAMA ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ESQUISTO",
+  "Anal": "ESQUISTOSSOMOSE",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "ESTRI",
+  "Anal": "ESTRADIOL - E2",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "ESTRO",
+  "Anal": "ESTRONA - E1",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "FAN",
+  "Anal": "FAN - PESQUISA DE AUTOANTICORP",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "FATORLE",
+  "Anal": "FATOR V DE LEIDEN - Pesquisa d",
+  "TI_PrezTota": 80
+ },
+ {
+  "TITA_Anal": "FATORVLE",
+  "Anal": "FATOR V DE LEIDEN - PROTROMBIN",
+  "TI_PrezTota": 160
+ },
+ {
+  "TITA_Anal": "FATOVIII",
+  "Anal": "FATOR VIII FUNCIONAL",
+  "TI_PrezTota": 200
+ },
+ {
+  "TITA_Anal": "FATVFU",
+  "Anal": "FATOR V DA COAGULAÇÃO",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "FATVW",
+  "Anal": "FATOR DE VON WILLEBRAND",
+  "TI_PrezTota": 75
+ },
+ {
+  "TITA_Anal": "FENOL",
+  "Anal": "FENOL URINÁRIO (URINA 24H)",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "FER",
+  "Anal": "FERRO SANGUE",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "FERRI",
+  "Anal": "FERRITINA",
+  "TI_PrezTota": 16
+ },
+ {
+  "TITA_Anal": "FIB",
+  "Anal": "FIBRINOGENIO",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "FLUORETO",
+  "Anal": "FLUORETO - URINA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "FOA",
+  "Anal": "FOSFATASE ALCALINA",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "FOL",
+  "Anal": "ACIDO FOLICO",
+  "TI_PrezTota": 11
+ },
+ {
+  "TITA_Anal": "FOLIHE",
+  "Anal": "ACIDO FOLICO NAS HEMACIAS",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "FOS",
+  "Anal": "FOSFORO",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "FOSF",
+  "Anal": "FOSFOLIPIDEOS",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "FOSFUR",
+  "Anal": "FOSFORO URINARIO - AMOSTRA ISO",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "FOU",
+  "Anal": "FOSFORO URINA - 24H",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "FR",
+  "Anal": "FATOR REUMATOIDE - LATEX",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "FRU",
+  "Anal": "FRUTOSAMINA",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "FRUTU",
+  "Anal": "FRUTOSE URINÁRIA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "FSH",
+  "Anal": "FSH (HORMONIO FOL. ESTIMULANTE",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "FTAG",
+  "Anal": "FTA - ABS IgG",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "FTAM",
+  "Anal": "FTA - ABS IgM",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "FX1",
+  "Anal": "IGE MÚLTIPLO ALIMENTOS (FX1)",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "FX2",
+  "Anal": "IGE MÚLTIPLO ALIMENTOS (FX2)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "FX3",
+  "Anal": "IGE MÚLTIPLO ALIMENTOS (FX3)",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "G6PDSANG",
+  "Anal": "GLICOSE-6-FOSFATO DES. - G6PD",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "GASTR",
+  "Anal": "GASTRINA",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "GATO",
+  "Anal": "IGE ESP. GATO, PELO E CASPA (E",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "GEMA",
+  "Anal": "IGE ESP. GEMA DE OVO (F75)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "GGT",
+  "Anal": "GAMA GT",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "GLI",
+  "Anal": "GLICOSE",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "GLID",
+  "Anal": "GLICOSE PÓS-DEXTROSOL (120 MIN",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "GLID1H",
+  "Anal": "GLICOSE PÓS-DEXTROSOL (60 MINU",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "GLIGM",
+  "Anal": "ANTI-GLIADINA IgM",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "GLIP",
+  "Anal": "GLICOSE POS-PRANDIAL",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "GORFECAL",
+  "Anal": "GORDURA FECAL DOSAGEM ",
+  "TI_PrezTota": 13
+ },
+ {
+  "TITA_Anal": "GSRH",
+  "Anal": "GRUPO SANGUINEO E FATOR RH",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "HAVG",
+  "Anal": "HEPATITE A - ANTI - HVA (IgG)",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "HAVM",
+  "Anal": "HEPATITE A - ANTI - HVA (IgM)",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "HBCTT",
+  "Anal": "HEPAT. B - ANTI HBC TOTAL",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "HBEAG",
+  "Anal": "HBeAg (Ant. E da Hepatite B)",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "HBSAG",
+  "Anal": "HEPATITE B - HBsAg",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "HBV",
+  "Anal": "HEPATITE B - HBV PCR QUALITATI",
+  "TI_PrezTota": 100
+ },
+ {
+  "TITA_Anal": "HBVPCR",
+  "Anal": "HEPATITE B - HBV QUANTIFICAÇÃO",
+  "TI_PrezTota": 200
+ },
+ {
+  "TITA_Anal": "HCG",
+  "Anal": "BETA HCG - QUALITATIVO",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "HCV-PCR",
+  "Anal": "HEPATITE C - QUANTIFICAÇAO POR",
+  "TI_PrezTota": 100
+ },
+ {
+  "TITA_Anal": "HCVQUAL",
+  "Anal": "HEPATITE C - QUALITATIVO",
+  "TI_PrezTota": 120
+ },
+ {
+  "TITA_Anal": "HDL",
+  "Anal": "HDL COLESTEROL",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "HEM",
+  "Anal": "HEMOGRAMA",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "HEMO",
+  "Anal": "HEMOGRAMA",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "HERIGG",
+  "Anal": "HERPES ZOSTER - IGG ",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "HERIGM",
+  "Anal": "HERPES ZOSTER - IGM",
+  "TI_PrezTota": 32
+ },
+ {
+  "TITA_Anal": "HERPES",
+  "Anal": "HERPES SIMPLES I e II, IgG",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "HERPESM",
+  "Anal": "HERPES SIMPLES I e II, IgM",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "HFE",
+  "Anal": "HEMOCROMATOSE C282Y, H63D E S6",
+  "TI_PrezTota": 250
+ },
+ {
+  "TITA_Anal": "HGH",
+  "Anal": "HORMÔNIO DO CRESCIMENTO - HGH",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "HGS",
+  "Anal": "HEMOGLOBINA GLICADA",
+  "TI_PrezTota": 16
+ },
+ {
+  "TITA_Anal": "HIV",
+  "Anal": "HIV I \/ II",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "HLAB27",
+  "Anal": "HLA-B27 PESQUISA - PCR",
+  "TI_PrezTota": 55
+ },
+ {
+  "TITA_Anal": "HLAB51",
+  "Anal": "DETECÇAO DE HLA-B51",
+  "TI_PrezTota": 230
+ },
+ {
+  "TITA_Anal": "HMSID",
+  "Anal": "HEMOSSIDERINA",
+  "TI_PrezTota": 38
+ },
+ {
+  "TITA_Anal": "HOMAA",
+  "Anal": "INDICE HOMA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "HOMOCIST",
+  "Anal": "HOMOCISTEINA",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "HOMOCURI",
+  "Anal": "HOMOCISTINÚRIA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "HTLV12",
+  "Anal": "ANTICORPOS ANTI HTLV I\/II",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "HVC",
+  "Anal": "HEPATITE C - ANTI-HCV",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "IGA",
+  "Anal": "IMUNOGLOBULINA A - IGA",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "IGE",
+  "Anal": "IMUNOGLOBULINA E - IGE",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "IGF1",
+  "Anal": "SOMATOMEDINA C - IGF-1",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "IGG",
+  "Anal": "IMUNOGLOBULINA G - IGG",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "IGM",
+  "Anal": "IMUNOGLOBULINA M - IGM",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "IMC",
+  "Anal": "IMUNOCOMPLEXOS CIRCULANTES 9C1",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "IMUELE",
+  "Anal": "IMUNOELETROFORESE",
+  "TI_PrezTota": 90
+ },
+ {
+  "TITA_Anal": "IMUNO",
+  "Anal": "IMUNOFIXAÇÃO - SANGUE",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "IMUNOFE",
+  "Anal": "IMUNOFENOTIPAGEM PARA HEMOPATI",
+  "TI_PrezTota": 1300
+ },
+ {
+  "TITA_Anal": "INSU",
+  "Anal": "INSULINA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "INSUP",
+  "Anal": "INSULINA PÓS PRANDIAL",
+  "TI_PrezTota": 45
+ },
+ {
+  "TITA_Anal": "INTERFE",
+  "Anal": "INTERFERON GAMMA",
+  "TI_PrezTota": 315
+ },
+ {
+  "TITA_Anal": "INTRISEC",
+  "Anal": "ANTICORPOS FATOR INTRINSECO",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "IODO",
+  "Anal": "IODO SERICO",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "IODO24H",
+  "Anal": "IODO URINA 24 HORAS",
+  "TI_PrezTota": 75
+ },
+ {
+  "TITA_Anal": "IODOU",
+  "Anal": "IODETOS\n",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "JAK2",
+  "Anal": "MUTAÇAO V617F NO GENE JAK-2",
+  "TI_PrezTota": 190
+ },
+ {
+  "TITA_Anal": "KAPPLAM",
+  "Anal": "KAPPA E LAMBDA (CADEIA LEVE)",
+  "TI_PrezTota": 80
+ },
+ {
+  "TITA_Anal": "L.CABRA",
+  "Anal": "IGE ESP. LETE DE CABRA (F300)",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "L.VACA",
+  "Anal": "IGE ALERGENOS DO LEITE DE VACA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "LAC",
+  "Anal": "TESTE TOLER. LACTOSE",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "LDL",
+  "Anal": "LDL - COLESTEROL",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "LEPT",
+  "Anal": "LEPTOSPIROSE - ANTICORPOS IgG",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "LEPTO",
+  "Anal": "LEPTOSPIROSE - ANTICORPOS IgM",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "LH",
+  "Anal": "LH (HORMONIO LUTEINIZANTE)",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "LIP",
+  "Anal": "LIPASE",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "LIPOPA",
+  "Anal": "LIPOPROTEINA A",
+  "TI_PrezTota": 38
+ },
+ {
+  "TITA_Anal": "LIT",
+  "Anal": "LITIO",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "LUPICO",
+  "Anal": "ANTICOAGULANTE LÚPICO",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "LYMEIGG",
+  "Anal": "ANTI BORRELIA BURGDORFERI IGG",
+  "TI_PrezTota": 85
+ },
+ {
+  "TITA_Anal": "LYMEIGM",
+  "Anal": "ANTI BORRELIA BURGDORFERI IGM",
+  "TI_PrezTota": 85
+ },
+ {
+  "TITA_Anal": "MAG",
+  "Anal": "MAGNESIO",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "MAG24",
+  "Anal": "MAGNESIO URINA 24H",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "MAGUR",
+  "Anal": "MAGNÉSIO URINÁRIO - AMOSTRA IS",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "MANGANES",
+  "Anal": "MANGANES SANGUE",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "MEC",
+  "Anal": "METIL ETIL CETONA",
+  "TI_PrezTota": 32
+ },
+ {
+  "TITA_Anal": "MERCU",
+  "Anal": "MERCURIO SANGUE",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "MERCUURI",
+  "Anal": "MERCURIO - URINA 24 HORAS",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "META",
+  "Anal": "METANEFRINAS PLASMATICAS",
+  "TI_PrezTota": 280
+ },
+ {
+  "TITA_Anal": "METAHE",
+  "Anal": "METAHEMOGLOBINA",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "METANOL",
+  "Anal": "METANOL URINARIO",
+  "TI_PrezTota": 32
+ },
+ {
+  "TITA_Anal": "METANURI",
+  "Anal": "METANEFRINAS TOTAL E FRAÇÕES U",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "MIC",
+  "Anal": "MICOLOGICO DIRETO",
+  "TI_PrezTota": 11
+ },
+ {
+  "TITA_Anal": "MICRO",
+  "Anal": "MICROALBUMINURIA - U24HS",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "MICROUNI",
+  "Anal": "MICROALBUMINURIA AMOSTRA ISOLA",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "MIF",
+  "Anal": "MIF - PARASITOLOGICO DE FEZES",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "MIO",
+  "Anal": "MIOGLOBINA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "MITOCOND",
+  "Anal": "ANTICORPO ANTI-MITOCONDRIA",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "MON",
+  "Anal": "MONOTESTE",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "MPO",
+  "Anal": "ANTI MIELOPEROXIDASE-MPO",
+  "TI_PrezTota": 200
+ },
+ {
+  "TITA_Anal": "MUC",
+  "Anal": "MUCOPROTEINAS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "MUTMTHFR",
+  "Anal": "MUTACOES A1298C E C677T da MTH",
+  "TI_PrezTota": 300
+ },
+ {
+  "TITA_Anal": "MUTPROT",
+  "Anal": "MUTAÇAO GENE DA PROTROMBINA",
+  "TI_PrezTota": 85
+ },
+ {
+  "TITA_Anal": "MX1",
+  "Anal": "IGE MULTIPLO FUNGOS (MX1)",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "NIQUEL",
+  "Anal": "NIQUEL SANGUE",
+  "TI_PrezTota": 58
+ },
+ {
+  "TITA_Anal": "NUCLEOTI",
+  "Anal": "5-NUCLEOTIDASE",
+  "TI_PrezTota": 150
+ },
+ {
+  "TITA_Anal": "OXAL",
+  "Anal": "ACIDO OXALICO URINA 24 HORAS",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "OXAURIIS",
+  "Anal": "ACIDO OXALICO - OXALATO URINAR",
+  "TI_PrezTota": 23
+ },
+ {
+  "TITA_Anal": "OXCARB",
+  "Anal": "OXCARBAZEPINA",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "PAR3",
+  "Anal": "PARASITOLOGICO 3 AMOSTRAS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "PARATORM",
+  "Anal": "PARATORMONIO",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "PARVOIGG",
+  "Anal": "PARVOVIRUS B19 - ANTICORPOS Ig",
+  "TI_PrezTota": 65
+ },
+ {
+  "TITA_Anal": "PARVOIGM",
+  "Anal": "PARVOVIRUS B19 - ANTICORPOS Ig",
+  "TI_PrezTota": 65
+ },
+ {
+  "TITA_Anal": "PBNP",
+  "Anal": "PRO BNP - N - TERMINAL",
+  "TI_PrezTota": 110
+ },
+ {
+  "TITA_Anal": "PCR",
+  "Anal": "PROTEINA C REATIVA",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "PCRULT",
+  "Anal": "PCR ULTRA SENSIVEL",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "PF",
+  "Anal": "PESQUISA DE FUNGOS",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "PF4",
+  "Anal": "ANTI HEPARINA PF4,ANTICORPO",
+  "TI_PrezTota": 520
+ },
+ {
+  "TITA_Anal": "PHFECAL",
+  "Anal": "ELEMENTOS ANORMAIS FEZES",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "PLA",
+  "Anal": "CONTAGEM DE PLAQUETAS",
+  "TI_PrezTota": 6
+ },
+ {
+  "TITA_Anal": "PLC",
+  "Anal": "PROVA DO LAÇO",
+  "TI_PrezTota": 5
+ },
+ {
+  "TITA_Anal": "POLIMORF",
+  "Anal": "POLIMORFISMO DO PAI 4G\/5G",
+  "TI_PrezTota": 150
+ },
+ {
+  "TITA_Anal": "POT",
+  "Anal": "POTASSIO",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "POTAURII",
+  "Anal": "POTASSIO URINA ISOLADA",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "POTUR",
+  "Anal": "POTASSIO URINA 24H",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "PPD",
+  "Anal": "PPD - TUBERCULINA",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "PR3PROTE",
+  "Anal": "ANTI PROTEINASE PR3",
+  "TI_PrezTota": 330
+ },
+ {
+  "TITA_Anal": "PREAL",
+  "Anal": "PRÉ ALBUMINA",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "PRG",
+  "Anal": "PROGESTERONA",
+  "TI_PrezTota": 19
+ },
+ {
+  "TITA_Anal": "PRL",
+  "Anal": "PROLACTINA",
+  "TI_PrezTota": 16
+ },
+ {
+  "TITA_Anal": "PRLP",
+  "Anal": "PROLACTINA - POOL",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "PROGR",
+  "Anal": "PROGRAF - DOSAGEM DE TACROLIMU",
+  "TI_PrezTota": 135
+ },
+ {
+  "TITA_Anal": "PROTCFUN",
+  "Anal": "PROTEINA C FUNCIONAL",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "PRTSFUNC",
+  "Anal": "PROTEINA S FUNCIONAL",
+  "TI_PrezTota": 50
+ },
+ {
+  "TITA_Anal": "PSA",
+  "Anal": "PSA TOTAL - ANT. PROST. ESPECÍ",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "PSO",
+  "Anal": "HEMOGLOBINA HUMANA NAS FEZES",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "PSO3A",
+  "Anal": "HEMOGLOBINA HUMANA NAS FEZES 3",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "PTL",
+  "Anal": "PSA TOTAL E LIVRE",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "PTO",
+  "Anal": "PROTEINAS T.FRAÇOES",
+  "TI_PrezTota": 9
+ },
+ {
+  "TITA_Anal": "PTR",
+  "Anal": "PROTEINA TRANSPORTADORA DO RET",
+  "TI_PrezTota": 120
+ },
+ {
+  "TITA_Anal": "PTTK",
+  "Anal": "TEMPO DE TROMBOPLASTINA P. ATI",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "PTU",
+  "Anal": "PROTEINURIA - U24H",
+  "TI_PrezTota": 10
+ },
+ {
+  "TITA_Anal": "RCALCRE",
+  "Anal": "RELAÇAO CALCIO\/CREATININA",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "RCOA",
+  "Anal": "RETRACAO DO COAGULO",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "RENINA",
+  "Anal": "RENINA",
+  "TI_PrezTota": 47
+ },
+ {
+  "TITA_Anal": "RET",
+  "Anal": "RETICULOCITOS",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "RNP",
+  "Anal": "ANTICORPOS ANTI-RNP",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "ROT",
+  "Anal": "PESQUISA DE ROTAVIRUS",
+  "TI_PrezTota": 18
+ },
+ {
+  "TITA_Anal": "RUBEM",
+  "Anal": "RUBEOLA IgM",
+  "TI_PrezTota": 24
+ },
+ {
+  "TITA_Anal": "RUBG",
+  "Anal": "RUBEOLA IgG ",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "SAT",
+  "Anal": "INDICE DE SATURACAO DA TRANSFE",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "SDHEA",
+  "Anal": "SDHEA (S. DEHIDROEPIANDROSTERO",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "SELE",
+  "Anal": "SELENIO SANGUE",
+  "TI_PrezTota": 32
+ },
+ {
+  "TITA_Anal": "SEROTONI",
+  "Anal": "SEROTONINA",
+  "TI_PrezTota": 28
+ },
+ {
+  "TITA_Anal": "SHBG",
+  "Anal": "SHBG (GLOBULINA LIG. HORM. SEX",
+  "TI_PrezTota": 40
+ },
+ {
+  "TITA_Anal": "SOD",
+  "Anal": "SODIO",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "SODIOISO",
+  "Anal": "SODIO URINA ISOLADA",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "SODIOURI",
+  "Anal": "SODIO URINA 24H",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "SOJA",
+  "Anal": "IGE ESP. GRAO DE SOJA F14",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "SSA",
+  "Anal": "ANTICORPOS ANTI RO (SSA)",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "SSB",
+  "Anal": "ANTICORPOS ANTI LA (SSB)",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "SUBCLASS",
+  "Anal": "SUBCLASSES IGG",
+  "TI_PrezTota": 180
+ },
+ {
+  "TITA_Anal": "T3",
+  "Anal": "T3 - TRIIODOTIRONINA TOTAL",
+  "TI_PrezTota": 12
+ },
+ {
+  "TITA_Anal": "T3L",
+  "Anal": "T3  LIVRE",
+  "TI_PrezTota": 17
+ },
+ {
+  "TITA_Anal": "T3REV",
+  "Anal": "T3 - TRIIODOTIRONINA REVERSO",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "T4",
+  "Anal": "T4 - TIROXINA TOTAL",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "T4L",
+  "Anal": "T4L - TIROXINA LIVRE",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "TAP",
+  "Anal": "TEMPO DE ATIVIDADE DA PROTROMB",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "TBG",
+  "Anal": "TIREOGLOBULINA",
+  "TI_PrezTota": 45
+ },
+ {
+  "TITA_Anal": "TC",
+  "Anal": "TEMPO DE COAGULACAO",
+  "TI_PrezTota": 3
+ },
+ {
+  "TITA_Anal": "TESBI",
+  "Anal": "TESTOSTERONA BIODISPONÍVEL",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "TESCAL",
+  "Anal": "TESTOSTERONA LIVRE CALCULADA",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "TEST",
+  "Anal": "TESTOSTERONA TOTAL",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "TGO",
+  "Anal": "TGO - TRANSAMINASE OXALACETICA",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "TGP",
+  "Anal": "TGP - TRANSAMINASE PIRUVICA",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "TOXOG",
+  "Anal": "TOXOPLASMOSE IGG ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "TOXOM",
+  "Anal": "TOXOPLASMOSE IGM ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "TPN",
+  "Anal": "TROPONINA",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "TPO",
+  "Anal": "ANTI-TPO (ANTI-TIREOPEROXIDASE",
+  "TI_PrezTota": 22
+ },
+ {
+  "TITA_Anal": "TRAB",
+  "Anal": "ANT. ANTI-RECEPTOR DO TSH - TR",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "TRAN",
+  "Anal": "TRANSFERRINA",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "TRANSG",
+  "Anal": "ANTI-TRANSGLUTAMINASE IgA",
+  "TI_PrezTota": 35
+ },
+ {
+  "TITA_Anal": "TRI",
+  "Anal": "TRIGLICERIDEOS",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "TRICLO",
+  "Anal": "ACIDO TRICLOROACETICO",
+  "TI_PrezTota": 14
+ },
+ {
+  "TITA_Anal": "TRIGO",
+  "Anal": "IGE ESP. TRIGO F4",
+  "TI_PrezTota": 30
+ },
+ {
+  "TITA_Anal": "TS",
+  "Anal": "TEMPO DE SANGRAMENTO",
+  "TI_PrezTota": 4
+ },
+ {
+  "TITA_Anal": "TSH",
+  "Anal": "TSH ULTRA SENSIVEL",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "URE",
+  "Anal": "UREIA",
+  "TI_PrezTota": 8
+ },
+ {
+  "TITA_Anal": "VD3",
+  "Anal": "25 - HIDROXIVITAMINA D ",
+  "TI_PrezTota": 20
+ },
+ {
+  "TITA_Anal": "VDRL",
+  "Anal": "VDRL",
+  "TI_PrezTota": 15
+ },
+ {
+  "TITA_Anal": "VHS",
+  "Anal": "VELOCIDADE DE HEMOSSEDIMENTACA",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "VITA",
+  "Anal": "VITAMINA A ",
+  "TI_PrezTota": 80
+ },
+ {
+  "TITA_Anal": "VITAC",
+  "Anal": "VITAMINA C ",
+  "TI_PrezTota": 60
+ },
+ {
+  "TITA_Anal": "VITAH",
+  "Anal": "VITAMINA H - BIOTINA",
+  "TI_PrezTota": 340
+ },
+ {
+  "TITA_Anal": "VITAK",
+  "Anal": "VITAMINA K",
+  "TI_PrezTota": 70
+ },
+ {
+  "TITA_Anal": "VITB1",
+  "Anal": "VITAMINA B1",
+  "TI_PrezTota": 130
+ },
+ {
+  "TITA_Anal": "VITB3",
+  "Anal": "VITAMINA B3",
+  "TI_PrezTota": 340
+ },
+ {
+  "TITA_Anal": "VITB6",
+  "Anal": "VITAMINA B6",
+  "TI_PrezTota": 100
+ },
+ {
+  "TITA_Anal": "VLDL",
+  "Anal": "VLDL - COLESTEROL",
+  "TI_PrezTota": 5
+ },
+ {
+  "TITA_Anal": "WR",
+  "Anal": "WAALER ROSE",
+  "TI_PrezTota": 7
+ },
+ {
+  "TITA_Anal": "ZIKAIGG",
+  "Anal": "ZIKA VIRUS ANTICORPOS IGG",
+  "TI_PrezTota": 240
+ },
+ {
+  "TITA_Anal": "ZIKAIGMM",
+  "Anal": "ZIKA VIRUS ANTICORPOS IGM",
+  "TI_PrezTota": 240
+ },
+ {
+  "TITA_Anal": "ZINCO",
+  "Anal": "ZINCO SANGUE",
+  "TI_PrezTota": 25
+ },
+ {
+  "TITA_Anal": "ZNERI",
+  "Anal": "ZINCO ERITROCITARIO",
+  "TI_PrezTota": 32
+ }

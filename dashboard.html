@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Relatório Geral</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight" id="saudacao-usuario">Olá, Gestor!</h1>
+                <p class="text-xs text-on-surface-variant font-medium mt-1" id="data-hoje">A carregar data...</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="badge-loading" class="hidden items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full">
+                    <span class="material-symbols-outlined text-[16px] animate-spin">sync</span> A atualizar BI (Multi-API)...
+                </span>
+                <button onclick="buscarDadosDaAPI()" class="bg-surface-container-high text-primary hover:bg-primary hover:text-on-primary p-2 rounded-full transition-colors" title="Atualizar Dados">
+                    <span class="material-symbols-outlined">refresh</span>
+                </button>
+                <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold font-headline shadow-md" id="avatar-usuario">
+                    AD
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto">
+            
+            <div class="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-3xl">rocket_launch</span>
+                    <div>
+                        <h4 class="text-sm font-bold text-primary">Sistema Conectado à Nuvem (Múltiplas APIs)</h4>
+                        <p class="text-xs text-on-surface-variant">Exibindo dados reais e em tempo real. Falsificações bloqueadas.</p>
+                    </div>
+                </div>
+                <button class="text-xs font-bold text-primary uppercase tracking-wider hover:underline" onclick="window.location.href='servidor.html'">Ver Servidor</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-[#3ce36a]/50 transition-colors">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-[#3ce36a]/10 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Faturamento Global</p>
+                        <span class="material-symbols-outlined text-[#3ce36a]">payments</span>
+                    </div>
+                    <h3 class="text-3xl font-headline font-bold text-[#2ea84e] relative z-10" id="kpi-receita">R$ 0,00</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Soma de todos os registos</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-primary/50 transition-colors">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-primary/5 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Pacientes Atendidos</p>
+                        <span class="material-symbols-outlined text-primary">groups</span>
+                    </div>
+                    <h3 class="text-3xl font-headline font-bold text-primary relative z-10" id="kpi-pacientes">0</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Volume total da base API v10</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-tertiary-fixed-dim/50 transition-colors">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-tertiary-fixed-dim/10 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Exames Processados</p>
+                        <span class="material-symbols-outlined text-tertiary-fixed-dim">science</span>
+                    </div>
+                    <h3 class="text-3xl font-headline font-bold text-on-surface relative z-10" id="kpi-exames">0</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Requisitados (XML API)</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-error/50 transition-colors">
+                    <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-error/5 rounded-full group-hover:scale-150 transition-transform duration-500"></div>
+                    <div class="flex justify-between items-start mb-2 relative z-10">
+                        <p class="text-[11px] font-bold text-on-surface-variant uppercase tracking-widest">Terceirização (*)</p>
+                        <span class="material-symbols-outlined text-error">local_shipping</span>
+                    </div>
+                    <h3 class="text-3xl font-headline font-bold text-error relative z-10" id="kpi-terceirizados">0%</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Enviados para apoio</p>
+                </div>
+
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">monitoring</span> 
+                            Evolução de Faturamento (Últimos 7 Dias Ativos)
+                        </h3>
+                        <button onclick="window.location.href='pre_faturamento.html'" class="text-[10px] bg-primary/10 text-primary px-3 py-1 rounded font-bold uppercase hover:bg-primary/20 transition-colors">Detalhes</button>
+                    </div>
+                    <div class="flex-grow relative min-h-[280px] w-full">
+                        <canvas id="graficoReceita7Dias"></canvas>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-sm flex flex-col overflow-hidden">
+                    <div class="p-4 border-b border-outline-variant/30 bg-surface-container-low flex items-center gap-2 justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-tertiary-container text-xl animate-pulse">sensors</span>
+                            <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Feed Real</h3>
+                        </div>
+                    </div>
+                    <div class="flex-grow overflow-auto p-0" id="feed-pacientes">
+                        <div class="p-8 text-center text-on-surface-variant font-medium text-sm flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span> A carregar feed...
+                        </div>
+                    </div>
+                    <div class="p-3 bg-surface-container-low border-t border-outline-variant/20 text-center">
+                        <button onclick="window.location.href='pacientes_convenios.html'" class="text-xs font-bold text-primary hover:underline">Ver Todos os Pacientes</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 flex items-center gap-2 mt-8">
+                <span class="material-symbols-outlined text-primary">apps</span> 
+                Módulos e Relatórios Rápidos
+            </h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                
+                <a href="pico_atendimento.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary group-hover:text-on-primary">ssid_chart</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-surface">Pico e Fluxo</h4>
+                </a>
+
+                <a href="exames_internos.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary group-hover:text-on-primary">science</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-surface">Exames Internos</h4>
+                </a>
+
+                <a href="exames_terceirizados.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-error/10 flex items-center justify-center mb-3 group-hover:bg-error group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-error group-hover:text-on-primary">local_shipping</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-surface">Apoio (Terceiros)</h4>
+                </a>
+
+                <a href="medicos.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary group-hover:text-on-primary">stethoscope</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-surface">Médicos Req.</h4>
+                </a>
+
+                <a href="pre_faturamento.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-[#3ce36a]/20 flex items-center justify-center mb-3 group-hover:bg-[#2ea84e] group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-[#2ea84e] group-hover:text-on-primary">request_quote</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-surface">Financeiro</h4>
+                </a>
+
+                <a href="relatorio_geral.html" class="bg-primary p-4 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-on-primary/20 flex items-center justify-center mb-3">
+                        <span class="material-symbols-outlined text-on-primary">dashboard_customize</span>
+                    </div>
+                    <h4 class="text-xs font-bold text-on-primary">Relatório Mestre</h4>
+                </a>
+
+            </div>
+
+        </div>
+    </main>
+
+    <script src="menu.js"></script>
+
+    <script>
+        // CONFIGURAÇÃO DAS DUAS APIs
+        const API_XLS_ANTIGA = 'https://sistemav10.biotesteinline.shop';
+        const API_XML_NOVA = 'https://xmlapi.biotesteinline.shop';
+        const API_KEY = '1526';
+        
+        let chartReceita = null;
+        const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        window.onload = () => {
+            const savedUserStr = localStorage.getItem('atlas_logged_user');
+            if (!savedUserStr) { window.location.replace('index.html'); return; }
+            
+            let nomeUsuario = "Gestor";
+            try {
+                const userObj = JSON.parse(savedUserStr);
+                nomeUsuario = userObj.nome || userObj.nomeUsuario || "Gestor";
+            } catch(e) {
+                nomeUsuario = savedUserStr;
+            }
+
+            const primeiroNome = nomeUsuario.split(' ')[0];
+            
+            document.getElementById('saudacao-usuario').innerText = `Olá, ${primeiroNome}!`;
+            document.getElementById('avatar-usuario').innerText = primeiroNome.substring(0,2).toUpperCase();
+
+            const opcoesData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('data-hoje').innerText = new Date().toLocaleDateString('pt-BR', opcoesData);
+
+            buscarDadosDaAPI();
+        };
+
+        // Extrai a data nos dois formatos
+        function extrairData(str) {
+            if(!str) return null;
+            if(str.includes('T')) return str.split('T')[0];
+            if(str.includes('/')) {
+                const [d, m, y] = str.split(' ')[0].split('/');
+                return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
+            }
+            return null;
+        }
+
+        // ==========================================
+        // 1. REQUISIÇÃO DUPLA EM SIMULTÂNEO
+        // ==========================================
+        async function buscarDadosDaAPI() {
+            document.getElementById('badge-loading').classList.remove('hidden');
+            document.getElementById('feed-pacientes').innerHTML = `<div class="p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined text-4xl animate-spin">sync</span></div>`;
+            
+            let basePacientes = [];
+            let baseExames = [];
+
+            try {
+                // Fetch em paralelo para máxima velocidade
+                const [resPacientes, resExames] = await Promise.all([
+                    fetch(`${API_XLS_ANTIGA}/pacientes?limite=todos`),
+                    fetch(`${API_XML_NOVA}/api/exames?api_key=${API_KEY}&limite=100000`)
+                ]);
+
+                const dadosPac = await resPacientes.json();
+                const dadosExa = await resExames.json();
+
+                if (dadosPac.ok) basePacientes = dadosPac.dados.registros || [];
+                if (dadosExa.sucesso || dadosExa.ok) baseExames = dadosExa.dados || [];
+
+            } catch (erro) {
+                console.error("Falha de conexão nas APIs", erro);
+                document.getElementById('feed-pacientes').innerHTML = `<div class="p-6 text-center text-xs text-error font-bold border-t border-outline-variant/10">Falha ao conectar com os Servidores Bioteste.</div>`;
+            } finally {
+                processarDashboard(basePacientes, baseExames);
+                document.getElementById('badge-loading').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 2. MOTOR DE CÁLCULO DO DASHBOARD
+        // ==========================================
+        function processarDashboard(pacientes, exames) {
+            
+            let fatTotal = 0;
+            let extCount = 0;
+            let fatDiario = {}; 
+
+            exames.forEach(ex => {
+                let preco = parseFloat(ex.TI_PrezTota || ex.OA_PrezTota || ex.TI_Prez || ex.OH_CashTota || 0);
+                fatTotal += preco;
+
+                const nomeEx = ex.TA_Desc || ex.OA_Anal || "";
+                if(nomeEx.includes("*")) extCount++;
+
+                const data = extrairData(ex.OH_DataEntr || ex.data_importacao);
+                if(data) {
+                    fatDiario[data] = (fatDiario[data] || 0) + preco;
+                }
+            });
+
+            const taxaTerc = exames.length > 0 ? (extCount / exames.length) * 100 : 0;
+
+            document.getElementById('kpi-receita').innerText = formatadorBRL.format(fatTotal);
+            document.getElementById('kpi-pacientes').innerText = pacientes.length.toLocaleString('pt-BR');
+            document.getElementById('kpi-exames').innerText = exames.length.toLocaleString('pt-BR');
+            document.getElementById('kpi-terceirizados').innerText = `${taxaTerc.toFixed(1)}%`;
+
+            // --- Preencher Feed de Pacientes ---
+            const feedContainer = document.getElementById('feed-pacientes');
+            
+            if(pacientes.length === 0) {
+                if(!feedContainer.innerHTML.includes('Falha')) {
+                    feedContainer.innerHTML = '<div class="p-6 text-center text-xs text-on-surface-variant font-bold border-t border-outline-variant/10">Base de pacientes vazia.</div>';
+                }
+            } else {
+                const pacientesOrdenados = [...pacientes].sort((a, b) => {
+                    const dtA = extrairData(a.dataCadastro || a.importadoEm) || "";
+                    const dtB = extrairData(b.dataCadastro || b.importadoEm) || "";
+                    return dtB.localeCompare(dtA);
+                });
+
+                feedContainer.innerHTML = '';
+                pacientesOrdenados.slice(0, 6).forEach((p) => {
+                    const nome = `${p.paNome || p.nome || ''} ${p.paSobrenome || ''}`.trim() || 'Desconhecido';
+                    const uni = p.pColeta || 'N/A';
+                    const conv = p.convenio || 'N/A';
+                    
+                    let hora = "-";
+                    if(p.dataCadastro && p.dataCadastro.includes(' ')) {
+                        hora = p.dataCadastro.split(' ')[1].substring(0,5); 
+                    }
+
+                    feedContainer.innerHTML += `
+                        <div class="flex items-center justify-between p-3 border-b border-outline-variant/10 hover:bg-surface-container-high transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">
+                                    ${nome.substring(0,2)}
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-on-surface truncate max-w-[150px]">${nome}</h4>
+                                    <p class="text-[10px] text-on-surface-variant font-bold">${conv}</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="block text-xs font-mono font-bold text-primary">${hora}</span>
+                                <span class="block text-[9px] bg-surface-container-high px-1.5 py-0.5 rounded mt-0.5">${uni}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            // --- Gráfico de Faturamento ---
+            const diasOrdenados = Object.keys(fatDiario).sort();
+            const ultimos7Dias = diasOrdenados.slice(-7);
+            
+            const labelsGrafico = [];
+            const dadosGrafico = [];
+
+            ultimos7Dias.forEach(d => {
+                const p = d.split('-');
+                labelsGrafico.push(`${p[2]}/${p[1]}`); 
+                dadosGrafico.push(fatDiario[d]);
+            });
+
+            desenharGraficoReceita(labelsGrafico, dadosGrafico);
+        }
+
+        function desenharGraficoReceita(labels, dados) {
+            const ctx = document.getElementById('graficoReceita7Dias').getContext('2d');
+            if (chartReceita) chartReceita.destroy();
+
+            chartReceita = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Faturamento Diário (R$)',
+                        data: dados,
+                        borderColor: '#3ce36a', 
+                        backgroundColor: 'rgba(60, 227, 106, 0.1)', 
+                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#3ce36a',
+                        pointRadius: 5, pointHoverRadius: 7, fill: true, tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+                            ticks: { callback: function(value) { return 'R$ ' + value; }, font: { family: 'Inter', size: 11 } }
+                        },
+                        x: { 
+                            grid: { display: false }, 
+                            ticks: { font: { family: 'Inter', size: 10, weight: 'bold' } } 
+                        }
+                    },
+                    plugins: {
+                        tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.y); } } }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

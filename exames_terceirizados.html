@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência - Exames Terceirizados</title>
+    
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#001e40", "on-primary": "#ffffff",
+                        "surface-container-low": "#f6f3f2", "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#ebe7e7", "error": "#ba1a1a",
+                        "outline-variant": "#c3c6d1", "tertiary-container": "#003c13",
+                        "tertiary-fixed-dim": "#3ce36a", "on-surface-variant": "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"], "mono": ["Courier New", "monospace"] }
+                }
+            }
+        }
+    </script>
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+    </style>
+</head>
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+    <div id="atlas-menu-lateral"></div>
+
+    <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
+        
+        <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+            <div>
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">Módulo Laboratorial</span>
+                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
+                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar Nova API...
+                    </span>
+                </div>
+                <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Análise de Exames Terceirizados</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                </button>
+                <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
+                </button>
+                <button onclick="limparFiltros()" class="text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-error transition-colors ml-2">
+                    Limpar Filtros
+                </button>
+            </div>
+        </header>
+
+        <div class="flex-grow p-8 overflow-y-auto pb-48">
+            
+            <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
+                <div class="flex-1 min-w-[200px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Ponto de Coleta (Unidade)</label>
+                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                        <option value="todas">Todas as Unidades</option>
+                        <option value="CT">Central (CT)</option>
+                        <option value="JSN">Bioteste JSN</option>
+                        <option value="NP">Novo Parque (NP)</option>
+                        <option value="RN">Rio Novo (RN)</option>
+                        <option value="JM">Jerónimo (JM)</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial (Entrada)</label>
+                    <div class="relative">
+                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <div class="flex-1 min-w-[150px]">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final (Entrada)</label>
+                    <div class="relative">
+                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                    </div>
+                </div>
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-primary flex flex-col justify-center relative overflow-hidden">
+                    <span class="material-symbols-outlined absolute -right-4 -bottom-4 text-7xl text-primary/5">local_shipping</span>
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 z-10">Total Terceirizados</p>
+                    <h3 class="text-3xl font-headline font-bold text-primary z-10" id="resumo-total">0</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold z-10">Enviados p/ Apoio</p>
+                </div>
+                
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#a7c8ff] flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Média Diária</p>
+                    <h3 class="text-3xl font-headline font-bold text-on-surface" id="resumo-media">0</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Terceirizações / Dia útil</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Taxa de Urgência</p>
+                    <h3 class="text-3xl font-headline font-bold text-error" id="resumo-urgencia">0%</h3>
+                    <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Terceirizados críticos</p>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-tertiary-fixed-dim flex flex-col justify-center">
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Unidade Líder (Apoio)</p>
+                    <h3 class="text-2xl font-headline font-bold text-primary truncate" id="resumo-unidade">-</h3>
+                    <p class="text-[10px] text-tertiary-fixed-dim mt-1 font-bold" id="resumo-unidade-exames">Exame Nº 1: -</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
+                    <div class="flex justify-between items-center mb-4 border-b border-outline-variant/20 pb-2">
+                        <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">bar_chart</span> 
+                            Top 10 Exames de Apoio (Com Asterisco)
+                        </h3>
+                        <span class="text-[10px] bg-primary/10 text-primary px-2 py-1 rounded font-bold">Clique numa barra para ver pacientes</span>
+                    </div>
+                    <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
+                        <canvas id="graficoExames"></canvas>
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-1">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">pie_chart</span> 
+                        Terceirizações por Unidade
+                    </h3>
+                    <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
+                        <canvas id="graficoUnidades"></canvas>
+                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 border-b border-outline-variant/30 bg-surface-container-lowest flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">group</span>
+                    <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Pacientes com Exames de Apoio (Mesclados)</h3>
+                </div>
+                <div class="flex-grow overflow-auto max-h-[500px]">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead class="bg-surface-container-high text-on-surface-variant text-[11px] uppercase tracking-wider sticky top-0 shadow-sm z-10">
+                            <tr>
+                                <th class="p-3 font-bold">Data Entrada</th>
+                                <th class="p-3 font-bold">Paciente</th>
+                                <th class="p-3 font-bold w-1/2">Exames de Apoio (*)</th>
+                                <th class="p-3 font-bold text-center">Unidade Origem</th>
+                                <th class="p-3 font-bold text-center">Crítico / Urgente</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="modal-detalhes-exame" class="fixed inset-0 bg-on-surface/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-surface-container-lowest w-full max-w-3xl h-[70vh] rounded-lg shadow-2xl flex flex-col overflow-hidden m-4 border border-outline-variant/30">
+            <div class="bg-primary p-4 flex justify-between items-center shadow-md z-10">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim">science</span>
+                    <h2 id="modal-detalhes-titulo" class="text-on-primary font-bold tracking-wider text-sm uppercase">Detalhes do Exame</h2>
+                </div>
+                <button onclick="fecharModalDetalhes()" class="text-on-primary/60 hover:text-on-primary transition-colors">
+                    <span class="material-symbols-outlined text-2xl">close</span>
+                </button>
+            </div>
+            <div class="p-4 bg-surface-container-low border-b border-outline-variant/20 text-xs text-on-surface-variant font-medium flex justify-between">
+                <span>Listando pacientes que realizaram este exame de apoio.</span>
+                <span class="font-bold text-primary" id="modal-detalhes-total">0 encontrados</span>
+            </div>
+            <div class="flex-grow overflow-auto p-0 bg-surface-container-lowest">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead class="bg-surface-container-high text-on-surface-variant text-[11px] uppercase tracking-wider sticky top-0 shadow-sm z-10">
+                        <tr>
+                            <th class="p-3 font-bold">Data Entrada</th>
+                            <th class="p-3 font-bold">Paciente</th>
+                            <th class="p-3 font-bold text-center">Unidade</th>
+                            <th class="p-3 font-bold text-center">Urgente</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-detalhes-exame" class="divide-y divide-outline-variant/20">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-json" class="fixed inset-0 bg-on-surface/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-surface-container-lowest w-full max-w-4xl h-[80vh] rounded-lg shadow-2xl flex flex-col overflow-hidden border border-outline-variant/50 m-4">
+            <div class="bg-primary p-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-tertiary-fixed-dim">api</span>
+                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno da API (/exames)</h2>
+                </div>
+                <button onclick="fecharModalJSON()" class="text-on-primary/60 hover:text-on-primary transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="flex-grow bg-[#1e1e1e] p-4 overflow-auto">
+                <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
+            </div>
+            <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
+                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos de exames terceirizados.
+            </div>
+        </div>
+    </div>
+
+    <script src="menu.js"></script>
+
+    <script>
+        // ROTA OFICIAL DA NOVA API PARA O MÓDULO LABORATORIAL
+        const HTTP_URL = 'https://xmlapi.biotesteinline.shop';
+        const API_KEY = '1526';
+        
+        let chartExames = null;
+        let chartUnidades = null;
+        let calInicial, calFinal;
+        
+        let baseExamesTerceirizados = []; 
+        let dadosAtuaisGlobais = [];
+
+        window.onload = () => {
+            const savedUser = localStorage.getItem('atlas_logged_user');
+            if (!savedUser) { window.location.replace('index.html'); return; }
+            buscarDadosDaAPI();
+        };
+
+        // ==========================================
+        // 1. REQUISIÇÃO REAL À API NOVA
+        // ==========================================
+        async function buscarDadosDaAPI() {
+            document.getElementById('badge-loading').classList.remove('hidden');
+            document.getElementById('loading-grafico1').classList.remove('hidden');
+            document.getElementById('loading-grafico2').classList.remove('hidden');
+            
+            if(chartExames) chartExames.destroy();
+            if(chartUnidades) chartUnidades.destroy();
+            
+            try {
+                // Passando a API Key no URL para evitar bloqueio de CORS
+                const resposta = await fetch(`${HTTP_URL}/api/exames?api_key=1526&limite=100000`);
+                const dadosJson = await resposta.json();
+
+                if (resposta.ok && dadosJson.sucesso && dadosJson.dados) {
+                    
+                    // FILTRO: Apenas exames TERCEIRIZADOS (aqueles que contêm * no nome)
+                    baseExamesTerceirizados = dadosJson.dados.filter(exame => {
+                        const nomeExame = exame.TA_Desc || exame.OA_Anal || "";
+                        return nomeExame.includes("*");
+                    });
+                    
+                    configurarCalendarioDinamico(baseExamesTerceirizados);
+                    aplicarFiltros();
+                } else {
+                    const msg = dadosJson.mensagem || "Não foi possível carregar os dados da nova API.";
+                    alert("Erro da API: " + msg);
+                }
+            } catch (erro) {
+                console.error("Erro na requisição Fetch:", erro);
+                alert("Falha de conexão com a API. Verifique a sua internet ou se a API está online.");
+            } finally {
+                document.getElementById('badge-loading').classList.add('hidden');
+                document.getElementById('loading-grafico1').classList.add('hidden');
+                document.getElementById('loading-grafico2').classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 2. CALENDÁRIO INTELIGENTE
+        // ==========================================
+        function configurarCalendarioDinamico(registros) {
+            const diasSet = new Set();
+            registros.forEach(exame => {
+                if(exame.OH_DataEntr) {
+                    const dataApenas = exame.OH_DataEntr.split('T')[0];
+                    diasSet.add(dataApenas);
+                }
+            });
+            const diasComDados = Array.from(diasSet);
+
+            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+
+            if(calInicial) calInicial.destroy();
+            if(calFinal) calFinal.destroy();
+            document.getElementById('data-inicial').disabled = false;
+            document.getElementById('data-final').disabled = false;
+
+            calInicial = flatpickr("#data-inicial", configCalendario);
+            calFinal = flatpickr("#data-final", configCalendario);
+        }
+
+        function limparFiltros() {
+            document.getElementById('filtro-unidade').value = 'todas';
+            if(calInicial) calInicial.clear();
+            if(calFinal) calFinal.clear();
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const fUnidade = document.getElementById('filtro-unidade').value;
+            const fDataIni = document.getElementById('data-inicial').value;
+            const fDataFim = document.getElementById('data-final').value;
+
+            const dadosFiltrados = baseExamesTerceirizados.filter(exame => {
+                if(!exame.OH_DataEntr) return false;
+                const dataExame = exame.OH_DataEntr.split('T')[0];
+                let pUnidade = (fUnidade === 'todas') || (exame.OH_Unit === fUnidade);
+                let pDataIni = (!fDataIni) || (dataExame >= fDataIni);
+                let pDataFim = (!fDataFim) || (dataExame <= fDataFim);
+                return pUnidade && pDataIni && pDataFim;
+            });
+
+            dadosAtuaisGlobais = dadosFiltrados;
+            atualizarPainel(dadosFiltrados);
+        }
+
+        function abrirModalJSON() {
+            const jsonFormatado = JSON.stringify({ 
+                "sucesso": true, "evento": "exame.listar", "apenas_terceirizados": true,
+                "total_filtrado": dadosAtuaisGlobais.length, "registros": dadosAtuaisGlobais 
+            }, null, 4);
+            document.getElementById('json-code').textContent = jsonFormatado;
+            document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length;
+            document.getElementById('modal-json').classList.remove('hidden');
+        }
+
+        function fecharModalJSON() {
+            document.getElementById('modal-json').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 3. FUNCIONALIDADE: POPUP AO CLICAR NO GRÁFICO
+        // ==========================================
+        function abrirModalDetalhesExame(nomeExame) {
+            document.getElementById('modal-detalhes-titulo').innerText = `Pacientes que realizaram: ${nomeExame}`;
+            const tbody = document.getElementById('tabela-detalhes-exame');
+            tbody.innerHTML = '';
+
+            const examesFiltrados = dadosAtuaisGlobais.filter(ex => {
+                const nome = ex.TA_Desc || ex.OA_Anal || "Desconhecido";
+                return nome === nomeExame;
+            }).sort((a, b) => new Date(b.data_importacao || b.OH_DataEntr || 0) - new Date(a.data_importacao || a.OH_DataEntr || 0));
+
+            document.getElementById('modal-detalhes-total').innerText = `${examesFiltrados.length} registos`;
+
+            examesFiltrados.forEach(exame => {
+                const dataVis = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0].split('-').reverse().join('/') : 'N/A';
+                const pacienteStr = `${exame.PA_Nome || ''} ${exame.PA_Cogn || ''}`.trim();
+                const isUrgente = (exame.Urgente === 'S' || exame.Urgente === 'True' || exame.Urgente === 'true' || exame.Urgente === '1' || exame.Urgente === true);
+                const tagUrgente = isUrgente ? '<span class="bg-error/10 text-error px-2 py-0.5 rounded text-[10px] font-bold">SIM</span>' : '<span class="text-outline text-[10px]">Não</span>';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-primary">${dataVis}</td>
+                    <td class="p-3 font-bold text-on-surface">${pacienteStr}</td>
+                    <td class="p-3 text-center"><span class="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded font-bold">${exame.OH_Unit || 'N/A'}</span></td>
+                    <td class="p-3 text-center">${tagUrgente}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('modal-detalhes-exame').classList.remove('hidden');
+        }
+
+        function fecharModalDetalhes() {
+            document.getElementById('modal-detalhes-exame').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. RENDERIZAÇÃO DE KPIs E GRÁFICOS
+        // ==========================================
+        function atualizarPainel(dados) {
+            let totalExames = 0, totalUrgentes = 0;
+            let contagemNomes = {}, contagemUnidades = {}, diasUnicos = new Set(), pacientesAgrupados = {};
+            const tbody = document.getElementById('tabela-dados');
+            tbody.innerHTML = '';
+
+            if(dados.length === 0) {
+                document.getElementById('resumo-total').innerText = '0';
+                document.getElementById('resumo-media').innerText = '0';
+                document.getElementById('resumo-urgencia').innerText = '0%';
+                document.getElementById('resumo-unidade').innerText = '-';
+                document.getElementById('resumo-unidade-exames').innerText = 'Sem dados';
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-error font-bold">Nenhum exame terceirizado encontrado.</td></tr>`;
+                if(chartExames) chartExames.destroy();
+                if(chartUnidades) chartUnidades.destroy();
+                return;
+            }
+
+            dados.forEach(exame => {
+                totalExames++; 
+                const nomeExame = exame.TA_Desc || exame.OA_Anal || "Desconhecido";
+                const unidade = exame.OH_Unit || "N/A";
+                const dataRaw = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0] : 'N/A';
+                const dataVis = dataRaw !== 'N/A' ? dataRaw.split('-').reverse().join('/') : 'N/A';
+                const pacienteStr = `${exame.PA_Nome || ''} ${exame.PA_Cogn || ''}`.trim();
+                
+                const isUrgente = (exame.Urgente === 'S' || exame.Urgente === 'True' || exame.Urgente === 'true' || exame.Urgente === '1' || exame.Urgente === true);
+
+                if (isUrgente) totalUrgentes++;
+                diasUnicos.add(dataRaw);
+                contagemNomes[nomeExame] = (contagemNomes[nomeExame] || 0) + 1;
+                contagemUnidades[unidade] = (contagemUnidades[unidade] || 0) + 1;
+
+                const timestampData = new Date(exame.data_importacao || exame.OH_DataEntr || 0).getTime();
+
+                const chave = `${pacienteStr}|${dataRaw}|${unidade}`;
+                if(!pacientesAgrupados[chave]) {
+                    pacientesAgrupados[chave] = { 
+                        dataVis, 
+                        nome: pacienteStr, 
+                        unidade, 
+                        listaExames: [], 
+                        teveUrgencia: false,
+                        ordemData: timestampData 
+                    };
+                }
+                
+                pacientesAgrupados[chave].listaExames.push(nomeExame);
+                if (isUrgente) pacientesAgrupados[chave].teveUrgencia = true;
+            });
+
+            const mediaDiaria = totalExames / (diasUnicos.size || 1);
+            const taxaUrgencia = (totalUrgentes / totalExames) * 100;
+            const topExame = Object.keys(contagemNomes).reduce((a, b) => contagemNomes[a] > contagemNomes[b] ? a : b);
+            let topUnidade = "-"; try { topUnidade = Object.keys(contagemUnidades).reduce((a, b) => contagemUnidades[a] > contagemUnidades[b] ? a : b); } catch(e){}
+
+            document.getElementById('resumo-total').innerText = totalExames;
+            document.getElementById('resumo-media').innerText = mediaDiaria.toFixed(1);
+            document.getElementById('resumo-urgencia').innerText = `${taxaUrgencia.toFixed(1)}%`;
+            document.getElementById('resumo-unidade').innerText = topUnidade;
+            document.getElementById('resumo-unidade-exames').innerText = `Top 1: ${topExame} (${contagemNomes[topExame]})`;
+
+            const arrayPacientesOrdenados = Object.values(pacientesAgrupados).sort((a, b) => b.ordemData - a.ordemData);
+
+            arrayPacientesOrdenados.forEach(paciente => {
+                const tagUrgente = paciente.teveUrgencia ? '<span class="bg-error/10 text-error px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">Sim (Crítico)</span>' : '<span class="text-outline text-[10px]">Não</span>';
+                
+                // MÁGICA VISUAL: Destaca os exames de apoio na tabela
+                const examesTexto = paciente.listaExames.map(ex => `<span class="text-primary font-bold">${ex}</span>`).join(', ');
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-primary">${paciente.dataVis}</td>
+                    <td class="p-3 font-bold text-on-surface">${paciente.nome}</td>
+                    <td class="p-3">
+                        <div class="text-xs text-on-surface-variant max-w-md truncate" title="${paciente.listaExames.join(', ')}">${examesTexto}</div>
+                        <div class="text-[10px] font-bold text-primary mt-1">${paciente.listaExames.length} exame(s) de apoio</div>
+                    </td>
+                    <td class="p-3 text-center"><span class="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded font-bold">${paciente.unidade}</span></td>
+                    <td class="p-3 text-center">${tagUrgente}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            desenharGraficos(contagemNomes, contagemUnidades);
+        }
+
+        function desenharGraficos(contagemNomes, contagemUnidades) {
+            const ctxExames = document.getElementById('graficoExames').getContext('2d');
+            if (chartExames) chartExames.destroy();
+
+            const top10 = Object.keys(contagemNomes).map(nome => ({ nome, qtd: contagemNomes[nome] })).sort((a, b) => b.qtd - a.qtd).slice(0, 10);
+            const coresBarra = ['#001e40', '#003366', '#1f477b', '#3a5f94', '#55656d', '#799dd6', '#a7c8ff', '#b8c9d3', '#d1e2ec', '#f0edec'];
+
+            chartExames = new Chart(ctxExames, {
+                type: 'bar',
+                data: {
+                    labels: top10.map(item => item.nome),
+                    datasets: [{
+                        label: 'Volume de Envios',
+                        data: top10.map(item => item.qtd),
+                        backgroundColor: coresBarra.slice(0, top10.length),
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, maxRotation: 45, minRotation: 45 } } 
+                    },
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    },
+                    onClick: (event, activeElements) => {
+                        if (activeElements.length > 0) {
+                            const indexBarraClicada = activeElements[0].index;
+                            const nomeDoExameSelecionado = chartExames.data.labels[indexBarraClicada];
+                            abrirModalDetalhesExame(nomeDoExameSelecionado);
+                        }
+                    }
+                }
+            });
+
+            const ctxUnidades = document.getElementById('graficoUnidades').getContext('2d');
+            if (chartUnidades) chartUnidades.destroy();
+            chartUnidades = new Chart(ctxUnidades, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(contagemUnidades),
+                    datasets: [{
+                        data: Object.values(contagemUnidades),
+                        backgroundColor: ['#001e40', '#3ce36a', '#ba1a1a', '#799dd6', '#55656d'],
+                        borderWidth: 2, borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false, cutout: '60%',
+                    plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 11 }, padding: 15 } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

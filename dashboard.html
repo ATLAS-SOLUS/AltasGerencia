@@ -9,11 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
     
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
-    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
-    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script id="tailwind-config">
@@ -42,6 +37,46 @@
 </head>
 <body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
 
+    <div id="global-loading-overlay" class="fixed inset-0 bg-surface-container-low/90 backdrop-blur-sm z-[9999] flex flex-col items-center justify-center hidden transition-opacity">
+        <div class="bg-surface-container-lowest p-8 rounded-2xl shadow-2xl flex flex-col items-center border border-primary/20 max-w-md w-[400px] text-center">
+            <span class="material-symbols-outlined text-6xl text-primary animate-spin mb-4">account_tree</span>
+            <h2 id="global-loading-title" class="text-xl font-headline font-bold text-primary uppercase tracking-widest">Sincronizando Módulos</h2>
+            
+            <div class="w-full mt-6 flex flex-col gap-3 text-left">
+                <div class="flex items-center justify-between text-xs font-bold text-on-surface-variant">
+                    <span>Motor Exames (XML)</span>
+                    <span id="status-xml" class="text-primary animate-pulse">Conectando...</span>
+                </div>
+                <div class="flex items-center justify-between text-xs font-bold text-on-surface-variant">
+                    <span>Motor Pacientes (XLS)</span>
+                    <span id="status-xls" class="text-primary animate-pulse">Conectando...</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-outline-variant/30 rounded-full h-1.5 mt-6 overflow-hidden">
+                <div class="bg-primary h-1.5 rounded-full animate-pulse w-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-erro-critico" class="fixed inset-0 bg-on-surface/80 backdrop-blur-sm z-[99999] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-surface-container-lowest w-full max-w-md rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-error/30 m-4 transform scale-95 transition-transform duration-300" id="modal-erro-content">
+            <div class="bg-error p-6 flex flex-col items-center justify-center text-center">
+                <span class="material-symbols-outlined text-white text-6xl mb-2">warning</span>
+                <h2 id="modal-erro-titulo" class="text-white font-headline font-bold text-xl uppercase tracking-wider">Erro de Sincronização</h2>
+            </div>
+            <div class="p-6 flex flex-col items-center text-center bg-surface-container-lowest">
+                <p id="modal-erro-mensagem" class="text-sm font-medium text-on-surface-variant mb-4">Um ou mais motores de dados falharam ao conectar.</p>
+                <div class="w-full bg-surface-container-low p-3 rounded border border-outline-variant/30 max-h-32 overflow-auto text-left mb-6">
+                    <code id="modal-erro-detalhes" class="text-[10px] text-error font-mono break-words">Verifique se as portas 8002 e 8003 estão ativas.</code>
+                </div>
+                <button onclick="fecharModalErro()" class="bg-error text-white px-8 py-3 rounded-full font-bold uppercase tracking-widest text-xs hover:bg-error/90 transition-colors shadow-md w-full">
+                    Entendi
+                </button>
+            </div>
+        </div>
+    </div>
+
     <div id="atlas-menu-lateral"></div>
 
     <main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low">
@@ -52,10 +87,12 @@
                 <p class="text-xs text-on-surface-variant font-medium mt-1" id="data-hoje">A carregar data...</p>
             </div>
             <div class="flex items-center gap-4">
-                <span id="badge-loading" class="hidden items-center gap-2 text-xs font-bold text-primary bg-primary/10 px-3 py-1.5 rounded-full">
-                    <span class="material-symbols-outlined text-[16px] animate-spin">sync</span> A atualizar BI (Multi-API)...
-                </span>
-                <button onclick="buscarDadosDaAPI()" class="bg-surface-container-high text-primary hover:bg-primary hover:text-on-primary p-2 rounded-full transition-colors" title="Atualizar Dados">
+                <div class="flex items-center gap-2 mr-2">
+                    <select id="seletor-mes" onchange="iniciarSincronizacaoGlobal()" class="bg-surface-container-low px-3 py-1.5 text-xs font-bold text-primary rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer disabled:opacity-50">
+                        <option value="">Aguardando conexão...</option>
+                    </select>
+                </div>
+                <button onclick="iniciarSincronizacaoGlobal(true)" class="bg-surface-container-high text-primary hover:bg-primary hover:text-on-primary p-2 rounded-full transition-colors" title="Atualizar Dados">
                     <span class="material-symbols-outlined">refresh</span>
                 </button>
                 <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold font-headline shadow-md" id="avatar-usuario">
@@ -68,13 +105,13 @@
             
             <div class="bg-primary/5 border border-primary/20 rounded-lg p-4 mb-6 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <span class="material-symbols-outlined text-primary text-3xl">rocket_launch</span>
+                    <span class="material-symbols-outlined text-primary text-3xl animate-pulse">rocket_launch</span>
                     <div>
-                        <h4 class="text-sm font-bold text-primary">Sistema Conectado à Nuvem (Múltiplas APIs)</h4>
-                        <p class="text-xs text-on-surface-variant">Exibindo dados reais e em tempo real. Falsificações bloqueadas.</p>
+                        <h4 class="text-sm font-bold text-primary">Base Unificada + Cache Inteligente</h4>
+                        <p class="text-xs text-on-surface-variant">Conectado à base unificada por rotas XML/XLS com cache local e sincronização progressiva.</p>
                     </div>
                 </div>
-                <button class="text-xs font-bold text-primary uppercase tracking-wider hover:underline" onclick="window.location.href='servidor.html'">Ver Servidor</button>
+                <button class="text-xs font-bold text-primary uppercase tracking-wider hover:underline" onclick="window.location.href='servidor-alimentacao-importacao-rotas-novas-corrigido.html'">Ver Servidor</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
@@ -86,7 +123,7 @@
                         <span class="material-symbols-outlined text-[#3ce36a]">payments</span>
                     </div>
                     <h3 class="text-3xl font-headline font-bold text-[#2ea84e] relative z-10" id="kpi-receita">R$ 0,00</h3>
-                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Soma de todos os registos</p>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Soma do mês (API XML)</p>
                 </div>
 
                 <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-primary/50 transition-colors">
@@ -96,7 +133,7 @@
                         <span class="material-symbols-outlined text-primary">groups</span>
                     </div>
                     <h3 class="text-3xl font-headline font-bold text-primary relative z-10" id="kpi-pacientes">0</h3>
-                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Volume total da base API v10</p>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Vidas únicas (API XLS)</p>
                 </div>
 
                 <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-tertiary-fixed-dim/50 transition-colors">
@@ -106,7 +143,7 @@
                         <span class="material-symbols-outlined text-tertiary-fixed-dim">science</span>
                     </div>
                     <h3 class="text-3xl font-headline font-bold text-on-surface relative z-10" id="kpi-exames">0</h3>
-                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Requisitados (XML API)</p>
+                    <p class="text-[10px] text-on-surface-variant mt-2 font-bold relative z-10 bg-surface-container-low inline-block px-2 py-0.5 rounded">Requisitados (API XML)</p>
                 </div>
 
                 <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm relative overflow-hidden group hover:border-error/50 transition-colors">
@@ -124,12 +161,12 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                 
                 <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col lg:col-span-2">
-                    <div class="flex justify-between items-center mb-4">
+                    <div class="flex justify-between items-center mb-4 border-b border-outline-variant/20 pb-2">
                         <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
                             <span class="material-symbols-outlined text-primary">monitoring</span> 
-                            Evolução de Faturamento (Últimos 7 Dias Ativos)
+                            Evolução de Faturamento Diário (Mês Completo)
                         </h3>
-                        <button onclick="window.location.href='pre_faturamento.html'" class="text-[10px] bg-primary/10 text-primary px-3 py-1 rounded font-bold uppercase hover:bg-primary/20 transition-colors">Detalhes</button>
+                        <button onclick="window.location.href='pre-faturamento-xml-multimeses.html'" class="text-[10px] bg-primary/10 text-primary px-3 py-1 rounded font-bold uppercase hover:bg-primary/20 transition-colors">Ver Detalhes</button>
                     </div>
                     <div class="flex-grow relative min-h-[280px] w-full">
                         <canvas id="graficoReceita7Dias"></canvas>
@@ -139,17 +176,17 @@
                 <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-sm flex flex-col overflow-hidden">
                     <div class="p-4 border-b border-outline-variant/30 bg-surface-container-low flex items-center gap-2 justify-between">
                         <div class="flex items-center gap-2">
-                            <span class="material-symbols-outlined text-tertiary-container text-xl animate-pulse">sensors</span>
-                            <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Feed Real</h3>
+                            <span class="material-symbols-outlined text-tertiary-container text-xl">sensors</span>
+                            <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Últimos Cadastros</h3>
                         </div>
                     </div>
                     <div class="flex-grow overflow-auto p-0" id="feed-pacientes">
                         <div class="p-8 text-center text-on-surface-variant font-medium text-sm flex flex-col items-center gap-2">
-                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span> A carregar feed...
+                            Aguardando base...
                         </div>
                     </div>
                     <div class="p-3 bg-surface-container-low border-t border-outline-variant/20 text-center">
-                        <button onclick="window.location.href='pacientes_convenios.html'" class="text-xs font-bold text-primary hover:underline">Ver Todos os Pacientes</button>
+                        <button onclick="window.location.href='idade-sexo-xls-multimeses.html'" class="text-xs font-bold text-primary hover:underline">Ver Todos os Pacientes</button>
                     </div>
                 </div>
 
@@ -196,11 +233,11 @@
                     <h4 class="text-xs font-bold text-on-surface">Financeiro</h4>
                 </a>
 
-                <a href="relatorio_geral.html" class="bg-primary p-4 rounded-xl shadow-md hover:shadow-lg hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
-                    <div class="w-12 h-12 rounded-full bg-on-primary/20 flex items-center justify-center mb-3">
-                        <span class="material-symbols-outlined text-on-primary">dashboard_customize</span>
+                <a href="relatorio_bairros.html" class="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/30 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex flex-col items-center text-center group cursor-pointer">
+                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                        <span class="material-symbols-outlined text-primary group-hover:text-on-primary">map</span>
                     </div>
-                    <h4 class="text-xs font-bold text-on-primary">Relatório Mestre</h4>
+                    <h4 class="text-xs font-bold text-on-surface">Demografia</h4>
                 </a>
 
             </div>
@@ -211,207 +248,515 @@
     <script src="menu.js"></script>
 
     <script>
-        // CONFIGURAÇÃO DAS DUAS APIs
-        const API_XLS_ANTIGA = 'https://sistemav10.biotesteinline.shop';
-        const API_XML_NOVA = 'https://xmlapi.biotesteinline.shop';
-        const API_KEY = '1526';
-        
-        let chartReceita = null;
-        const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+const WS_BASE_URL = API_BASE_URL.replace(/^http/i, 'ws');
+const ROUTES = {
+  xmlMonths: 'pacientes.xml.meses.listar',
+  xlsMonths: 'pacientes.meses.listar',
+  xmlExport: 'pacientes.xml.exportar.mes',
+  xlsExport: 'pacientes.exportar.mes'
+};
 
-        window.onload = () => {
-            const savedUserStr = localStorage.getItem('atlas_logged_user');
-            if (!savedUserStr) { window.location.replace('index.html'); return; }
-            
-            let nomeUsuario = "Gestor";
-            try {
-                const userObj = JSON.parse(savedUserStr);
-                nomeUsuario = userObj.nome || userObj.nomeUsuario || "Gestor";
-            } catch(e) {
-                nomeUsuario = savedUserStr;
-            }
+let chartReceita = null;
+const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const cacheMes = new Map();
+let baseExames = [];
+let basePacientes = [];
+let currentSyncToken = 0;
+let partialRenderTimer = null;
+let activeSockets = [];
 
-            const primeiroNome = nomeUsuario.split(' ')[0];
-            
-            document.getElementById('saudacao-usuario').innerText = `Olá, ${primeiroNome}!`;
-            document.getElementById('avatar-usuario').innerText = primeiroNome.substring(0,2).toUpperCase();
+window.onload = () => {
+  const savedUserStr = localStorage.getItem('atlas_logged_user');
+  if (!savedUserStr) {
+    window.location.replace('index.html');
+    return;
+  }
 
-            const opcoesData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            document.getElementById('data-hoje').innerText = new Date().toLocaleDateString('pt-BR', opcoesData);
+  let nomeUsuario = 'Gestor';
+  try {
+    const userObj = JSON.parse(savedUserStr);
+    nomeUsuario = userObj.nome || userObj.nomeUsuario || 'Gestor';
+  } catch (e) {
+    nomeUsuario = savedUserStr;
+  }
 
-            buscarDadosDaAPI();
-        };
+  const primeiroNome = String(nomeUsuario).trim().split(' ')[0] || 'Gestor';
+  document.getElementById('saudacao-usuario').innerText = `Olá, ${primeiroNome}!`;
+  document.getElementById('avatar-usuario').innerText = primeiroNome.substring(0, 2).toUpperCase();
 
-        // Extrai a data nos dois formatos
-        function extrairData(str) {
-            if(!str) return null;
-            if(str.includes('T')) return str.split('T')[0];
-            if(str.includes('/')) {
-                const [d, m, y] = str.split(' ')[0].split('/');
-                return `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`;
-            }
-            return null;
+  const opcoesData = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+  document.getElementById('data-hoje').innerText = new Date().toLocaleDateString('pt-BR', opcoesData);
+
+  carregarMesesDisponiveis();
+};
+
+function routeSuccess(route) { return `${route}.success`; }
+function routeError(route) { return `${route}.error`; }
+function buildPayload(route, requestId, data = {}) {
+  return JSON.stringify({ route, requestId, data });
+}
+function safeParse(raw) {
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+function genId(prefix) {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+function closeActiveSockets() {
+  activeSockets.forEach((ws) => {
+    try {
+      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+        ws.close();
+      }
+    } catch (e) {}
+  });
+  activeSockets = [];
+}
+function registerSocket(ws) {
+  activeSockets.push(ws);
+  return ws;
+}
+
+function mostrarErroModal(mensagem, detalhes) {
+  document.getElementById('modal-erro-mensagem').innerText = mensagem;
+  document.getElementById('modal-erro-detalhes').innerText = detalhes;
+  const modal = document.getElementById('modal-erro-critico');
+  const content = document.getElementById('modal-erro-content');
+  modal.classList.remove('hidden');
+  setTimeout(() => {
+    modal.classList.remove('opacity-0');
+    content.classList.remove('scale-95');
+  }, 10);
+}
+function fecharModalErro() {
+  const modal = document.getElementById('modal-erro-critico');
+  const content = document.getElementById('modal-erro-content');
+  modal.classList.add('opacity-0');
+  content.classList.add('scale-95');
+  setTimeout(() => modal.classList.add('hidden'), 300);
+}
+function exibirLoadingGlobal(titulo = 'Sincronizando Módulos') {
+  document.getElementById('global-loading-title').innerText = titulo;
+  document.getElementById('global-loading-overlay').classList.remove('hidden');
+  atualizarStatusMotor('xml', 'Aguardando...', 'text-primary animate-pulse');
+  atualizarStatusMotor('xls', 'Aguardando...', 'text-primary animate-pulse');
+}
+function esconderLoadingGlobal() {
+  document.getElementById('global-loading-overlay').classList.add('hidden');
+}
+function atualizarStatusMotor(motor, texto, className) {
+  const el = document.getElementById(`status-${motor}`);
+  if (!el) return;
+  el.innerText = texto;
+  el.className = className;
+}
+
+function criarSocketRequest(route, data, handlers = {}, timeoutMs = 20000) {
+  return new Promise((resolve, reject) => {
+    const requestId = genId(route.replace(/\./g, '-'));
+    const ws = registerSocket(new WebSocket(WS_BASE_URL));
+    let done = false;
+    const timeout = setTimeout(() => {
+      if (!done) {
+        done = true;
+        try { ws.close(); } catch (e) {}
+        reject(new Error(`Timeout na rota ${route}`));
+      }
+    }, timeoutMs);
+
+    function finishOk(payload) {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      try { ws.close(); } catch (e) {}
+      resolve(payload);
+    }
+    function finishError(error) {
+      if (done) return;
+      done = true;
+      clearTimeout(timeout);
+      try { ws.close(); } catch (e) {}
+      reject(error instanceof Error ? error : new Error(String(error)));
+    }
+
+    ws.onopen = () => {
+      ws.send(buildPayload(route, requestId, data));
+    };
+    ws.onerror = () => finishError(new Error(`Falha de rede em ${route}`));
+    ws.onclose = () => {
+      if (!done && handlers.allowCloseWithoutSuccess !== true) {
+        finishError(new Error(`Conexão encerrada antes do sucesso em ${route}`));
+      }
+    };
+    ws.onmessage = (event) => {
+      const msg = safeParse(event.data);
+      if (!msg) return;
+      if (msg.requestId && msg.requestId !== requestId) return;
+      if (typeof handlers.onAny === 'function') handlers.onAny(msg);
+      if (msg.route === routeSuccess(route)) {
+        if (typeof handlers.onSuccess === 'function') handlers.onSuccess(msg);
+        finishOk(msg);
+        return;
+      }
+      if (msg.route === routeError(route)) {
+        if (typeof handlers.onError === 'function') handlers.onError(msg);
+        finishError(new Error((msg.error && msg.error.message) || `Erro na rota ${route}`));
+        return;
+      }
+      if (typeof handlers.onEvent === 'function') handlers.onEvent(msg);
+    };
+  });
+}
+
+async function carregarMesesDisponiveis() {
+  const seletor = document.getElementById('seletor-mes');
+  seletor.disabled = true;
+  seletor.innerHTML = '<option value="">Lendo períodos...</option>';
+
+  try {
+    const [xmlResp, xlsResp] = await Promise.allSettled([
+      criarSocketRequest(ROUTES.xmlMonths, {}),
+      criarSocketRequest(ROUTES.xlsMonths, {})
+    ]);
+
+    const xmlMeses = xmlResp.status === 'fulfilled' ? ((xmlResp.value.data && xmlResp.value.data.meses) || []) : [];
+    const xlsMeses = xlsResp.status === 'fulfilled' ? ((xlsResp.value.data && xlsResp.value.data.meses) || []) : [];
+
+    const mapa = new Map();
+    xmlMeses.forEach((item) => {
+      const label = item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`;
+      mapa.set(label, { label, ano: item.ano, mes: item.mes, xml: true, xls: false });
+    });
+    xlsMeses.forEach((item) => {
+      const label = item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`;
+      const atual = mapa.get(label) || { label, ano: item.ano, mes: item.mes, xml: false, xls: false };
+      atual.xls = true;
+      mapa.set(label, atual);
+    });
+
+    const mesesDisponiveis = Array.from(mapa.values()).sort((a, b) => b.label.localeCompare(a.label));
+    if (!mesesDisponiveis.length) {
+      seletor.innerHTML = '<option value="">Sem dados</option>';
+      seletor.disabled = true;
+      mostrarErroModal('Nenhum período disponível', 'Os motores não retornaram meses disponíveis nas rotas novas.');
+      return;
+    }
+
+    seletor.innerHTML = '';
+    mesesDisponiveis.forEach((item) => {
+      const opt = document.createElement('option');
+      opt.value = item.label;
+      opt.dataset.ano = item.ano;
+      opt.dataset.mes = item.mes;
+      opt.dataset.xml = item.xml ? '1' : '0';
+      opt.dataset.xls = item.xls ? '1' : '0';
+      const fontes = [item.xml ? 'XML' : null, item.xls ? 'XLS' : null].filter(Boolean).join(' + ');
+      opt.innerText = `${item.label} • ${fontes}`;
+      seletor.appendChild(opt);
+    });
+    seletor.disabled = false;
+    iniciarSincronizacaoGlobal();
+  } catch (erro) {
+    seletor.innerHTML = '<option value="">Erro ao carregar períodos</option>';
+    mostrarErroModal('Falha ao carregar meses', erro.message);
+  }
+}
+
+function obterMetaMesSelecionado() {
+  const select = document.getElementById('seletor-mes');
+  const opt = select.options[select.selectedIndex];
+  if (!opt || !opt.value) return null;
+  return {
+    label: opt.value,
+    ano: Number(opt.dataset.ano),
+    mes: Number(opt.dataset.mes),
+    xml: opt.dataset.xml === '1',
+    xls: opt.dataset.xls === '1'
+  };
+}
+
+function iniciarSincronizacaoGlobal(forceRefresh = false) {
+  const meta = obterMetaMesSelecionado();
+  if (!meta) return;
+
+  const cache = cacheMes.get(meta.label);
+  if (cache && !forceRefresh) {
+    baseExames = cache.exames;
+    basePacientes = cache.pacientes;
+    processarDashboard(basePacientes, baseExames, true);
+    return;
+  }
+
+  currentSyncToken += 1;
+  const token = currentSyncToken;
+  closeActiveSockets();
+  baseExames = [];
+  basePacientes = [];
+  exibirLoadingGlobal(`Sincronizando ${meta.label}`);
+
+  const estado = {
+    token,
+    meta,
+    xmlDone: !meta.xml,
+    xlsDone: !meta.xls,
+    xmlErro: null,
+    xlsErro: null,
+    exames: [],
+    pacientes: []
+  };
+
+  if (meta.xml) {
+    sincronizarFamilia('xml', meta, estado).catch((err) => {
+      estado.xmlErro = err;
+      estado.xmlDone = true;
+      atualizarStatusMotor('xml', 'Erro', 'text-error font-bold');
+      finalizarSePronto(estado);
+    });
+  } else {
+    atualizarStatusMotor('xml', 'Sem dados', 'text-on-surface-variant font-bold');
+  }
+
+  if (meta.xls) {
+    sincronizarFamilia('xls', meta, estado).catch((err) => {
+      estado.xlsErro = err;
+      estado.xlsDone = true;
+      atualizarStatusMotor('xls', 'Erro', 'text-error font-bold');
+      finalizarSePronto(estado);
+    });
+  } else {
+    atualizarStatusMotor('xls', 'Sem dados', 'text-on-surface-variant font-bold');
+  }
+}
+
+async function sincronizarFamilia(familia, meta, estado) {
+  const route = familia === 'xml' ? ROUTES.xmlExport : ROUTES.xlsExport;
+  const statusId = familia === 'xml' ? 'xml' : 'xls';
+  const rowsRef = familia === 'xml' ? estado.exames : estado.pacientes;
+  atualizarStatusMotor(statusId, 'Conectando...', 'text-primary animate-pulse');
+
+  await criarSocketRequest(route, { ano: meta.ano, mes: meta.mes, batchSize: 500 }, {
+    onEvent: (msg) => {
+      if (estado.token !== currentSyncToken) return;
+      if (msg.route === `${route}.started`) {
+        const total = (msg.data && msg.data.total) || 0;
+        atualizarStatusMotor(statusId, `Iniciado (${total})`, 'text-primary font-bold');
+      }
+      if (msg.route === `${route}.batch`) {
+        const rows = (msg.data && msg.data.rows) || [];
+        rowsRef.push(...rows);
+        const atual = (msg.data && msg.data.batchNumber) || 0;
+        const totalTxt = (msg.data && msg.data.total) ? ` • ${msg.data.total}` : '';
+        atualizarStatusMotor(statusId, `Lote ${atual}${totalTxt}`, 'text-primary font-bold');
+        agendarRenderParcial(estado);
+      }
+      if (msg.route === `${route}.finished`) {
+        atualizarStatusMotor(statusId, `Concluído (${rowsRef.length})`, 'text-[#3ce36a] font-bold');
+        if (familia === 'xml') estado.xmlDone = true;
+        if (familia === 'xls') estado.xlsDone = true;
+        finalizarSePronto(estado);
+      }
+    },
+    onSuccess: () => {
+      atualizarStatusMotor(statusId, `Concluído (${rowsRef.length})`, 'text-[#3ce36a] font-bold');
+      if (familia === 'xml') estado.xmlDone = true;
+      if (familia === 'xls') estado.xlsDone = true;
+      finalizarSePronto(estado);
+    },
+    onError: (msg) => {
+      const mensagem = (msg.error && msg.error.message) || 'Erro desconhecido';
+      atualizarStatusMotor(statusId, 'Erro', 'text-error font-bold');
+      if (familia === 'xml') estado.xmlErro = new Error(mensagem);
+      if (familia === 'xls') estado.xlsErro = new Error(mensagem);
+    }
+  }, 45000);
+}
+
+function agendarRenderParcial(estado) {
+  if (estado.token !== currentSyncToken) return;
+  if (partialRenderTimer) return;
+  partialRenderTimer = setTimeout(() => {
+    partialRenderTimer = null;
+    if (estado.token !== currentSyncToken) return;
+    processarDashboard(estado.pacientes, estado.exames, false);
+  }, 220);
+}
+
+function finalizarSePronto(estado) {
+  if (estado.token !== currentSyncToken) return;
+  if (!estado.xmlDone || !estado.xlsDone) return;
+
+  esconderLoadingGlobal();
+  baseExames = [...estado.exames];
+  basePacientes = [...estado.pacientes];
+  cacheMes.set(estado.meta.label, { exames: baseExames, pacientes: basePacientes, atualizadoEm: Date.now() });
+  processarDashboard(basePacientes, baseExames, true);
+
+  if (estado.xmlErro || estado.xlsErro) {
+    const detalhes = [
+      estado.xmlErro ? `XML: ${estado.xmlErro.message}` : null,
+      estado.xlsErro ? `XLS: ${estado.xlsErro.message}` : null
+    ].filter(Boolean).join('\n');
+    mostrarErroModal('Um dos motores falhou', detalhes || 'Erro não especificado');
+  }
+}
+
+function extrairData(str) {
+  if (!str) return null;
+  if (typeof str !== 'string') str = String(str);
+  if (str.includes('T')) return str;
+  if (str.includes('/')) {
+    const [d, m, y] = str.split(' ')[0].split('/');
+    const time = str.includes(' ') ? str.split(' ')[1] : '00:00:00';
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}T${time}`;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return `${str}T00:00:00`;
+  return str;
+}
+function extrairSomenteData(str) {
+  const iso = extrairData(str);
+  return iso ? iso.split('T')[0] : null;
+}
+function extrairHora(str) {
+  const iso = extrairData(str);
+  if (!iso || !iso.includes('T')) return '--:--';
+  return iso.split('T')[1].substring(0, 5);
+}
+function toNumber(value) {
+  if (value === null || value === undefined || value === '') return 0;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  const norm = String(value).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
+  const num = parseFloat(norm);
+  return Number.isFinite(num) ? num : 0;
+}
+function normalizarExame(ex) {
+  return {
+    dataEntrada: extrairData(ex.data_entrada || ex.OH_DataEntr || ex._dateDateTimeIso || ex._dateIso),
+    analiseNome: ex.analise_nome || ex.TA_Desc || ex.OA_Anal || 'Desconhecido',
+    pacienteNome: `${ex.paciente_nome || ex.PA_Nome || ''} ${ex.paciente_cognome || ex.PA_Cogn || ''}`.trim() || 'Desconhecido',
+    unidade: ex.unidade || ex.OH_Unit || 'N/A',
+    convenio: ex.convenio || ex.OH_Conv || 'N/A',
+    preco: toNumber(ex.preco_total || ex.preco || ex.TI_PrezTota || ex.OA_PrezTota || ex.TI_Prez || ex.OH_CashTota),
+    raw: ex
+  };
+}
+function normalizarPaciente(p) {
+  return {
+    dataCadastro: extrairData(p.data_cadastro || p.DataCadastro || p._dataCadastroDateTimeIso || p._dataCadastroIso || p.criado_em),
+    nome: `${p.nome || p.Nome || ''}`.trim() || `${p.paciente_nome || ''} ${p.paciente_cognome || ''}`.trim() || 'Desconhecido',
+    convenio: p.convenio || p.Convenio || 'N/A',
+    unidade: p.pcoleta || p.PColeta || p.unidade || 'N/A',
+    cpf: p.cpf || p.CPF || '',
+    codPaciente: p.cod_paciente || p.CodPaciente || '',
+    dataNasc: p.data_nasc || p.DataNasc || '',
+    raw: p
+  };
+}
+function chavePacienteUnico(p) {
+  return p.cpf || p.codPaciente || `${p.nome}|${p.dataNasc}`;
+}
+
+function processarDashboard(pacientes, exames, fromCache = false) {
+  const examesNorm = exames.map(normalizarExame).filter((item) => item.dataEntrada);
+  const pacientesNorm = pacientes.map(normalizarPaciente).filter((item) => item.dataCadastro);
+
+  const pacientesUnicos = new Map();
+  pacientesNorm.forEach((p) => pacientesUnicos.set(chavePacienteUnico(p), p));
+
+  let fatTotal = 0;
+  let extCount = 0;
+  const fatDiario = {};
+  examesNorm.forEach((ex) => {
+    fatTotal += ex.preco;
+    if ((ex.analiseNome || '').includes('*')) extCount += 1;
+    const data = extrairSomenteData(ex.dataEntrada);
+    if (data) fatDiario[data] = (fatDiario[data] || 0) + ex.preco;
+  });
+
+  const taxaTerc = examesNorm.length > 0 ? (extCount / examesNorm.length) * 100 : 0;
+  document.getElementById('kpi-receita').innerText = formatadorBRL.format(fatTotal);
+  document.getElementById('kpi-pacientes').innerText = pacientesUnicos.size.toLocaleString('pt-BR');
+  document.getElementById('kpi-exames').innerText = examesNorm.length.toLocaleString('pt-BR');
+  document.getElementById('kpi-terceirizados').innerText = `${taxaTerc.toFixed(1)}%`;
+
+  const feedContainer = document.getElementById('feed-pacientes');
+  if (!pacientesNorm.length) {
+    feedContainer.innerHTML = '<div class="p-6 text-center text-xs text-error font-bold border-t border-outline-variant/10">Motor de pacientes não enviou dados para este mês.</div>';
+  } else {
+    const pacientesOrdenados = [...pacientesNorm].sort((a, b) => (b.dataCadastro || '').localeCompare(a.dataCadastro || ''));
+    feedContainer.innerHTML = '';
+    pacientesOrdenados.slice(0, 6).forEach((p) => {
+      feedContainer.innerHTML += `
+        <div class="flex items-center justify-between p-3 border-b border-outline-variant/10 hover:bg-surface-container-high transition-colors">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">
+              ${(p.nome || 'DE').substring(0,2)}
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-on-surface truncate max-w-[150px]">${p.nome}</h4>
+              <p class="text-[10px] text-on-surface-variant font-bold">${p.convenio}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <span class="block text-xs font-mono font-bold text-primary">${extrairHora(p.dataCadastro)}</span>
+            <span class="block text-[9px] bg-surface-container-high px-1.5 py-0.5 rounded mt-0.5 uppercase tracking-widest">${p.unidade}</span>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  const labelsGrafico = Object.keys(fatDiario).sort().map((d) => {
+    const p = d.split('-');
+    return `${p[2]}/${p[1]}`;
+  });
+  const dadosGrafico = Object.keys(fatDiario).sort().map((d) => fatDiario[d]);
+  desenharGraficoReceita(labelsGrafico, dadosGrafico, !fromCache);
+}
+
+function desenharGraficoReceita(labels, dados, animate = true) {
+  const ctx = document.getElementById('graficoReceita7Dias').getContext('2d');
+  if (chartReceita) chartReceita.destroy();
+  chartReceita = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Faturamento Diário (R$)',
+        data: dados,
+        borderColor: '#3ce36a',
+        backgroundColor: 'rgba(60, 227, 106, 0.1)',
+        borderWidth: 3,
+        pointBackgroundColor: '#ffffff',
+        pointBorderColor: '#3ce36a',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      animation: animate,
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: (context) => formatadorBRL.format(context.parsed.y) } }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          ticks: { callback: (value) => 'R$ ' + value, font: { family: 'Inter', size: 11 } }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Inter', size: 10, weight: 'bold' } }
         }
+      }
+    }
+  });
+}
+</script>
 
-        // ==========================================
-        // 1. REQUISIÇÃO DUPLA EM SIMULTÂNEO
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            document.getElementById('feed-pacientes').innerHTML = `<div class="p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined text-4xl animate-spin">sync</span></div>`;
-            
-            let basePacientes = [];
-            let baseExames = [];
-
-            try {
-                // Fetch em paralelo para máxima velocidade
-                const [resPacientes, resExames] = await Promise.all([
-                    fetch(`${API_XLS_ANTIGA}/pacientes?limite=todos`),
-                    fetch(`${API_XML_NOVA}/api/exames?api_key=${API_KEY}&limite=100000`)
-                ]);
-
-                const dadosPac = await resPacientes.json();
-                const dadosExa = await resExames.json();
-
-                if (dadosPac.ok) basePacientes = dadosPac.dados.registros || [];
-                if (dadosExa.sucesso || dadosExa.ok) baseExames = dadosExa.dados || [];
-
-            } catch (erro) {
-                console.error("Falha de conexão nas APIs", erro);
-                document.getElementById('feed-pacientes').innerHTML = `<div class="p-6 text-center text-xs text-error font-bold border-t border-outline-variant/10">Falha ao conectar com os Servidores Bioteste.</div>`;
-            } finally {
-                processarDashboard(basePacientes, baseExames);
-                document.getElementById('badge-loading').classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // 2. MOTOR DE CÁLCULO DO DASHBOARD
-        // ==========================================
-        function processarDashboard(pacientes, exames) {
-            
-            let fatTotal = 0;
-            let extCount = 0;
-            let fatDiario = {}; 
-
-            exames.forEach(ex => {
-                let preco = parseFloat(ex.TI_PrezTota || ex.OA_PrezTota || ex.TI_Prez || ex.OH_CashTota || 0);
-                fatTotal += preco;
-
-                const nomeEx = ex.TA_Desc || ex.OA_Anal || "";
-                if(nomeEx.includes("*")) extCount++;
-
-                const data = extrairData(ex.OH_DataEntr || ex.data_importacao);
-                if(data) {
-                    fatDiario[data] = (fatDiario[data] || 0) + preco;
-                }
-            });
-
-            const taxaTerc = exames.length > 0 ? (extCount / exames.length) * 100 : 0;
-
-            document.getElementById('kpi-receita').innerText = formatadorBRL.format(fatTotal);
-            document.getElementById('kpi-pacientes').innerText = pacientes.length.toLocaleString('pt-BR');
-            document.getElementById('kpi-exames').innerText = exames.length.toLocaleString('pt-BR');
-            document.getElementById('kpi-terceirizados').innerText = `${taxaTerc.toFixed(1)}%`;
-
-            // --- Preencher Feed de Pacientes ---
-            const feedContainer = document.getElementById('feed-pacientes');
-            
-            if(pacientes.length === 0) {
-                if(!feedContainer.innerHTML.includes('Falha')) {
-                    feedContainer.innerHTML = '<div class="p-6 text-center text-xs text-on-surface-variant font-bold border-t border-outline-variant/10">Base de pacientes vazia.</div>';
-                }
-            } else {
-                const pacientesOrdenados = [...pacientes].sort((a, b) => {
-                    const dtA = extrairData(a.dataCadastro || a.importadoEm) || "";
-                    const dtB = extrairData(b.dataCadastro || b.importadoEm) || "";
-                    return dtB.localeCompare(dtA);
-                });
-
-                feedContainer.innerHTML = '';
-                pacientesOrdenados.slice(0, 6).forEach((p) => {
-                    const nome = `${p.paNome || p.nome || ''} ${p.paSobrenome || ''}`.trim() || 'Desconhecido';
-                    const uni = p.pColeta || 'N/A';
-                    const conv = p.convenio || 'N/A';
-                    
-                    let hora = "-";
-                    if(p.dataCadastro && p.dataCadastro.includes(' ')) {
-                        hora = p.dataCadastro.split(' ')[1].substring(0,5); 
-                    }
-
-                    feedContainer.innerHTML += `
-                        <div class="flex items-center justify-between p-3 border-b border-outline-variant/10 hover:bg-surface-container-high transition-colors">
-                            <div class="flex items-center gap-3">
-                                <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">
-                                    ${nome.substring(0,2)}
-                                </div>
-                                <div>
-                                    <h4 class="text-sm font-bold text-on-surface truncate max-w-[150px]">${nome}</h4>
-                                    <p class="text-[10px] text-on-surface-variant font-bold">${conv}</p>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <span class="block text-xs font-mono font-bold text-primary">${hora}</span>
-                                <span class="block text-[9px] bg-surface-container-high px-1.5 py-0.5 rounded mt-0.5">${uni}</span>
-                            </div>
-                        </div>
-                    `;
-                });
-            }
-
-            // --- Gráfico de Faturamento ---
-            const diasOrdenados = Object.keys(fatDiario).sort();
-            const ultimos7Dias = diasOrdenados.slice(-7);
-            
-            const labelsGrafico = [];
-            const dadosGrafico = [];
-
-            ultimos7Dias.forEach(d => {
-                const p = d.split('-');
-                labelsGrafico.push(`${p[2]}/${p[1]}`); 
-                dadosGrafico.push(fatDiario[d]);
-            });
-
-            desenharGraficoReceita(labelsGrafico, dadosGrafico);
-        }
-
-        function desenharGraficoReceita(labels, dados) {
-            const ctx = document.getElementById('graficoReceita7Dias').getContext('2d');
-            if (chartReceita) chartReceita.destroy();
-
-            chartReceita = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Faturamento Diário (R$)',
-                        data: dados,
-                        borderColor: '#3ce36a', 
-                        backgroundColor: 'rgba(60, 227, 106, 0.1)', 
-                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#3ce36a',
-                        pointRadius: 5, pointHoverRadius: 7, fill: true, tension: 0.4
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { 
-                            beginAtZero: true, 
-                            grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
-                            ticks: { callback: function(value) { return 'R$ ' + value; }, font: { family: 'Inter', size: 11 } }
-                        },
-                        x: { 
-                            grid: { display: false }, 
-                            ticks: { font: { family: 'Inter', size: 10, weight: 'bold' } } 
-                        }
-                    },
-                    plugins: {
-                        tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.y); } } }
-                    }
-                }
-            });
-        }
-    </script>
 </body>
 </html>

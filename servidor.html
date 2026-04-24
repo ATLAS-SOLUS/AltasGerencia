@@ -50,14 +50,25 @@
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Servidor e Alimentação de Dados</h1>
             </div>
             <div class="flex items-center gap-4">
+                <button onclick="conectarMotores()" class="text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-primary transition-colors flex items-center gap-1 mr-2">
+                    <span class="material-symbols-outlined text-[16px]">sync</span> Reconectar Motores
+                </button>
                 <div class="flex items-center gap-2 bg-tertiary-fixed-dim/10 border border-tertiary-fixed-dim/30 px-3 py-1.5 rounded-full">
                     <span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
-                    <span class="text-xs font-bold text-tertiary-container uppercase tracking-widest">Multi-API (Local/Nuvem)</span>
+                    <span class="text-xs font-bold text-tertiary-container uppercase tracking-widest">Motor WS Unificado</span>
                 </div>
             </div>
         </header>
 
         <div class="flex-grow p-8 overflow-y-auto pb-48">
+
+            <div id="status-conexao-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors">
+                <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+                <div>
+                    <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                    <p id="status-mensagem" class="text-xs font-medium"></p>
+                </div>
+            </div>
             
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
                 <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
@@ -70,10 +81,10 @@
                 
                 <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
                     <div>
-                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Latência (Ping)</p>
-                        <h3 class="text-lg font-headline font-bold text-primary mt-1" id="ping-value">12 ms</h3>
+                        <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">Motor WS</p>
+                        <h3 class="text-lg font-headline font-bold text-primary mt-1" id="ws-status">Aguardando...</h3>
                     </div>
-                    <span class="material-symbols-outlined text-3xl text-primary">network_ping</span>
+                    <span class="material-symbols-outlined text-3xl text-primary">cable</span>
                 </div>
 
                 <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm flex items-center justify-between">
@@ -105,12 +116,12 @@
                         <div id="drop-area" class="drop-zone w-full h-48 rounded-lg flex flex-col items-center justify-center cursor-pointer bg-surface-container-low hover:bg-surface-container-high relative overflow-hidden">
                             <div class="flex gap-2 mb-3">
                                 <span class="material-symbols-outlined text-4xl text-primary/50" title="Exames (XML)">data_object</span> 
-                                <span class="material-symbols-outlined text-4xl text-green-600/50" title="Pacientes (Excel/CSV)">table_view</span> 
+                                <span class="material-symbols-outlined text-4xl text-green-600/50" title="Pacientes (Excel)">table_view</span> 
                             </div>
                             <p class="text-sm font-bold text-primary text-center">Arraste XML e Excel aqui</p>
-                            <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML p/ API Local (8002) | XLS p/ API Nuvem (v10)</p>
+                            <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML e XLS/XLSX pelo mesmo motor WS</p>
                             
-                            <input type="file" id="file-input" class="hidden" accept=".xml, text/xml, .csv, text/csv, .txt, text/plain, .xls, .xlsx, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
+                            <input type="file" id="file-input" class="hidden" accept=".xml, text/xml, .xls, .xlsx, application/vnd.ms-excel, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" multiple>
                         </div>
 
                         <div id="upload-progress-container" class="w-full mt-6 hidden">
@@ -124,7 +135,7 @@
                         </div>
 
                         <button id="btn-importar" onclick="iniciarImportacaoReal()" class="w-full bg-primary text-on-primary py-3 rounded-sm font-bold text-xs uppercase tracking-widest hover:brightness-110 active:scale-[0.99] transition-all mt-6 opacity-50 cursor-not-allowed" disabled>
-                            Processar e Enviar API
+                            Processar e Enviar Motores
                         </button>
                     </div>
                 </div>
@@ -133,7 +144,7 @@
                     <div class="p-3 border-b border-[#333] bg-[#2d2d2d] flex justify-between items-center">
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-on-primary/70 text-sm">terminal</span>
-                            <h3 class="text-xs font-bold text-on-primary/70 uppercase tracking-wider">Console de Roteamento Multi-API</h3>
+                            <h3 class="text-xs font-bold text-on-primary/70 uppercase tracking-wider">Console do Motor WS Unificado</h3>
                         </div>
                         <button onclick="limparConsole()" class="text-on-primary/40 hover:text-on-primary text-[10px] uppercase font-bold tracking-widest transition-colors">
                             Limpar Tela
@@ -141,7 +152,7 @@
                     </div>
                     <div class="flex-grow p-4 overflow-auto font-mono text-xs leading-relaxed h-[400px]" id="terminal-output">
                         <div class="text-[#3ce36a]">Atlas Gerência [Arquitetura Multi-Servidor]</div>
-                        <div class="text-on-primary/50">Pronto para rotear a fila de arquivos entre API Local (XML) e API Nuvem (XLS).</div>
+                        <div class="text-on-primary/50">Pronto para importar XML e XLS/XLSX pelas rotas novas do sistema.</div>
                         <br>
                     </div>
                 </div>
@@ -154,211 +165,471 @@
 
     <script>
         // ==========================================
-        // CONFIGURAÇÃO DAS DUAS APIs (ROTEAMENTO)
+        // CONFIGURAÇÃO DO MOTOR WS UNIFICADO
         // ==========================================
-        const API_XML_NOVA_LOCAL = 'https://xmlapi.biotesteinline.shop';
-        const API_XML_KEY = '1526';
-        
-        const API_XLS_ANTIGA = 'https://sistemav10.biotesteinline.shop';
+        const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+        const WS_URL = API_BASE_URL.replace(/^http/, 'ws');
+        const XML_IMPORT_ROUTE = 'pacientes.xml.importar';
+        const XLS_IMPORT_ROUTE = 'pacientes.importar.xls';
+        const DEFAULT_XML_DATE_FIELD = 'OH_DataEntr';
+
+        let wsConnection = null;
+        let wsReady = false;
+        let wsConnecting = false;
+        let readyResolvers = [];
+        let pendingRequests = new Map();
+
+        let arquivosSelecionados = [];
 
         window.onload = () => {
             const savedUser = localStorage.getItem('atlas_logged_user');
-            if (!savedUser) { window.location.replace('index.html'); return; }
-
-            setInterval(() => {
-                const ping = Math.floor(Math.random() * (45 - 12 + 1)) + 12;
-                document.getElementById('ping-value').innerText = `${ping} ms`;
-            }, 3000);
+            if (!savedUser) {
+                window.location.replace('index.html');
+                return;
+            }
+            conectarMotores();
         };
 
         // ==========================================
-        // LÓGICA DE DRAG & DROP COM MULTIPLOS ARQUIVOS
+        // UI DE STATUS
+        // ==========================================
+        function mostrarStatusConexao(tipo, mensagem) {
+            const box = document.getElementById('status-conexao-box');
+            const icone = document.getElementById('status-icone');
+            const titulo = document.getElementById('status-titulo');
+            const msg = document.getElementById('status-mensagem');
+
+            box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors';
+            icone.className = 'material-symbols-outlined text-3xl';
+            icone.classList.remove('animate-spin');
+            box.classList.remove('hidden');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-error/10', 'border-error', 'text-error');
+                icone.innerText = 'warning';
+                titulo.innerText = 'Erro de Conexão WebSocket';
+                msg.innerText = mensagem;
+            } else if (tipo === 'sucesso') {
+                box.classList.add('bg-tertiary-fixed-dim/20', 'border-tertiary-fixed-dim', 'text-tertiary-container');
+                icone.innerText = 'check_circle';
+                titulo.innerText = 'Motor WS Conectado';
+                msg.innerText = mensagem;
+                setTimeout(() => box.classList.add('hidden'), 5000);
+            } else if (tipo === 'conectando') {
+                box.classList.add('bg-primary/10', 'border-primary/30', 'text-primary');
+                icone.innerText = 'sync';
+                icone.classList.add('animate-spin');
+                titulo.innerText = 'Inicializando Motor...';
+                msg.innerText = mensagem;
+            }
+        }
+
+        function atualizarStatusCard(texto, className) {
+            const el = document.getElementById('ws-status');
+            el.innerText = texto;
+            el.className = `text-lg font-headline font-bold mt-1 ${className}`;
+        }
+
+        function marcarWsPronto(origem = 'system.connected') {
+            wsReady = true;
+            wsConnecting = false;
+            atualizarStatusCard('Pronto', 'text-[#3ce36a]');
+            mostrarStatusConexao('sucesso', `Motor unificado online em ${WS_URL}. Handshake confirmado por ${origem}.`);
+            logTerminal(`[WS] Motor pronto. Origem do handshake: ${origem}`, 'success');
+            while (readyResolvers.length) {
+                const resolve = readyResolvers.shift();
+                try { resolve(true); } catch (_) {}
+            }
+        }
+
+        function invalidarWs() {
+            wsReady = false;
+            wsConnecting = false;
+        }
+
+        function aguardarWsPronto(timeoutMs = 15000) {
+            if (wsReady && wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+                return Promise.resolve(true);
+            }
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                    const idx = readyResolvers.indexOf(resolve);
+                    if (idx >= 0) readyResolvers.splice(idx, 1);
+                    reject(new Error('Timeout ao aguardar o motor WebSocket.'));
+                }, timeoutMs);
+
+                const wrappedResolve = (value) => {
+                    clearTimeout(timer);
+                    resolve(value);
+                };
+
+                readyResolvers.push(wrappedResolve);
+            });
+        }
+
+        // ==========================================
+        // CONEXÃO WEBSOCKET
+        // ==========================================
+        async function conectarMotores() {
+            if (wsConnection && wsConnection.readyState === WebSocket.OPEN && wsReady) {
+                logTerminal('[WS] Conexão já está aberta. Enviando ping de verificação...', 'info');
+                try {
+                    await enviarWsRoute('system.ping', {});
+                } catch (erro) {
+                    logTerminal(`[WS] Ping falhou: ${erro.message}`, 'warn');
+                }
+                return;
+            }
+
+            if (wsConnecting) return;
+
+            invalidarWs();
+            wsConnecting = true;
+            atualizarStatusCard('Conectando...', 'text-on-surface-variant');
+            mostrarStatusConexao('conectando', `Abrindo túnel WebSocket em ${WS_URL}...`);
+            logTerminal(`[SISTEMA] Tentando conectar no Motor WS unificado (${WS_URL})...`, 'info');
+
+            try {
+                wsConnection = new WebSocket(WS_URL);
+
+                wsConnection.onopen = () => {
+                    logTerminal('[WS] Socket aberto. Aguardando system.connected e enviando ping de apoio...', 'info');
+                    try {
+                        wsConnection.send(JSON.stringify({
+                            route: 'system.ping',
+                            requestId: gerarRequestId('ping'),
+                            data: {}
+                        }));
+                    } catch (erro) {
+                        logTerminal(`[WS] Falha ao enviar ping inicial: ${erro.message}`, 'warn');
+                    }
+                };
+
+                wsConnection.onmessage = (event) => {
+                    let msg = null;
+                    try {
+                        msg = JSON.parse(event.data);
+                    } catch (erro) {
+                        logTerminal(`[WS] Mensagem inválida recebida: ${event.data}`, 'error');
+                        return;
+                    }
+
+                    const route = msg.route || '';
+                    const requestId = msg.requestId || null;
+
+                    if (route === 'system.connected') {
+                        const rotas = msg.data?.routes || [];
+                        marcarWsPronto('system.connected');
+                        if (rotas.length) {
+                            logTerminal(`[WS] Rotas disponíveis: ${rotas.join(', ')}`, 'info');
+                        }
+                    } else if (route === 'system.ping.success') {
+                        if (!wsReady) marcarWsPronto('system.ping.success');
+                    } else if (route === 'system.message.error') {
+                        logTerminal(`[WS] Erro de mensagem: ${msg.error?.message || 'Falha não detalhada.'}`, 'error');
+                    }
+
+                    if (requestId && pendingRequests.has(requestId)) {
+                        const ctx = pendingRequests.get(requestId);
+                        if (route.endsWith('.success') || route.endsWith('.error')) {
+                            clearTimeout(ctx.timer);
+                            pendingRequests.delete(requestId);
+                            ctx.resolve(msg);
+                            return;
+                        }
+                    }
+
+                    if (route && !route.startsWith('system.')) {
+                        logTerminal(`[WS] Evento recebido: ${route}`, 'info');
+                    }
+                };
+
+                wsConnection.onerror = () => {
+                    invalidarWs();
+                    atualizarStatusCard('Offline', 'text-error');
+                    mostrarStatusConexao('erro', 'Falha ao conectar no motor unificado. Verifique a URL base e o serviço WS.');
+                    logTerminal('[WS ERRO] Falha de conexão. O motor unificado está inacessível.', 'error');
+                };
+
+                wsConnection.onclose = () => {
+                    invalidarWs();
+                    atualizarStatusCard('Desconectado', 'text-error');
+                    logTerminal('[WS] Conexão encerrada pelo servidor.', 'warn');
+                };
+
+                await aguardarWsPronto();
+            } catch (erro) {
+                invalidarWs();
+                atualizarStatusCard('Erro', 'text-error');
+                mostrarStatusConexao('erro', 'Erro interno ao instanciar WebSocket.');
+                logTerminal(`[JS ERRO] ${erro.message}`, 'error');
+            }
+        }
+
+        function gerarRequestId(prefixo = 'req') {
+            return `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        async function enviarWsRoute(route, data, timeoutMs = 180000) {
+            if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN || !wsReady) {
+                await conectarMotores();
+                await aguardarWsPronto();
+            }
+
+            const requestId = gerarRequestId(route.replace(/\./g, '-'));
+            const payload = { route, requestId, data };
+
+            return new Promise((resolve, reject) => {
+                const timer = setTimeout(() => {
+                    pendingRequests.delete(requestId);
+                    reject(new Error(`Timeout aguardando resposta da rota ${route}.`));
+                }, timeoutMs);
+
+                pendingRequests.set(requestId, {
+                    resolve: (msg) => {
+                        if (msg.ok === false || (msg.route || '').endsWith('.error')) {
+                            const erroMsg = msg.error?.message || `Falha na rota ${route}.`;
+                            reject(new Error(erroMsg));
+                        } else {
+                            resolve(msg);
+                        }
+                    },
+                    timer
+                });
+
+                try {
+                    wsConnection.send(JSON.stringify(payload));
+                } catch (erro) {
+                    clearTimeout(timer);
+                    pendingRequests.delete(requestId);
+                    reject(erro);
+                }
+            });
+        }
+
+        // ==========================================
+        // DRAG & DROP / FILA DE ARQUIVOS
         // ==========================================
         const dropArea = document.getElementById('drop-area');
         const fileInput = document.getElementById('file-input');
         const btnImportar = document.getElementById('btn-importar');
-        let arquivosSelecionados = [];
 
         dropArea.addEventListener('click', () => fileInput.click());
         fileInput.addEventListener('change', (e) => tratarArquivos(e.target.files));
 
-        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false));
-        ['dragenter', 'dragover'].forEach(eventName => dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false));
-        ['dragleave', 'drop'].forEach(eventName => dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false));
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, e => {
+                e.preventDefault();
+                e.stopPropagation();
+            }, false);
+        });
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.add('dragover'), false);
+        });
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, () => dropArea.classList.remove('dragover'), false);
+        });
         dropArea.addEventListener('drop', (e) => tratarArquivos(e.dataTransfer.files));
 
         function tratarArquivos(files) {
             arquivosSelecionados = Array.from(files).filter(file => {
                 const ext = file.name.split('.').pop().toLowerCase();
-                return ['xml', 'csv', 'txt', 'xls', 'xlsx'].includes(ext);
+                return ['xml', 'xls', 'xlsx'].includes(ext);
             });
-            
-            if (arquivosSelecionados.length > 0) {
-                let countXML = 0, countExcel = 0;
-                
-                arquivosSelecionados.forEach(file => {
-                    const ext = file.name.split('.').pop().toLowerCase();
-                    if (ext === 'xml') countXML++;
-                    else if (['csv', 'txt', 'xls', 'xlsx'].includes(ext)) countExcel++;
-                });
 
-                let msgResumo = "";
-                if (countXML > 0) msgResumo += `${countXML} XML(API Local) `;
-                if (countExcel > 0) msgResumo += (msgResumo !== "" ? " | " : "") + `${countExcel} XLS/CSV(API v10) `;
-
-                dropArea.innerHTML = `
-                    <span class="material-symbols-outlined text-5xl text-tertiary-fixed-dim mb-3">account_tree</span>
-                    <p class="text-sm font-bold text-primary text-center">${arquivosSelecionados.length} ficheiro(s) na fila</p>
-                    <p class="text-[10px] text-on-surface-variant mt-1 text-center font-bold uppercase tracking-wider">[ ${msgResumo}]</p>
-                `;
-                btnImportar.disabled = false;
-                btnImportar.classList.remove('opacity-50', 'cursor-not-allowed');
-                logTerminal(`Adicionado(s) na fila: ${msgResumo.trim()}`, 'info');
-            } else {
-                alert("Formato inválido. Por favor, envie arquivos XML ou planilhas Excel (XLS/XLSX/CSV).");
+            if (arquivosSelecionados.length === 0) {
+                alert('Formato inválido. Use XML, XLS ou XLSX.');
+                return;
             }
+
+            let countXML = 0;
+            let countExcel = 0;
+
+            arquivosSelecionados.forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (ext === 'xml') countXML++;
+                if (['xls', 'xlsx'].includes(ext)) countExcel++;
+            });
+
+            const resumo = [];
+            if (countXML > 0) resumo.push(`${countXML} XML → ${XML_IMPORT_ROUTE}`);
+            if (countExcel > 0) resumo.push(`${countExcel} XLS/XLSX → ${XLS_IMPORT_ROUTE}`);
+
+            dropArea.innerHTML = `
+                <span class="material-symbols-outlined text-5xl text-tertiary-fixed-dim mb-3">route</span>
+                <p class="text-sm font-bold text-primary text-center">${arquivosSelecionados.length} ficheiro(s) na fila</p>
+                <p class="text-[10px] text-on-surface-variant mt-1 text-center font-bold uppercase tracking-wider">[ ${resumo.join(' | ')} ]</p>
+            `;
+
+            btnImportar.disabled = false;
+            btnImportar.classList.remove('opacity-50', 'cursor-not-allowed');
+            logTerminal(`Ficheiros adicionados na fila: ${resumo.join(' | ')}`, 'info');
+        }
+
+        function resetDropArea() {
+            dropArea.innerHTML = `
+                <div class="flex gap-2 mb-3">
+                    <span class="material-symbols-outlined text-4xl text-primary/50" title="Exames (XML)">data_object</span>
+                    <span class="material-symbols-outlined text-4xl text-green-600/50" title="Pacientes (Excel)">table_view</span>
+                </div>
+                <p class="text-sm font-bold text-primary text-center">Arraste XML e Excel aqui</p>
+                <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML e XLS/XLSX pelo mesmo motor WS</p>
+            `;
+        }
+
+        function arquivoParaBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    let encoded = reader.result.toString().replace(/^data:(.*,)?/, '');
+                    if ((encoded.length % 4) > 0) {
+                        encoded += '='.repeat(4 - (encoded.length % 4));
+                    }
+                    resolve(encoded);
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        function atualizarProgresso(nome, percentual, textoPercentual) {
+            const progressContainer = document.getElementById('upload-progress-container');
+            const progressBar = document.getElementById('upload-progress-bar');
+            const progressPercent = document.getElementById('upload-percentage');
+            const progressFilename = document.getElementById('upload-filename');
+
+            progressContainer.classList.remove('hidden');
+            progressFilename.innerText = nome;
+            progressBar.style.width = `${percentual}%`;
+            progressPercent.innerText = textoPercentual;
         }
 
         // ==========================================
-        // INTEGRAÇÃO REAL COM AS ROTAS POST (ROTEAMENTO INTELIGENTE)
+        // IMPORTAÇÃO PELAS ROTAS NOVAS
         // ==========================================
         async function iniciarImportacaoReal() {
             if (arquivosSelecionados.length === 0) return;
 
             btnImportar.disabled = true;
             btnImportar.classList.add('opacity-50', 'cursor-not-allowed');
-            
-            const progressContainer = document.getElementById('upload-progress-container');
-            const progressBar = document.getElementById('upload-progress-bar');
-            const progressPercent = document.getElementById('upload-percentage');
-            const progressFilename = document.getElementById('upload-filename');
-            
-            progressContainer.classList.remove('hidden');
+
+            try {
+                await conectarMotores();
+                await aguardarWsPronto();
+            } catch (erro) {
+                logTerminal(`[SISTEMA] Não foi possível iniciar a fila: ${erro.message}`, 'error');
+                btnImportar.disabled = false;
+                btnImportar.classList.remove('opacity-50', 'cursor-not-allowed');
+                return;
+            }
 
             for (let i = 0; i < arquivosSelecionados.length; i++) {
                 const arquivo = arquivosSelecionados[i];
                 const ext = arquivo.name.split('.').pop().toLowerCase();
-                
-                progressFilename.innerText = `Enviando: ${arquivo.name}`;
-                progressBar.style.width = "40%";
-                progressPercent.innerText = "Enviando...";
-
-                // ==========================================
-                // O "CARTEIRO": DECIDE PARA QUAL API ENVIAR
-                // ==========================================
-                let urlCompleta = "";
-                let tipoNome = "";
-                let customHeaders = {};
-
-                if (ext === 'xml') {
-                    // API NOVA LOCAL RECEBE XML + CHAVE DE AUTENTICAÇÃO
-                    urlCompleta = `${API_XML_NOVA_LOCAL}/api/importar`; 
-                    tipoNome = "API Local 8002 (Exames XML)";
-                    customHeaders['X-API-Key'] = API_XML_KEY;
-                } else if (['csv', 'txt', 'xls', 'xlsx'].includes(ext)) {
-                    // API ANTIGA RECEBE XLS/CSV
-                    urlCompleta = `${API_XLS_ANTIGA}/importar/pacientes`; 
-                    tipoNome = "API v10 Nuvem (Pacientes XLS/CSV)";
-                }
-
-                logTerminal(`Preparando POST para [${tipoNome}] -> ${urlCompleta}`, 'warn');
-                logTerminal(`Anexando arquivo [${arquivo.name}] no multipart/form-data...`, 'info');
-
-                const formData = new FormData();
-                formData.append("arquivo", arquivo);
 
                 try {
-                    const configuracaoFetch = {
-                        method: 'POST',
-                        body: formData
-                    };
-                    
-                    // Adiciona os headers especiais de segurança apenas se configurados
-                    if (Object.keys(customHeaders).length > 0) {
-                        configuracaoFetch.headers = customHeaders;
+                    atualizarProgresso(`Lendo ${arquivo.name}`, 20, 'Lendo...');
+                    logTerminal(`Lendo ficheiro [${arquivo.name}]...`, 'warn');
+
+                    const base64 = await arquivoParaBase64(arquivo);
+
+                    let route = '';
+                    let data = {};
+
+                    if (ext === 'xml') {
+                        route = XML_IMPORT_ROUTE;
+                        data = {
+                            fileName: arquivo.name,
+                            fileBase64: base64,
+                            dateField: DEFAULT_XML_DATE_FIELD
+                        };
+                        logTerminal(`Roteando [${arquivo.name}] para ${route}...`, 'info');
+                    } else if (['xls', 'xlsx'].includes(ext)) {
+                        route = XLS_IMPORT_ROUTE;
+                        data = {
+                            fileName: arquivo.name,
+                            fileBase64: base64
+                        };
+                        logTerminal(`Roteando [${arquivo.name}] para ${route}...`, 'info');
+                    } else {
+                        throw new Error('Extensão não suportada.');
                     }
 
-                    const resposta = await fetch(urlCompleta, configuracaoFetch);
+                    atualizarProgresso(`Enviando ${arquivo.name}`, 65, 'Enviando...');
 
-                    progressBar.style.width = "80%";
-                    progressPercent.innerText = "Processando BD...";
+                    const resposta = await enviarWsRoute(route, data);
 
-                    const jsonRetorno = await resposta.json();
+                    atualizarProgresso(`Confirmando ${arquivo.name}`, 100, 'Concluído');
 
-                    // A nova API usa jsonRetorno.sucesso, a antiga usa jsonRetorno.ok
-                    if (resposta.ok && (jsonRetorno.ok || jsonRetorno.sucesso)) {
-                        // Captura o total inserido conforme o padrão de cada API
-                        const qtd = jsonRetorno.total_registros || (jsonRetorno.dados && jsonRetorno.dados.inseridos) || (jsonRetorno.inseridos || 0);
-                        
-                        logTerminal(`SUCESSO (${tipoNome}): [${arquivo.name}] processado pela API.`, 'success');
-                        logTerminal(`-> Registros Inseridos/Processados: ${qtd}`, 'success');
-                        if(jsonRetorno.mensagem && ext === 'xml') logTerminal(`-> Info: ${jsonRetorno.mensagem}`, 'info');
+                    const payload = resposta.data || {};
+
+                    if (route === XML_IMPORT_ROUTE) {
+                        logTerminal(`SUCESSO XML: [${arquivo.name}] importado.`, 'success');
+                        logTerminal(`-> Linhas lidas: ${payload.totalLinhasLidas || 0} | Inseridos: ${payload.inseridos || 0} | Atualizados: ${payload.atualizados || 0} | Duplicados: ${payload.duplicados || 0}`, 'success');
+                        if (payload.dateFieldUsadoParaMesAno) {
+                            logTerminal(`-> Campo de data usado: ${payload.dateFieldUsadoParaMesAno}`, 'info');
+                        }
                     } else {
-                        const erroApiMsg = jsonRetorno.mensagem || jsonRetorno.erro || 'Falha desconhecida';
-                        logTerminal(`ERRO DA API em [${arquivo.name}]: ${erroApiMsg}`, 'error');
-                        
-                        if(jsonRetorno.erro && jsonRetorno.mensagem) logTerminal(`-> Detalhe: ${jsonRetorno.erro}`, 'error');
-                        else if(jsonRetorno.detalhe) logTerminal(`-> Detalhe: ${jsonRetorno.detalhe}`, 'error');
+                        logTerminal(`SUCESSO XLS: [${arquivo.name}] importado.`, 'success');
+                        logTerminal(`-> Linhas lidas: ${payload.totalLinhasLidas || 0} | Processadas: ${payload.totalLinhasProcessadas || 0} | Inseridos: ${payload.inseridos || 0} | Atualizados: ${payload.atualizados || 0} | Duplicados: ${payload.duplicados || 0}`, 'success');
+                        if (payload.abaImportada) {
+                            logTerminal(`-> Aba importada: ${payload.abaImportada}`, 'info');
+                        }
+                    }
+
+                    if (Array.isArray(payload.mesesDisponiveis) && payload.mesesDisponiveis.length) {
+                        logTerminal(`-> Meses disponíveis: ${payload.mesesDisponiveis.map(m => m.label || `${m.ano}-${String(m.mes).padStart(2, '0')}`).join(', ')}`, 'info');
                     }
                 } catch (erro) {
-                    logTerminal(`FALHA DE REDE ao enviar [${arquivo.name}]: ${erro.message}`, 'error');
-                    logTerminal(`Nota: O servidor local (8002) está a correr?`, 'warn');
+                    atualizarProgresso(`Falha em ${arquivo.name}`, 100, 'Erro');
+                    logTerminal(`ERRO ao importar [${arquivo.name}]: ${erro.message}`, 'error');
                 }
 
-                progressBar.style.width = "100%";
-                progressPercent.innerText = "Concluído";
-                
-                await new Promise(resolve => setTimeout(resolve, 1500));
+                await new Promise(resolve => setTimeout(resolve, 700));
             }
 
-            logTerminal(`=========== FILA DE IMPORTAÇÃO CONCLUÍDA ===========`, 'info');
-            
             const agora = new Date();
             document.getElementById('last-sync').innerText = `Hoje, ${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
-            
+            logTerminal('=========== FILA DE IMPORTAÇÃO CONCLUÍDA ===========', 'info');
+
             setTimeout(() => {
-                progressContainer.classList.add('hidden');
-                progressBar.style.width = "0%";
+                document.getElementById('upload-progress-container').classList.add('hidden');
+                document.getElementById('upload-progress-bar').style.width = '0%';
                 arquivosSelecionados = [];
-                dropArea.innerHTML = `
-                    <div class="flex gap-2 mb-3">
-                        <span class="material-symbols-outlined text-4xl text-primary/50">data_object</span>
-                        <span class="material-symbols-outlined text-4xl text-green-600/50">table_view</span>
-                    </div>
-                    <p class="text-sm font-bold text-primary text-center">Arraste XML e Excel aqui</p>
-                    <p class="text-[11px] text-on-surface-variant mt-1 text-center px-4 font-mono">XML p/ API Local (8002) | XLS p/ API Nuvem (v10)</p>
-                `;
-            }, 3000);
+                resetDropArea();
+                btnImportar.disabled = true;
+                btnImportar.classList.add('opacity-50', 'cursor-not-allowed');
+            }, 1800);
         }
 
         // ==========================================
-        // LÓGICA DO TERMINAL DE LOGS
+        // TERMINAL
         // ==========================================
         function logTerminal(mensagem, tipo = 'info') {
             const terminal = document.getElementById('terminal-output');
             const horaStr = new Date().toLocaleTimeString('pt-BR');
-            
-            let corCSS = "text-[#a7c8ff]"; 
-            if (tipo === 'warn') corCSS = "text-yellow-400";
-            if (tipo === 'success') corCSS = "text-[#3ce36a]"; 
-            if (tipo === 'error') corCSS = "text-[#ff6b6b] font-bold";
-            
+
+            let corCSS = 'text-[#a7c8ff]';
+            if (tipo === 'warn') corCSS = 'text-yellow-400';
+            if (tipo === 'success') corCSS = 'text-[#3ce36a]';
+            if (tipo === 'error') corCSS = 'text-[#ff6b6b] font-bold';
+
             const divLog = document.createElement('div');
             divLog.className = corCSS;
             divLog.innerHTML = `<span class="text-on-primary/30 mr-2">[${horaStr}]</span> ${mensagem}`;
-            
+
             terminal.appendChild(divLog);
-            terminal.scrollTop = terminal.scrollHeight; 
+            terminal.scrollTop = terminal.scrollHeight;
         }
 
         function limparConsole() {
             const terminal = document.getElementById('terminal-output');
             terminal.innerHTML = `
-                <div class="text-[#3ce36a]">Atlas Gerência [Arquitetura Multi-Servidor]</div>
-                <div class="text-on-primary/50">Pronto para rotear a fila de arquivos entre API Local (XML) e API Nuvem (XLS).</div>
+                <div class="text-[#3ce36a]">Atlas Gerência [Motor WS Unificado]</div>
+                <div class="text-on-primary/50">Pronto para importar XML e XLS/XLSX pelas rotas novas do sistema.</div>
                 <br>
             `;
         }
+
+        resetDropArea();
     </script>
-</body>
-</html>

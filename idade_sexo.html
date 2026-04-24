@@ -51,15 +51,12 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] font-bold text-tertiary-container uppercase tracking-widest bg-tertiary-fixed-dim/20 px-2 py-0.5 rounded-sm">Módulo Analítico</span>
-                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
-                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar API...
-                    </span>
                 </div>
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Perfil Demográfico (Idade e Sexo)</h1>
             </div>
             <div class="flex items-center gap-4">
-                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                <button onclick="conectarWebTracker()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">wifi_protected_setup</span> Reconectar API
                 </button>
                 <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
                     <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
@@ -71,11 +68,40 @@
         </header>
 
         <div class="flex-grow p-8 overflow-y-auto">
+
+            <div id="status-conexao-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors">
+                <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+                <div>
+                    <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                    <p id="status-mensagem" class="text-xs font-medium"></p>
+                </div>
+            </div>
             
             <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
                 
-                <div class="flex-1 min-w-[160px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade (Posto de Coleta)</label>
+                <div class="flex-[1.35] min-w-[280px] border-r border-outline-variant/30 pr-4">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">calendar_month</span> Meses para carregar
+                    </label>
+                    <div id="lista-meses" class="w-full bg-primary/5 px-3 py-3 text-sm font-bold text-primary rounded-sm border border-primary/30 min-h-[170px] max-h-[220px] overflow-auto">
+                        <p class="text-sm text-primary/70">Aguardando conexão...</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="selecionarTodosMeses()" class="bg-primary/10 text-primary border border-primary/20 px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors">
+                            Marcar todos
+                        </button>
+                        <button onclick="limparSelecaoMeses()" class="bg-surface-container-low text-on-surface-variant border border-outline-variant px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">
+                            Limpar
+                        </button>
+                        <button onclick="carregarMesesSelecionados()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">download</span> Baixar meses
+                        </button>
+                    </div>
+                    <p id="meses-helper" class="text-[10px] text-on-surface-variant mt-2 font-bold uppercase tracking-wider">Nenhum mês marcado.</p>
+                </div>
+
+                <div class="flex-1 min-w-[160px] pl-2">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade (Coleta)</label>
                     <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
                         <option value="todas">Todas as Unidades</option>
                         <option value="CT">Central (CT)</option>
@@ -86,7 +112,7 @@
                     </select>
                 </div>
 
-                <div class="flex-1 min-w-[140px]">
+                <div class="flex-1 min-w-[120px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Sexo</label>
                     <select id="filtro-sexo" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
                         <option value="todos">Todos</option>
@@ -108,22 +134,22 @@
                 </div>
 
                 <div class="flex-1 min-w-[140px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial (Cadastro)</label>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial do Atendimento</label>
                     <div class="relative">
                         <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="Aguarde..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
 
                 <div class="flex-1 min-w-[140px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final (Cadastro)</label>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final do Atendimento</label>
                     <div class="relative">
                         <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="Aguarde..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
 
-                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mb-0.5">
                     <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
                 </button>
             </div>
@@ -152,7 +178,7 @@
                     <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Proporção por Sexo</h3>
                     <div class="flex-grow flex items-center justify-center relative min-h-[220px]">
                         <canvas id="graficoSexo"></canvas>
-                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -162,7 +188,7 @@
                     <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Distribuição por Faixa Etária</h3>
                     <div class="flex-grow relative min-h-[220px] w-full flex items-center justify-center">
                         <canvas id="graficoIdade"></canvas>
-                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -187,7 +213,8 @@
                                 </tr>
                             </thead>
                             <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
-                                </tbody>
+                                <tr><td colspan="3" class="p-8 text-center text-on-surface-variant font-bold">Marque e baixe os meses desejados acima.</td></tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -199,7 +226,8 @@
                     </div>
                     <div class="p-6 overflow-auto bg-surface-container-lowest flex-grow">
                         <div class="flex gap-4 flex-wrap" id="detalhamento-diario">
-                            </div>
+                            <p class="text-sm font-bold text-on-surface-variant w-full text-center mt-10">Aguardando dados...</p>
+                        </div>
                     </div>
                 </div>
 
@@ -213,7 +241,7 @@
             <div class="bg-primary p-4 flex justify-between items-center">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-tertiary-fixed-dim">api</span>
-                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno da API (/pacientes)</h2>
+                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno consolidado da exportação XLS</h2>
                 </div>
                 <button onclick="fecharModalJSON()" class="text-on-primary/60 hover:text-on-primary transition-colors">
                     <span class="material-symbols-outlined">close</span>
@@ -223,7 +251,7 @@
                 <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
             </div>
             <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
-                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos de pacientes recuperados do servidor.
+                A exibir <span id="json-total-count" class="font-bold">0</span> registros filtrados.
             </div>
         </div>
     </div>
@@ -231,181 +259,488 @@
     <script src="menu.js"></script>
 
     <script>
-        const HTTP_URL = 'https://sistemav10.biotesteinline.shop';
-        
+        const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+        const WS_URL = API_BASE_URL.replace(/^http/, 'ws');
+
+        const UNIDADE_LABELS = {
+            CT: 'Central (CT)',
+            JSN: 'Bioteste JSN (Jones dos Santos Neves)',
+            NP: 'Novo Parque (NP)',
+            RN: 'Rio Novo (RN)',
+            JM: 'Jerónimo (JM)'
+        };
+
+        let wsConnection = null;
         let chartSexo = null;
         let chartIdade = null;
         let calInicial, calFinal;
-        
-        let basePacientes = []; 
+
+        let basePacientes = [];
         let dadosAtuaisGlobais = [];
+        let mesesDisponiveis = [];
+        let requestCounter = 0;
+        const exportacoesPendentes = new Map();
 
         window.onload = () => {
             const savedUser = localStorage.getItem('atlas_logged_user');
-            if (!savedUser) { window.location.replace('index.html'); return; }
-            buscarDadosDaAPI();
+            if (!savedUser) {
+                window.location.replace('index.html');
+                return;
+            }
+            conectarWebTracker();
         };
 
-        // ==========================================
-        // 1. FUNÇÕES DE CONVERSÃO E CÁLCULO (DATA E IDADE)
-        // ==========================================
+        function nextRequestId(prefix = 'req') {
+            requestCounter += 1;
+            return `${prefix}-${Date.now()}-${requestCounter}`;
+        }
+
+        function mostrarStatusConexao(tipo, mensagem) {
+            const box = document.getElementById('status-conexao-box');
+            const icone = document.getElementById('status-icone');
+            const titulo = document.getElementById('status-titulo');
+            const msg = document.getElementById('status-mensagem');
+
+            box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors';
+            icone.className = 'material-symbols-outlined text-3xl';
+            box.classList.remove('hidden');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-error/10', 'border-error', 'text-error');
+                icone.innerText = 'warning';
+                titulo.innerText = 'Erro de conexão';
+                msg.innerText = mensagem;
+            } else if (tipo === 'sucesso') {
+                box.classList.add('bg-tertiary-fixed-dim/20', 'border-tertiary-fixed-dim', 'text-tertiary-container');
+                icone.innerText = 'check_circle';
+                titulo.innerText = 'Motor conectado';
+                msg.innerText = mensagem;
+                setTimeout(() => box.classList.add('hidden'), 5000);
+            } else {
+                box.classList.add('bg-primary/10', 'border-primary/30', 'text-primary');
+                icone.innerText = 'sync';
+                icone.classList.add('animate-spin');
+                titulo.innerText = 'Sincronizando com o motor';
+                msg.innerText = mensagem;
+            }
+        }
+
+        function enviarRota(route, data = {}, requestId = nextRequestId(route.replace(/\./g, '-'))) {
+            if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN) {
+                throw new Error('WebSocket não está conectado.');
+            }
+            wsConnection.send(JSON.stringify({ route, requestId, data }));
+            return requestId;
+        }
+
+        function conectarWebTracker() {
+            const listaMeses = document.getElementById('lista-meses');
+            listaMeses.innerHTML = '<p class="text-sm text-primary/70">Conectando ao motor...</p>';
+            mostrarStatusConexao('conectando', `Abrindo canal com ${WS_URL}...`);
+
+            if (wsConnection) {
+                try { wsConnection.close(); } catch (e) {}
+            }
+
+            wsConnection = new WebSocket(WS_URL);
+
+            wsConnection.onopen = () => {
+                mostrarStatusConexao('conectando', 'Canal aberto. Consultando meses disponíveis...');
+                carregarListaMeses();
+            };
+
+            wsConnection.onmessage = (event) => {
+                let msg;
+                try {
+                    msg = JSON.parse(event.data);
+                } catch (erro) {
+                    console.error('Mensagem inválida recebida:', event.data);
+                    return;
+                }
+
+                const route = msg.route || '';
+
+                if (route === 'system.connected') {
+                    mostrarStatusConexao('sucesso', 'Motor respondeu. Lista de meses pronta para consulta.');
+                    if (!mesesDisponiveis.length) carregarListaMeses();
+                    return;
+                }
+
+                if (route === 'pacientes.meses.listar.success') {
+                    mesesDisponiveis = Array.isArray(msg.data?.meses) ? msg.data.meses.slice() : [];
+                    renderizarMesesDisponiveis(mesesDisponiveis);
+                    return;
+                }
+
+                if (route.startsWith('pacientes.exportar.mes.')) {
+                    processarEventosExportacao(msg);
+                    return;
+                }
+
+                if (route.endsWith('.error') || route === 'system.message.error') {
+                    const mensagem = msg.error?.message || 'Erro não detalhado retornado pelo servidor.';
+                    if (exportacoesPendentes.has(msg.requestId)) {
+                        const proc = exportacoesPendentes.get(msg.requestId);
+                        exportacoesPendentes.delete(msg.requestId);
+                        proc.reject(new Error(mensagem));
+                        return;
+                    }
+                    mostrarStatusConexao('erro', mensagem);
+                }
+            };
+
+            wsConnection.onerror = () => {
+                mostrarStatusConexao('erro', `Falha ao conectar em ${WS_URL}.`);
+                finalizarCarregamento(true);
+            };
+
+            wsConnection.onclose = () => {
+                if (!document.getElementById('status-conexao-box').classList.contains('bg-error/10')) {
+                    mostrarStatusConexao('erro', 'A conexão com o motor foi encerrada.');
+                }
+            };
+        }
+
+        function carregarListaMeses() {
+            try {
+                enviarRota('pacientes.meses.listar', {});
+            } catch (erro) {
+                mostrarStatusConexao('erro', erro.message);
+            }
+        }
+
+        function renderizarMesesDisponiveis(meses) {
+            const lista = document.getElementById('lista-meses');
+            const helper = document.getElementById('meses-helper');
+
+            if (!meses.length) {
+                lista.innerHTML = '<p class="text-sm text-error font-bold">Nenhum mês encontrado na base XLS.</p>';
+                helper.innerText = 'Nenhum mês disponível.';
+                mostrarStatusConexao('erro', 'Nenhum mês foi encontrado na base XLS.');
+                return;
+            }
+
+            const ordenados = meses.slice().sort((a, b) => {
+                const av = Number(a.ano) * 100 + Number(a.mes);
+                const bv = Number(b.ano) * 100 + Number(b.mes);
+                return bv - av;
+            });
+
+            lista.innerHTML = ordenados.map((item, index) => {
+                const valor = encodeURIComponent(JSON.stringify({
+                    ano: Number(item.ano),
+                    mes: Number(item.mes),
+                    total: Number(item.total || 0),
+                    label: item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`
+                }));
+                const label = item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`;
+                const total = Number(item.total || 0);
+                return `
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/15 bg-surface-container-lowest hover:bg-surface-container-high transition-colors cursor-pointer mb-2 last:mb-0">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" class="mes-checkbox accent-[#001e40] w-4 h-4" value="${valor}" onchange="atualizarResumoSelecaoMeses()" ${index === 0 ? 'checked' : ''}>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-primary truncate">${label}</p>
+                                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">${total} registros disponíveis</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded text-[10px] font-bold bg-primary/10 text-primary whitespace-nowrap">${item.ano}</span>
+                    </label>`;
+            }).join('');
+
+            atualizarResumoSelecaoMeses();
+            mostrarStatusConexao('sucesso', `${ordenados.length} meses disponíveis para sincronização.`);
+        }
+
+        function atualizarResumoSelecaoMeses() {
+            const selecionados = obterMesesSelecionados();
+            const helper = document.getElementById('meses-helper');
+            if (!selecionados.length) {
+                helper.innerText = 'Nenhum mês marcado.';
+                return;
+            }
+            const labels = selecionados.slice(0, 4).map(item => item.label);
+            const resto = selecionados.length > 4 ? ` +${selecionados.length - 4}` : '';
+            helper.innerText = `${selecionados.length} mês(es) marcados: ${labels.join(', ')}${resto}`;
+        }
+
+        function selecionarTodosMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = true);
+            atualizarResumoSelecaoMeses();
+        }
+
+        function limparSelecaoMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = false);
+            atualizarResumoSelecaoMeses();
+        }
+
+        function obterMesesSelecionados() {
+            return Array.from(document.querySelectorAll('.mes-checkbox:checked')).map(el => {
+                try {
+                    return JSON.parse(decodeURIComponent(el.value));
+                } catch {
+                    return null;
+                }
+            }).filter(Boolean).sort((a, b) => (Number(b.ano) * 100 + Number(b.mes)) - (Number(a.ano) * 100 + Number(a.mes)));
+        }
+
+        async function carregarMesesSelecionados() {
+            const meses = obterMesesSelecionados();
+            if (!meses.length) {
+                mostrarStatusConexao('erro', 'Marque pelo menos um mês para baixar os dados.');
+                return;
+            }
+
+            basePacientes = [];
+            dadosAtuaisGlobais = [];
+            document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="3" class="p-8 text-center text-primary font-bold"><span class="material-symbols-outlined animate-spin text-3xl mb-2">sync</span><br>Baixando dados dos meses selecionados...</td></tr>';
+            document.getElementById('detalhamento-diario').innerHTML = '<p class="text-on-surface-variant w-full text-center text-sm font-bold">Sincronizando meses selecionados...</p>';
+            document.getElementById('loading-grafico1').classList.remove('hidden');
+            document.getElementById('loading-grafico2').classList.remove('hidden');
+
+            const vistos = new Set();
+            const carregados = [];
+
+            try {
+                for (let i = 0; i < meses.length; i += 1) {
+                    const item = meses[i];
+                    mostrarStatusConexao('conectando', `Baixando ${item.label} (${i + 1}/${meses.length}) em lotes...`);
+                    const rows = await exportarMesXls(item.ano, item.mes, 400);
+                    rows.forEach((row) => {
+                        const normalizado = normalizarPacienteXls(row);
+                        const chave = normalizado._registroId || `${normalizado.Requerimento || ''}::${normalizado.CodPaciente || ''}::${normalizado.data_cadastro || ''}::${normalizado.Setor || ''}`;
+                        if (!vistos.has(chave)) {
+                            vistos.add(chave);
+                            basePacientes.push(normalizado);
+                        }
+                    });
+                    carregados.push(`${item.label} (${rows.length})`);
+                }
+
+                popularFiltroUnidades(basePacientes);
+                configurarCalendarioDinamico(basePacientes);
+                aplicarFiltros(true);
+                finalizarCarregamentoWS();
+                mostrarStatusConexao('sucesso', `Meses sincronizados: ${carregados.join(', ')}.`);
+            } catch (erro) {
+                console.error(erro);
+                mostrarStatusConexao('erro', erro.message || 'Falha ao exportar um dos meses selecionados.');
+                finalizarCarregamento(true);
+            }
+        }
+
+        function exportarMesXls(ano, mes, batchSize = 400) {
+            return new Promise((resolve, reject) => {
+                const requestId = nextRequestId(`xls-exp-${ano}-${String(mes).padStart(2, '0')}`);
+                exportacoesPendentes.set(requestId, { ano, mes, rows: [], resolve, reject });
+                try {
+                    enviarRota('pacientes.exportar.mes', { ano, mes, batchSize }, requestId);
+                } catch (erro) {
+                    exportacoesPendentes.delete(requestId);
+                    reject(erro);
+                }
+            });
+        }
+
+        function processarEventosExportacao(msg) {
+            const proc = exportacoesPendentes.get(msg.requestId);
+            if (!proc) return;
+
+            const route = msg.route || '';
+            if (route.endsWith('.started')) {
+                const total = Number(msg.data?.total || 0);
+                mostrarStatusConexao('conectando', `Iniciando ${proc.ano}-${String(proc.mes).padStart(2, '0')} com ${total} registro(s)...`);
+                return;
+            }
+
+            if (route.endsWith('.batch')) {
+                const rows = Array.isArray(msg.data?.rows) ? msg.data.rows : [];
+                proc.rows.push(...rows);
+                mostrarStatusConexao('conectando', `Baixando ${proc.ano}-${String(proc.mes).padStart(2, '0')} • lote ${msg.data?.batchNumber || 0} • ${proc.rows.length} registro(s) acumulado(s).`);
+                return;
+            }
+
+            if (route.endsWith('.success')) {
+                exportacoesPendentes.delete(msg.requestId);
+                proc.resolve(proc.rows);
+            }
+        }
+
+        function normalizarPacienteXls(row) {
+            const dataCadastro = row.DataCadastro || row.dataCadastro || row.data_cadastro || row._dataCadastroDateTimeIso || row._dataCadastroIso || '';
+            const sexo = String(row.Sexo || row.sexo || '').trim().toUpperCase();
+            const dataNasc = row.DataNasc || row.dataNasc || row.data_nasc || '';
+            const pcoleta = String(row.PColeta || row.pcoleta || '').trim();
+            const faixaEtariaCalculada = calcularFaixaEtaria(dataNasc);
+            return {
+                ...row,
+                data_cadastro: dataCadastro,
+                sexo,
+                data_nasc: dataNasc,
+                pcoleta,
+                faixaEtariaCalculada,
+                _registroId: row._registroId || `${row.Requerimento || ''}-${row.CodPaciente || ''}-${dataCadastro}-${row.Setor || ''}`
+            };
+        }
+
+        function popularFiltroUnidades(registros) {
+            const select = document.getElementById('filtro-unidade');
+            const atual = select.value || 'todas';
+            const codigos = Array.from(new Set(
+                registros.map(item => (item.pcoleta || '').trim()).filter(Boolean)
+            )).sort();
+
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            codigos.forEach((codigo) => {
+                const option = document.createElement('option');
+                option.value = codigo;
+                option.innerText = UNIDADE_LABELS[codigo] || `${codigo} (${codigo})`;
+                select.appendChild(option);
+            });
+
+            select.value = codigos.includes(atual) || atual === 'todas' ? atual : 'todas';
+        }
+
+        function solicitarMesEspecifico() {
+            carregarMesesSelecionados();
+        }
+
+        function finalizarCarregamentoWS() {
+            document.getElementById('loading-grafico1').classList.add('hidden');
+            document.getElementById('loading-grafico2').classList.add('hidden');
+        }
+
+        function finalizarCarregamento(teveErro) {
+            document.getElementById('loading-grafico1').classList.add('hidden');
+            document.getElementById('loading-grafico2').classList.add('hidden');
+            if (teveErro) {
+                document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="3" class="p-8 text-center text-error font-bold">Falha ao baixar dados dos meses selecionados.</td></tr>';
+            }
+        }
+
         function parseDataCadastro(dataCadStr) {
             if (!dataCadStr) return null;
-            try {
-                const partes = dataCadStr.split(' ')[0].split('/');
-                if (partes.length === 3) {
-                    const dia = partes[0].padStart(2, '0');
-                    const mes = partes[1].padStart(2, '0');
-                    const ano = partes[2];
-                    return `${ano}-${mes}-${dia}`; // Formato YYYY-MM-DD para o Flatpickr e JS
+            if (typeof dataCadStr === 'string' && dataCadStr.includes('T')) {
+                const dt = new Date(dataCadStr);
+                if (!Number.isNaN(dt.getTime())) {
+                    return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
                 }
-            } catch(e) {}
+                return dataCadStr.split('T')[0];
+            }
+            try {
+                const partes = String(dataCadStr).split(' ');
+                if (partes.length >= 1 && partes[0].includes('/')) {
+                    const pD = partes[0].split('/');
+                    return `${pD[2]}-${pD[1].padStart(2, '0')}-${pD[0].padStart(2, '0')}`;
+                }
+                if (String(dataCadStr).match(/^\d{4}-\d{2}-\d{2}$/)) {
+                    return String(dataCadStr);
+                }
+            } catch (e) {}
             return null;
         }
 
         function calcularFaixaEtaria(dataNascStr) {
-            if (!dataNascStr) return "Não Informada";
+            if (!dataNascStr) return 'Não Informada';
             try {
-                // A API envia dataNasc no formato "DD/MM/YYYY" (ex: "05/09/1929")
-                const partes = dataNascStr.split('/');
-                if (partes.length === 3) {
-                    const dia = parseInt(partes[0], 10);
-                    const mes = parseInt(partes[1], 10) - 1; // Mês no JS começa no 0
-                    const ano = parseInt(partes[2], 10);
-                    
-                    const nasc = new Date(ano, mes, dia);
-                    const hoje = new Date();
-                    
-                    let idade = hoje.getFullYear() - nasc.getFullYear();
-                    const m = hoje.getMonth() - nasc.getMonth();
-                    
-                    if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) {
-                        idade--;
-                    }
-                    
-                    if (idade >= 0 && idade <= 12) return "Crianças (0 a 12)";
-                    if (idade >= 13 && idade <= 17) return "Adolescentes (13 a 17)";
-                    if (idade >= 18 && idade <= 59) return "Adultos (18 a 59)";
-                    if (idade >= 60) return "Idosos (60+)";
-                }
-            } catch(e) {}
-            return "Não Informada";
-        }
-
-        // ==========================================
-        // 2. REQUISIÇÃO REAL À API DE PACIENTES
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            document.getElementById('loading-grafico1').classList.remove('hidden');
-            document.getElementById('loading-grafico2').classList.remove('hidden');
-            
-            if(chartSexo) chartSexo.destroy();
-            if(chartIdade) chartIdade.destroy();
-            
-            try {
-                const resposta = await fetch(`${HTTP_URL}/pacientes?limite=todos`);
-                const dadosJson = await resposta.json();
-
-                if (resposta.ok && dadosJson.dados && dadosJson.dados.registros) {
-                    // Pre-processa e injeta a Faixa Etária em todos os pacientes
-                    basePacientes = dadosJson.dados.registros.map(pac => {
-                        pac.faixaEtariaCalculada = calcularFaixaEtaria(pac.dataNasc);
-                        return pac;
-                    });
-                    
-                    configurarCalendarioDinamico(basePacientes);
-                    aplicarFiltros();
+                let ano, mes, dia;
+                if (String(dataNascStr).includes('T')) dataNascStr = String(dataNascStr).split('T')[0];
+                if (String(dataNascStr).includes('-')) {
+                    const partes = String(dataNascStr).split('-');
+                    ano = parseInt(partes[0], 10);
+                    mes = parseInt(partes[1], 10) - 1;
+                    dia = parseInt(partes[2], 10);
+                } else if (String(dataNascStr).includes('/')) {
+                    const partes = String(dataNascStr).split('/');
+                    dia = parseInt(partes[0], 10);
+                    mes = parseInt(partes[1], 10) - 1;
+                    ano = parseInt(partes[2], 10);
                 } else {
-                    alert("Aviso: O servidor não retornou a lista de pacientes.");
+                    return 'Não Informada';
                 }
-            } catch (erro) {
-                console.warn("API inacessível. A carregar dados simulados.");
-                basePacientes = [
-                    { dataCadastro: "24/03/2026 10:00:00", pColeta: "CT", sexo: "F", dataNasc: "05/09/1929" }, // Idoso
-                    { dataCadastro: "24/03/2026 11:00:00", pColeta: "CT", sexo: "M", dataNasc: "15/04/2015" }, // Criança
-                    { dataCadastro: "25/03/2026 08:00:00", pColeta: "JSN", sexo: "F", dataNasc: "20/10/1990" }, // Adulto
-                    { dataCadastro: "25/03/2026 09:00:00", pColeta: "JSN", sexo: "M", dataNasc: "01/01/1950" }, // Idoso
-                    { dataCadastro: "26/03/2026 07:00:00", pColeta: "NP", sexo: "F", dataNasc: "10/12/2008" }, // Adolescente
-                    { dataCadastro: "26/03/2026 08:00:00", pColeta: "RN", sexo: "M", dataNasc: "05/05/1985" }  // Adulto
-                ].map(pac => {
-                    pac.faixaEtariaCalculada = calcularFaixaEtaria(pac.dataNasc);
-                    return pac;
-                });
-                
-                configurarCalendarioDinamico(basePacientes);
-                aplicarFiltros();
-            } finally {
-                document.getElementById('badge-loading').classList.add('hidden');
-                document.getElementById('loading-grafico1').classList.add('hidden');
-                document.getElementById('loading-grafico2').classList.add('hidden');
-            }
+                const nasc = new Date(ano, mes, dia);
+                if (Number.isNaN(nasc.getTime())) return 'Não Informada';
+                const hoje = new Date();
+                let idade = hoje.getFullYear() - nasc.getFullYear();
+                const m = hoje.getMonth() - nasc.getMonth();
+                if (m < 0 || (m === 0 && hoje.getDate() < nasc.getDate())) idade -= 1;
+                if (idade >= 0 && idade <= 12) return 'Crianças (0 a 12)';
+                if (idade >= 13 && idade <= 17) return 'Adolescentes (13 a 17)';
+                if (idade >= 18 && idade <= 59) return 'Adultos (18 a 59)';
+                if (idade >= 60) return 'Idosos (60+)';
+            } catch (e) {}
+            return 'Não Informada';
         }
 
-        // ==========================================
-        // 3. CALENDÁRIO E FILTROS
-        // ==========================================
         function configurarCalendarioDinamico(registros) {
             const diasSet = new Set();
-            registros.forEach(pac => {
-                const dataFormatada = parseDataCadastro(pac.dataCadastro);
-                if(dataFormatada) diasSet.add(dataFormatada);
+            registros.forEach((pac) => {
+                const data = parseDataCadastro(pac.data_cadastro);
+                if (data) diasSet.add(data);
             });
-            const diasComDados = Array.from(diasSet);
+            const diasComDados = Array.from(diasSet).sort();
+            const configCalendario = {
+                locale: 'pt',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                enable: diasComDados,
+                disableMobile: true
+            };
 
-            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+            const dtIniAtual = document.getElementById('data-inicial').value;
+            const dtFimAtual = document.getElementById('data-final').value;
 
-            if(calInicial) calInicial.destroy();
-            if(calFinal) calFinal.destroy();
+            if (calInicial) calInicial.destroy();
+            if (calFinal) calFinal.destroy();
             document.getElementById('data-inicial').disabled = false;
-            document.getElementById('data-inicial').placeholder = "Selecione o dia...";
             document.getElementById('data-final').disabled = false;
-            document.getElementById('data-final').placeholder = "Selecione o dia...";
 
-            calInicial = flatpickr("#data-inicial", configCalendario);
-            calFinal = flatpickr("#data-final", configCalendario);
+            calInicial = flatpickr('#data-inicial', configCalendario);
+            calFinal = flatpickr('#data-final', configCalendario);
+
+            if (dtIniAtual) calInicial.setDate(dtIniAtual);
+            if (dtFimAtual) calFinal.setDate(dtFimAtual);
         }
 
         function limparFiltros() {
             document.getElementById('filtro-unidade').value = 'todas';
             document.getElementById('filtro-sexo').value = 'todos';
             document.getElementById('filtro-idade').value = 'todas';
-            if(calInicial) calInicial.clear();
-            if(calFinal) calFinal.clear();
-            aplicarFiltros();
+            if (calInicial) calInicial.clear();
+            if (calFinal) calFinal.clear();
+            aplicarFiltros(true);
         }
 
-        function aplicarFiltros() {
+        function aplicarFiltros(renderCompleto = true) {
             const fUnidade = document.getElementById('filtro-unidade').value;
             const fSexo = document.getElementById('filtro-sexo').value;
             const fIdade = document.getElementById('filtro-idade').value;
             const fDataIni = document.getElementById('data-inicial').value;
             const fDataFim = document.getElementById('data-final').value;
 
-            const dadosFiltrados = basePacientes.filter(pac => {
-                const dataPac = parseDataCadastro(pac.dataCadastro);
-                if(!dataPac) return false;
-
-                const unidadeDb = pac.pColeta || "";
-                const sexoDb = pac.sexo || "";
-                
-                let pUnidade = (fUnidade === 'todas') || (unidadeDb === fUnidade);
-                let pSexo = (fSexo === 'todos') || (sexoDb === fSexo);
-                let pIdade = (fIdade === 'todas') || (pac.faixaEtariaCalculada === fIdade);
-                let pDataIni = (!fDataIni) || (dataPac >= fDataIni);
-                let pDataFim = (!fDataFim) || (dataPac <= fDataFim);
-
+            const dadosFiltrados = basePacientes.filter((paciente) => {
+                const dataPac = parseDataCadastro(paciente.data_cadastro);
+                if (!dataPac) return false;
+                const unidadeDb = paciente.pcoleta || '';
+                const sexoDb = (paciente.sexo || '').toUpperCase();
+                const pUnidade = (fUnidade === 'todas') || (unidadeDb === fUnidade);
+                const pSexo = (fSexo === 'todos') || (sexoDb === fSexo);
+                const pIdade = (fIdade === 'todas') || (paciente.faixaEtariaCalculada === fIdade);
+                const pDataIni = (!fDataIni) || (dataPac >= fDataIni);
+                const pDataFim = (!fDataFim) || (dataPac <= fDataFim);
                 return pUnidade && pSexo && pIdade && pDataIni && pDataFim;
             });
 
             dadosAtuaisGlobais = dadosFiltrados;
-            atualizarPainel(dadosFiltrados);
+            atualizarPainel(dadosFiltrados, renderCompleto);
         }
 
         function abrirModalJSON() {
-            const jsonFormatado = JSON.stringify({ 
-                "ok": true, "evento": "paciente.listar", 
-                "total_filtrado": dadosAtuaisGlobais.length, "registros": dadosAtuaisGlobais 
+            const jsonFormatado = JSON.stringify({
+                totalFiltrado: dadosAtuaisGlobais.length,
+                mesesSelecionados: obterMesesSelecionados().map(item => item.label),
+                registros: dadosAtuaisGlobais
             }, null, 4);
             document.getElementById('json-code').textContent = jsonFormatado;
             document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length;
@@ -416,87 +751,82 @@
             document.getElementById('modal-json').classList.add('hidden');
         }
 
-        // ==========================================
-        // 4. RENDERIZAÇÃO DA PÁGINA
-        // ==========================================
-        function atualizarPainel(dados) {
+        function atualizarPainel(dados, renderCompleto) {
             let totalPacientes = 0;
-            let somaSexo = { "Feminino": 0, "Masculino": 0, "Não Informado": 0 };
-            let somaFaixas = {
-                "Crianças (0 a 12)": 0,
-                "Adolescentes (13 a 17)": 0,
-                "Adultos (18 a 59)": 0,
-                "Idosos (60+)": 0,
-                "Não Informada": 0
+            const somaSexo = { 'Feminino': 0, 'Masculino': 0, 'Não Informado': 0 };
+            const somaFaixas = {
+                'Crianças (0 a 12)': 0,
+                'Adolescentes (13 a 17)': 0,
+                'Adultos (18 a 59)': 0,
+                'Idosos (60+)': 0,
+                'Não Informada': 0
             };
-            let somaTabela = {};
-            let somaDias = {};
+            const somaTabela = {};
+            const somaDias = {};
 
             const tbody = document.getElementById('tabela-dados');
             tbody.innerHTML = '';
 
-            if(dados.length === 0) {
+            if (!dados.length) {
                 document.getElementById('resumo-total').innerText = '0';
                 document.getElementById('resumo-sexo').innerText = '-';
                 document.getElementById('resumo-faixa').innerText = '-';
-                tbody.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-error font-bold">Nenhum registo demográfico encontrado.</td></tr>`;
-                document.getElementById('detalhamento-diario').innerHTML = '<p class="text-on-surface-variant text-sm">Sem dados diários.</p>';
-                if(chartSexo) chartSexo.destroy();
-                if(chartIdade) chartIdade.destroy();
+
+                if (renderCompleto && basePacientes.length) {
+                    tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-error font-bold">Nenhum registro demográfico encontrado.</td></tr>';
+                    document.getElementById('detalhamento-diario').innerHTML = '<p class="text-on-surface-variant w-full text-center text-sm font-bold">Sem dados diários.</p>';
+                }
+
+                if (chartSexo) chartSexo.destroy();
+                if (chartIdade) chartIdade.destroy();
                 return;
             }
 
-            dados.forEach(pac => {
-                totalPacientes++;
-                
-                // Trata Sexo
-                const s = pac.sexo ? pac.sexo.toUpperCase() : "";
-                if(s === 'F') somaSexo["Feminino"]++;
-                else if(s === 'M') somaSexo["Masculino"]++;
-                else somaSexo["Não Informado"]++;
+            dados.forEach((pac) => {
+                totalPacientes += 1;
 
-                // Trata Faixa Etária (já calculada)
-                const faixa = pac.faixaEtariaCalculada;
-                if(somaFaixas[faixa] !== undefined) somaFaixas[faixa]++;
+                const s = (pac.sexo || '').toUpperCase();
+                if (s === 'F') somaSexo['Feminino'] += 1;
+                else if (s === 'M') somaSexo['Masculino'] += 1;
+                else somaSexo['Não Informado'] += 1;
 
-                // Tabela Agrupada
-                const chaveTabela = `${faixa}|${s}`;
-                if(!somaTabela[chaveTabela]) somaTabela[chaveTabela] = 0;
-                somaTabela[chaveTabela]++;
+                const faixa = pac.faixaEtariaCalculada || 'Não Informada';
+                if (somaFaixas[faixa] !== undefined) somaFaixas[faixa] += 1;
 
-                // Diário
-                const dataPac = parseDataCadastro(pac.dataCadastro);
-                if(dataPac) {
-                    if(!somaDias[dataPac]) somaDias[dataPac] = 0;
-                    somaDias[dataPac]++;
+                const chaveTabela = `${faixa}|${s || 'N'}`;
+                if (!somaTabela[chaveTabela]) somaTabela[chaveTabela] = 0;
+                somaTabela[chaveTabela] += 1;
+
+                const dataPac = parseDataCadastro(pac.data_cadastro);
+                if (dataPac) {
+                    if (!somaDias[dataPac]) somaDias[dataPac] = 0;
+                    somaDias[dataPac] += 1;
                 }
             });
 
-            // Tops para os Cards
-            let topSexo = "Empate";
-            if(somaSexo["Feminino"] > somaSexo["Masculino"]) topSexo = "Feminino";
-            else if(somaSexo["Masculino"] > somaSexo["Feminino"]) topSexo = "Masculino";
-            
-            const iconSexo = topSexo === "Feminino" ? "woman" : (topSexo === "Masculino" ? "man" : "wc");
-            
-            let topFaixa = "-";
-            try { topFaixa = Object.keys(somaFaixas).filter(f => f !== "Não Informada").reduce((a, b) => somaFaixas[a] > somaFaixas[b] ? a : b); } catch(e){}
-            if(somaFaixas[topFaixa] === 0) topFaixa = "-";
+            let topSexo = 'Empate';
+            if (somaSexo['Feminino'] > somaSexo['Masculino']) topSexo = 'Feminino';
+            else if (somaSexo['Masculino'] > somaSexo['Feminino']) topSexo = 'Masculino';
 
-            document.getElementById('resumo-total').innerText = totalPacientes.toLocaleString('pt-PT');
+            const iconSexo = topSexo === 'Feminino' ? 'woman' : (topSexo === 'Masculino' ? 'man' : 'wc');
+
+            let topFaixa = '-';
+            try {
+                topFaixa = Object.keys(somaFaixas).filter(f => f !== 'Não Informada').reduce((a, b) => somaFaixas[a] > somaFaixas[b] ? a : b);
+            } catch (e) {}
+            if (topFaixa !== '-' && somaFaixas[topFaixa] === 0) topFaixa = '-';
+
+            document.getElementById('resumo-total').innerText = totalPacientes.toLocaleString('pt-BR');
             document.getElementById('resumo-sexo').innerText = topSexo;
             document.getElementById('icon-sexo').innerText = iconSexo;
             document.getElementById('resumo-faixa').innerText = topFaixa;
 
-            // Preenche Tabela
-            Object.keys(somaTabela).sort().forEach(chave => {
+            Object.keys(somaTabela).sort().forEach((chave) => {
                 const [faixa, sexoCod] = chave.split('|');
                 const qtd = somaTabela[chave];
-                
                 let sexoLabel = '<span class="text-outline font-bold">N/A</span>';
-                if(sexoCod === 'F') sexoLabel = '<span class="text-pink-600 font-bold">Feminino</span>';
-                else if(sexoCod === 'M') sexoLabel = '<span class="text-blue-600 font-bold">Masculino</span>';
-
+                if (sexoCod === 'F') sexoLabel = '<span class="text-pink-600 font-bold">Feminino</span>';
+                else if (sexoCod === 'M') sexoLabel = '<span class="text-blue-600 font-bold">Masculino</span>';
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-surface-container-high transition-colors';
                 tr.innerHTML = `
@@ -507,10 +837,9 @@
                 tbody.appendChild(tr);
             });
 
-            // Preenche Diário
             const diarioContainer = document.getElementById('detalhamento-diario');
             diarioContainer.innerHTML = '';
-            Object.keys(somaDias).sort().forEach(dataStr => {
+            Object.keys(somaDias).sort().forEach((dataStr) => {
                 const [ano, mes, dia] = dataStr.split('-');
                 const vol = somaDias[dataStr];
                 diarioContainer.innerHTML += `
@@ -522,28 +851,35 @@
                 `;
             });
 
-            desenharGraficos(somaSexo, somaFaixas);
+            desenharGraficos(somaSexo, somaFaixas, renderCompleto);
         }
 
-        function desenharGraficos(somaSexo, somaFaixas) {
-            // Remove "Não Informado" se for 0 para não poluir
-            if(somaSexo["Não Informado"] === 0) delete somaSexo["Não Informado"];
-            if(somaFaixas["Não Informada"] === 0) delete somaFaixas["Não Informada"];
+        function desenharGraficos(somaSexo, somaFaixas, renderCompleto) {
+            const sexoNormalizado = { ...somaSexo };
+            const faixaNormalizada = { ...somaFaixas };
+            if (sexoNormalizado['Não Informado'] === 0) delete sexoNormalizado['Não Informado'];
+            if (faixaNormalizada['Não Informada'] === 0) delete faixaNormalizada['Não Informada'];
+
+            const confAnimacao = renderCompleto ? {} : { animation: false };
 
             const ctxSexo = document.getElementById('graficoSexo').getContext('2d');
             if (chartSexo) chartSexo.destroy();
             chartSexo = new Chart(ctxSexo, {
                 type: 'doughnut',
                 data: {
-                    labels: Object.keys(somaSexo),
+                    labels: Object.keys(sexoNormalizado),
                     datasets: [{
-                        data: Object.values(somaSexo),
-                        backgroundColor: ['#db2777', '#2563eb', '#9ca3af'], // Rosa, Azul, Cinza
-                        borderWidth: 2, borderColor: '#ffffff'
+                        data: Object.values(sexoNormalizado),
+                        backgroundColor: ['#db2777', '#2563eb', '#9ca3af'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false, cutout: '65%',
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
                     plugins: { legend: { position: 'bottom', labels: { font: { family: 'Inter', size: 12 } } } }
                 }
             });
@@ -553,16 +889,18 @@
             chartIdade = new Chart(ctxIdade, {
                 type: 'bar',
                 data: {
-                    labels: Object.keys(somaFaixas),
+                    labels: Object.keys(faixaNormalizada),
                     datasets: [{
                         label: 'Número de Pacientes',
-                        data: Object.values(somaFaixas),
+                        data: Object.values(faixaNormalizada),
                         backgroundColor: '#003366',
                         borderRadius: 4
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false,
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },

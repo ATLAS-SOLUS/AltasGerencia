@@ -51,15 +51,12 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest bg-surface-container-high px-2 py-0.5 rounded-sm">Módulo de Desempenho</span>
-                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
-                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar API...
-                    </span>
                 </div>
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Fluxo e Crescimento de Atendimento</h1>
             </div>
             <div class="flex items-center gap-4">
-                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                <button onclick="conectarWebTracker()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">wifi_protected_setup</span> Reconectar API
                 </button>
                 <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
                     <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
@@ -72,8 +69,38 @@
 
         <div class="flex-grow p-8 overflow-y-auto">
             
+            <div id="status-conexao-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors">
+                <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+                <div>
+                    <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                    <p id="status-mensagem" class="text-xs font-medium"></p>
+                </div>
+            </div>
+
             <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
-                <div class="flex-1 min-w-[200px]">
+                
+                <div class="flex-[1.35] min-w-[280px] border-r border-outline-variant/30 pr-4">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">calendar_month</span> Meses para carregar
+                    </label>
+                    <div id="lista-meses" class="w-full bg-primary/5 px-3 py-3 text-sm font-bold text-primary rounded-sm border border-primary/30 min-h-[170px] max-h-[220px] overflow-auto">
+                        <p class="text-sm text-primary/70">Aguardando conexão...</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="selecionarTodosMeses()" class="bg-primary/10 text-primary border border-primary/20 px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors">
+                            Marcar todos
+                        </button>
+                        <button onclick="limparSelecaoMeses()" class="bg-surface-container-low text-on-surface-variant border border-outline-variant px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">
+                            Limpar
+                        </button>
+                        <button onclick="carregarMesesSelecionados()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">download</span> Baixar meses
+                        </button>
+                    </div>
+                    <p id="meses-helper" class="text-[10px] text-on-surface-variant mt-2 font-bold uppercase tracking-wider">Nenhum mês marcado.</p>
+                </div>
+
+                <div class="flex-1 min-w-[180px] pl-2">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Ponto de Coleta (Unidade)</label>
                     <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
                         <option value="todas">Todas as Unidades</option>
@@ -85,33 +112,33 @@
                     </select>
                 </div>
                 <div class="flex-1 min-w-[150px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial (Cadastro)</label>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial do Atendimento</label>
                     <div class="relative">
-                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar..." disabled>
                         <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
                     </div>
                 </div>
                 <div class="flex-1 min-w-[150px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final (Cadastro)</label>
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final do Atendimento</label>
                     <div class="relative">
-                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
+                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar..." disabled>
                         <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
                     </div>
                 </div>
-                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mb-0.5">
                     <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
                 </button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                 
-                <div id="card-crescimento" class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 flex flex-col justify-center transition-colors">
+                <div id="card-crescimento" class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 flex items-center gap-1">
                         <span class="material-symbols-outlined text-[14px]">query_stats</span> Evolução / Tendência
                     </p>
                     <div class="flex items-center gap-2 mt-1">
-                        <span id="icone-tendencia" class="material-symbols-outlined text-4xl">remove</span>
-                        <h3 class="text-3xl font-headline font-bold" id="resumo-crescimento">0%</h3>
+                        <span id="icone-tendencia" class="material-symbols-outlined text-4xl text-on-surface-variant">horizontal_rule</span>
+                        <h3 class="text-3xl font-headline font-bold text-on-surface-variant" id="resumo-crescimento">0%</h3>
                     </div>
                     <p class="text-[10px] font-bold text-on-surface-variant mt-1 uppercase" id="texto-crescimento">vs Período Anterior</p>
                 </div>
@@ -119,20 +146,20 @@
                 <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-primary flex flex-col justify-center">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Total no Período</p>
                     <h3 class="text-3xl font-headline font-bold text-primary" id="resumo-total">0</h3>
-                    <p class="text-xs text-on-surface-variant mt-1">Pacientes Atendidos</p>
+                    <p class="text-xs text-on-surface-variant mt-1 font-bold">Atendimentos filtrados</p>
                 </div>
 
                 <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center relative overflow-hidden">
                     <span class="material-symbols-outlined absolute -right-4 -bottom-4 text-8xl text-error/5">trending_up</span>
-                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 z-10" id="label-pico-card">Pico de Atendimento</p>
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1 z-10" id="label-pico-card">Pico Exato (Por Hora)</p>
                     <h3 class="text-3xl font-headline font-bold text-error z-10" id="resumo-pico-hora">--:--</h3>
                     <p class="text-xs text-error font-bold mt-1 z-10">Maior volume simultâneo</p>
                 </div>
 
                 <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-tertiary-fixed-dim flex flex-col justify-center">
-                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Rececionista Destaque</p>
+                    <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Recepcionista Destaque</p>
                     <h3 class="text-2xl font-headline font-bold text-on-surface truncate max-w-[180px]" id="resumo-recepcionista">-</h3>
-                    <p class="text-[10px] text-tertiary-fixed-dim font-bold mt-1" id="resumo-recep-qtd">0 cadastros realizados</p>
+                    <p class="text-[10px] text-tertiary-container font-bold mt-1" id="resumo-recep-qtd">0 cadastros realizados</p>
                 </div>
             </div>
 
@@ -153,6 +180,9 @@
 
                     <div class="flex-grow relative min-h-[250px] w-full flex items-center justify-center">
                         <canvas id="graficoFluxo"></canvas>
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
+                            <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                        </div>
                     </div>
                 </div>
 
@@ -162,7 +192,8 @@
                         <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Produtividade Pessoal</h3>
                     </div>
                     <div class="flex-grow overflow-auto p-4" id="ranking-recepcionistas">
-                        </div>
+                        <p class="text-sm font-bold text-on-surface-variant text-center mt-10">Aguardando dados...</p>
+                    </div>
                 </div>
 
             </div>
@@ -174,6 +205,9 @@
                 </h3>
                 <div class="flex-grow relative min-h-[250px] w-full flex items-center justify-center">
                     <canvas id="graficoDiario"></canvas>
+                    <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
+                        <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
+                    </div>
                 </div>
             </div>
 
@@ -185,176 +219,494 @@
             <div class="bg-primary p-4 flex justify-between items-center">
                 <div class="flex items-center gap-2">
                     <span class="material-symbols-outlined text-tertiary-fixed-dim">api</span>
-                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno da API (/pacientes)</h2>
+                    <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno consolidado da exportação XLS</h2>
                 </div>
                 <button onclick="fecharModalJSON()" class="text-on-primary/60 hover:text-on-primary transition-colors">
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-            <div class="flex-grow bg-[#1e1e1e] p-4 overflow-auto">
-                <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
+            <div class="flex-grow bg-primary p-4 overflow-auto">
+                <pre><code id="json-code" class="text-sm font-mono text-on-primary"></code></pre>
             </div>
         </div>
     </div>
 
     <script src="menu.js"></script>
 
-    <script>
-        const HTTP_URL = 'https://sistemav10.biotesteinline.shop';
-        
+        <script>
+        const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+        const WS_URL = API_BASE_URL.replace(/^http/, 'ws');
+
+        const UNIDADE_LABELS = {
+            CT: 'Central (CT)',
+            JSN: 'Bioteste JSN (Jones dos Santos Neves)',
+            NP: 'Novo Parque (NP)',
+            RN: 'Rio Novo (RN)',
+            JM: 'Jerónimo (JM)'
+        };
+
+        let wsConnection = null;
         let chartFluxo = null;
         let chartDiario = null;
         let calInicial, calFinal;
-        
-        let basePacientes = []; 
+
+        let basePacientes = [];
         let dadosAtuaisGlobais = [];
-        let modoAgrupamento = 'hora'; 
+        let mesesDisponiveis = [];
+        let modoAgrupamento = 'hora';
+        let requestCounter = 0;
+        const exportacoesPendentes = new Map();
 
         window.onload = () => {
             const savedUser = localStorage.getItem('atlas_logged_user');
-            if (!savedUser) { window.location.replace('index.html'); return; }
-            buscarDadosDaAPI();
+            if (!savedUser) {
+                window.location.replace('index.html');
+                return;
+            }
+            conectarWebTracker();
         };
 
-        // ==========================================
-        // ALTERNAR MODO (HORA/MINUTO)
-        // ==========================================
+        function nextRequestId(prefix = 'req') {
+            requestCounter += 1;
+            return `${prefix}-${Date.now()}-${requestCounter}`;
+        }
+
+        function mostrarStatusConexao(tipo, mensagem) {
+            const box = document.getElementById('status-conexao-box');
+            const icone = document.getElementById('status-icone');
+            const titulo = document.getElementById('status-titulo');
+            const msg = document.getElementById('status-mensagem');
+
+            box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors';
+            icone.className = 'material-symbols-outlined text-3xl';
+            box.classList.remove('hidden');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-error/10', 'border-error', 'text-error');
+                icone.innerText = 'warning';
+                titulo.innerText = 'Erro de conexão';
+                msg.innerText = mensagem;
+            } else if (tipo === 'sucesso') {
+                box.classList.add('bg-tertiary-fixed-dim/20', 'border-tertiary-fixed-dim', 'text-tertiary-container');
+                icone.innerText = 'check_circle';
+                titulo.innerText = 'Motor conectado';
+                msg.innerText = mensagem;
+                setTimeout(() => box.classList.add('hidden'), 5000);
+            } else {
+                box.classList.add('bg-primary/10', 'border-primary/30', 'text-primary');
+                icone.innerText = 'sync';
+                icone.classList.add('animate-spin');
+                titulo.innerText = 'Sincronizando com o motor';
+                msg.innerText = mensagem;
+            }
+        }
+
+        function enviarRota(route, data = {}, requestId = nextRequestId(route.replace(/\./g, '-'))) {
+            if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN) {
+                throw new Error('WebSocket não está conectado.');
+            }
+
+            wsConnection.send(JSON.stringify({ route, requestId, data }));
+            return requestId;
+        }
+
+        function conectarWebTracker() {
+            const listaMeses = document.getElementById('lista-meses');
+            listaMeses.innerHTML = '<p class="text-sm text-primary/70">Conectando ao motor...</p>';
+            mostrarStatusConexao('conectando', `Abrindo canal com ${WS_URL}...`);
+
+            if (wsConnection) {
+                try { wsConnection.close(); } catch (e) {}
+            }
+
+            wsConnection = new WebSocket(WS_URL);
+
+            wsConnection.onopen = () => {
+                mostrarStatusConexao('conectando', 'Canal aberto. Consultando meses disponíveis...');
+                carregarListaMeses();
+            };
+
+            wsConnection.onmessage = (event) => {
+                let msg;
+                try {
+                    msg = JSON.parse(event.data);
+                } catch (erro) {
+                    console.error('Mensagem inválida recebida:', event.data);
+                    return;
+                }
+
+                const route = msg.route || '';
+
+                if (route === 'system.connected') {
+                    mostrarStatusConexao('sucesso', 'Motor respondeu. Lista de meses pronta para consulta.');
+                    if (!mesesDisponiveis.length) carregarListaMeses();
+                    return;
+                }
+
+                if (route === 'pacientes.meses.listar.success') {
+                    mesesDisponiveis = Array.isArray(msg.data?.meses) ? msg.data.meses.slice() : [];
+                    renderizarMesesDisponiveis(mesesDisponiveis);
+                    return;
+                }
+
+                if (route.startsWith('pacientes.exportar.mes.')) {
+                    processarEventosExportacao(msg);
+                    return;
+                }
+
+                if (route.endsWith('.error') || route === 'system.message.error') {
+                    const mensagem = msg.error?.message || 'Erro não detalhado retornado pelo servidor.';
+                    if (exportacoesPendentes.has(msg.requestId)) {
+                        const proc = exportacoesPendentes.get(msg.requestId);
+                        exportacoesPendentes.delete(msg.requestId);
+                        proc.reject(new Error(mensagem));
+                        return;
+                    }
+                    mostrarStatusConexao('erro', mensagem);
+                }
+            };
+
+            wsConnection.onerror = () => {
+                mostrarStatusConexao('erro', `Falha ao conectar em ${WS_URL}.`);
+                finalizarCarregamento(true);
+            };
+
+            wsConnection.onclose = () => {
+                if (!document.getElementById('status-conexao-box').classList.contains('bg-error/10')) {
+                    mostrarStatusConexao('erro', 'A conexão com o motor foi encerrada.');
+                }
+            };
+        }
+
+        function carregarListaMeses() {
+            try {
+                enviarRota('pacientes.meses.listar', {});
+            } catch (erro) {
+                mostrarStatusConexao('erro', erro.message);
+            }
+        }
+
+        function renderizarMesesDisponiveis(meses) {
+            const lista = document.getElementById('lista-meses');
+            const helper = document.getElementById('meses-helper');
+
+            if (!meses.length) {
+                lista.innerHTML = '<p class="text-sm text-error font-bold">Nenhum mês encontrado na base XLS.</p>';
+                helper.innerText = 'Nenhum mês disponível.';
+                mostrarStatusConexao('erro', 'Nenhum mês foi encontrado na base XLS.');
+                return;
+            }
+
+            const ordenados = meses.slice().sort((a, b) => {
+                const av = Number(a.ano) * 100 + Number(a.mes);
+                const bv = Number(b.ano) * 100 + Number(b.mes);
+                return bv - av;
+            });
+
+            lista.innerHTML = ordenados.map((item, index) => {
+                const valor = encodeURIComponent(JSON.stringify({
+                    ano: Number(item.ano),
+                    mes: Number(item.mes),
+                    total: Number(item.total || 0),
+                    label: item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`
+                }));
+                const label = item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`;
+                const total = Number(item.total || 0);
+                return `
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/15 bg-surface-container-lowest hover:bg-surface-container-high transition-colors cursor-pointer mb-2 last:mb-0">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" class="mes-checkbox accent-[#001e40] w-4 h-4" value="${valor}" onchange="atualizarResumoSelecaoMeses()" ${index === 0 ? 'checked' : ''}>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-primary truncate">${label}</p>
+                                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">${total} registros disponíveis</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded text-[10px] font-bold bg-primary/10 text-primary whitespace-nowrap">${item.ano}</span>
+                    </label>`;
+            }).join('');
+
+            atualizarResumoSelecaoMeses();
+            mostrarStatusConexao('sucesso', `${ordenados.length} meses disponíveis para sincronização.`);
+        }
+
+        function atualizarResumoSelecaoMeses() {
+            const selecionados = obterMesesSelecionados();
+            const helper = document.getElementById('meses-helper');
+            if (!selecionados.length) {
+                helper.innerText = 'Nenhum mês marcado.';
+                return;
+            }
+            const labels = selecionados.slice(0, 4).map(item => item.label);
+            const resto = selecionados.length > 4 ? ` +${selecionados.length - 4}` : '';
+            helper.innerText = `${selecionados.length} mês(es) marcados: ${labels.join(', ')}${resto}`;
+        }
+
+        function selecionarTodosMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = true);
+            atualizarResumoSelecaoMeses();
+        }
+
+        function limparSelecaoMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = false);
+            atualizarResumoSelecaoMeses();
+        }
+
+        function obterMesesSelecionados() {
+            return Array.from(document.querySelectorAll('.mes-checkbox:checked')).map(el => {
+                try {
+                    return JSON.parse(decodeURIComponent(el.value));
+                } catch {
+                    return null;
+                }
+            }).filter(Boolean).sort((a, b) => (Number(b.ano) * 100 + Number(b.mes)) - (Number(a.ano) * 100 + Number(a.mes)));
+        }
+
+        async function carregarMesesSelecionados() {
+            const meses = obterMesesSelecionados();
+            if (!meses.length) {
+                mostrarStatusConexao('erro', 'Marque pelo menos um mês para baixar os dados.');
+                return;
+            }
+
+            basePacientes = [];
+            dadosAtuaisGlobais = [];
+            document.getElementById('ranking-recepcionistas').innerHTML = '<p class="text-sm font-bold text-primary text-center mt-10"><span class="material-symbols-outlined animate-spin align-middle">sync</span> Baixando dados dos meses selecionados...</p>';
+            document.getElementById('loading-grafico1').classList.remove('hidden');
+            document.getElementById('loading-grafico2').classList.remove('hidden');
+
+            const vistos = new Set();
+            const carregados = [];
+
+            try {
+                for (let i = 0; i < meses.length; i += 1) {
+                    const item = meses[i];
+                    mostrarStatusConexao('conectando', `Baixando ${item.label} (${i + 1}/${meses.length}) em lotes...`);
+                    const rows = await exportarMesXls(item.ano, item.mes, 400);
+                    rows.forEach((row) => {
+                        const normalizado = normalizarPacienteXls(row);
+                        const chave = normalizado._registroId || `${normalizado.Requerimento || ''}::${normalizado.CodPaciente || ''}::${normalizado.data_cadastro || ''}::${normalizado.Setor || ''}`;
+                        if (!vistos.has(chave)) {
+                            vistos.add(chave);
+                            basePacientes.push(normalizado);
+                        }
+                    });
+                    carregados.push(`${item.label} (${rows.length})`);
+                }
+
+                popularFiltroUnidades(basePacientes);
+                configurarCalendarioDinamico(basePacientes);
+                aplicarFiltros(true);
+                finalizarCarregamentoWS();
+                mostrarStatusConexao('sucesso', `Meses sincronizados: ${carregados.join(', ')}.`);
+            } catch (erro) {
+                console.error(erro);
+                mostrarStatusConexao('erro', erro.message || 'Falha ao exportar um dos meses selecionados.');
+                finalizarCarregamento(true);
+            }
+        }
+
+        function exportarMesXls(ano, mes, batchSize = 400) {
+            return new Promise((resolve, reject) => {
+                const requestId = nextRequestId(`xls-exp-${ano}-${String(mes).padStart(2, '0')}`);
+                exportacoesPendentes.set(requestId, { ano, mes, rows: [], resolve, reject });
+                try {
+                    enviarRota('pacientes.exportar.mes', { ano, mes, batchSize }, requestId);
+                } catch (erro) {
+                    exportacoesPendentes.delete(requestId);
+                    reject(erro);
+                }
+            });
+        }
+
+        function processarEventosExportacao(msg) {
+            const proc = exportacoesPendentes.get(msg.requestId);
+            if (!proc) return;
+
+            const route = msg.route || '';
+            if (route.endsWith('.started')) {
+                const total = Number(msg.data?.total || 0);
+                mostrarStatusConexao('conectando', `Iniciando ${proc.ano}-${String(proc.mes).padStart(2, '0')} com ${total} registro(s)...`);
+                return;
+            }
+
+            if (route.endsWith('.batch')) {
+                const rows = Array.isArray(msg.data?.rows) ? msg.data.rows : [];
+                proc.rows.push(...rows);
+                mostrarStatusConexao('conectando', `Baixando ${proc.ano}-${String(proc.mes).padStart(2, '0')} • lote ${msg.data?.batchNumber || 0} • ${proc.rows.length} registro(s) acumulado(s).`);
+                return;
+            }
+
+            if (route.endsWith('.success')) {
+                exportacoesPendentes.delete(msg.requestId);
+                proc.resolve(proc.rows);
+            }
+        }
+
+        function normalizarPacienteXls(row) {
+            const dataCadastro = row.DataCadastro || row.dataCadastro || row.data_cadastro || row._dataCadastroDateTimeIso || row._dataCadastroIso || '';
+            const recepcionista = String(row.Recepcionista || row.recepcionista || 'Desconhecida').trim() || 'Desconhecida';
+            const pcoleta = String(row.PColeta || row.pcoleta || '').trim();
+            return {
+                ...row,
+                data_cadastro: dataCadastro,
+                recepcionista,
+                pcoleta,
+                _registroId: row._registroId || `${row.Requerimento || ''}-${row.CodPaciente || ''}-${dataCadastro}-${row.Setor || ''}`
+            };
+        }
+
+        function popularFiltroUnidades(registros) {
+            const select = document.getElementById('filtro-unidade');
+            const atual = select.value || 'todas';
+            const codigos = Array.from(new Set(
+                registros.map(item => (item.pcoleta || '').trim()).filter(Boolean)
+            )).sort();
+
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            codigos.forEach((codigo) => {
+                const option = document.createElement('option');
+                option.value = codigo;
+                option.innerText = UNIDADE_LABELS[codigo] || `${codigo} (${codigo})`;
+                select.appendChild(option);
+            });
+
+            select.value = codigos.includes(atual) || atual === 'todas' ? atual : 'todas';
+        }
+
+        function solicitarMesEspecifico() {
+            carregarMesesSelecionados();
+        }
+
+        function finalizarCarregamentoWS() {
+            document.getElementById('loading-grafico1').classList.add('hidden');
+            document.getElementById('loading-grafico2').classList.add('hidden');
+        }
+
+        function finalizarCarregamento(teveErro) {
+            document.getElementById('loading-grafico1').classList.add('hidden');
+            document.getElementById('loading-grafico2').classList.add('hidden');
+            if (teveErro) {
+                document.getElementById('ranking-recepcionistas').innerHTML = '<p class="text-sm font-bold text-error text-center mt-10">Falha ao baixar dados dos meses selecionados.</p>';
+            }
+        }
+
         function mudarModoGrafico(modo) {
             modoAgrupamento = modo;
-            
-            if(modo === 'hora') {
+
+            if (modo === 'hora') {
                 document.getElementById('btn-modo-hora').classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
                 document.getElementById('btn-modo-hora').classList.remove('text-on-surface-variant', 'hover:bg-outline-variant/20');
                 document.getElementById('btn-modo-minuto').classList.add('text-on-surface-variant', 'hover:bg-outline-variant/20');
                 document.getElementById('btn-modo-minuto').classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-                document.getElementById('label-pico-card').innerText = "Pico Exato (Por Hora)";
+                document.getElementById('label-pico-card').innerText = 'Pico Exato (Por Hora)';
             } else {
                 document.getElementById('btn-modo-minuto').classList.add('bg-primary', 'text-on-primary', 'shadow-sm');
                 document.getElementById('btn-modo-minuto').classList.remove('text-on-surface-variant', 'hover:bg-outline-variant/20');
                 document.getElementById('btn-modo-hora').classList.add('text-on-surface-variant', 'hover:bg-outline-variant/20');
                 document.getElementById('btn-modo-hora').classList.remove('bg-primary', 'text-on-primary', 'shadow-sm');
-                document.getElementById('label-pico-card').innerText = "Pico Exato (Por Minuto)";
+                document.getElementById('label-pico-card').innerText = 'Pico Exato (Por Minuto)';
             }
 
-            if (dadosAtuaisGlobais.length > 0) atualizarPainel(dadosAtuaisGlobais);
+            if (dadosAtuaisGlobais.length > 0) atualizarPainel(dadosAtuaisGlobais, false);
         }
 
-        // ==========================================
-        // EXTRATOR DE DATAS
-        // ==========================================
         function parseDataHoraCadastro(dataCadStr) {
             if (!dataCadStr) return { dataFormatada: null, horaFormatada: null };
-            try {
-                const partes = dataCadStr.split(' ');
-                if (partes.length >= 2) {
-                    const pD = partes[0].split('/');
-                    const pH = partes[1].split(':');
-                    return {
-                        dataFormatada: `${pD[2]}-${pD[1].padStart(2, '0')}-${pD[0].padStart(2, '0')}`,
-                        horaFormatada: `${pH[0].padStart(2, '0')}:${pH[1].padStart(2, '0')}`
-                    };
+
+            if (typeof dataCadStr === 'string' && dataCadStr.includes('T')) {
+                const dt = new Date(dataCadStr);
+                if (!Number.isNaN(dt.getTime())) {
+                    const data = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+                    const hora = `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+                    return { dataFormatada: data, horaFormatada: hora };
                 }
-            } catch(e) {}
+                const partesT = dataCadStr.split('T');
+                return { dataFormatada: partesT[0], horaFormatada: (partesT[1] || '').substring(0, 5) || null };
+            }
+
+            try {
+                const partes = String(dataCadStr).split(' ');
+                if (partes.length >= 1 && partes[0].includes('/')) {
+                    const pD = partes[0].split('/');
+                    const dataFormatada = `${pD[2]}-${pD[1].padStart(2, '0')}-${pD[0].padStart(2, '0')}`;
+                    if (partes[1]) {
+                        const pH = partes[1].split(':');
+                        return {
+                            dataFormatada,
+                            horaFormatada: `${String(pH[0] || '00').padStart(2, '0')}:${String(pH[1] || '00').padStart(2, '0')}`
+                        };
+                    }
+                    return { dataFormatada, horaFormatada: null };
+                }
+                if (String(dataCadStr).match(/^\d{4}-\d{2}-\d{2}$/)) {
+                    return { dataFormatada: String(dataCadStr), horaFormatada: null };
+                }
+            } catch (e) {}
+
             return { dataFormatada: null, horaFormatada: null };
         }
 
-        // ==========================================
-        // REQUISIÇÃO À API
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            if(chartFluxo) chartFluxo.destroy();
-            if(chartDiario) chartDiario.destroy();
-            
-            try {
-                const resposta = await fetch(`${HTTP_URL}/pacientes?limite=todos`);
-                const dadosJson = await resposta.json();
-
-                if (resposta.ok && dadosJson.dados && dadosJson.dados.registros) {
-                    basePacientes = dadosJson.dados.registros;
-                    configurarCalendarioDinamico(basePacientes);
-                    aplicarFiltros();
-                } else {
-                    alert("Aviso: O servidor não retornou a lista.");
-                }
-            } catch (erro) {
-                console.warn("API inacessível. A carregar dados simulados ricos em datas para demonstrar a Evolução e Crescimento.");
-                basePacientes = [
-                    // Dias Anteriores (Ex: Dia 24 e 25)
-                    { dataCadastro: "24/02/2026 08:00:00", pColeta: "JSN", recepcionista: "JOANA" },
-                    { dataCadastro: "24/02/2026 09:00:00", pColeta: "JSN", recepcionista: "MARIA" },
-                    { dataCadastro: "25/02/2026 10:00:00", pColeta: "NP", recepcionista: "FERNANDA" },
-                    { dataCadastro: "25/02/2026 11:00:00", pColeta: "NP", recepcionista: "FERNANDA" },
-                    // Dias Atuais (Dia 27 e 28) - COM MAIS VOLUME PARA MOSTRAR CRESCIMENTO POSITIVO
-                    { dataCadastro: "27/02/2026 06:15:00", pColeta: "JSN", recepcionista: "JOANA" },
-                    { dataCadastro: "27/02/2026 07:18:00", pColeta: "JSN", recepcionista: "JOANA" },
-                    { dataCadastro: "27/02/2026 07:18:00", pColeta: "JSN", recepcionista: "MARIA" }, 
-                    { dataCadastro: "27/02/2026 07:30:00", pColeta: "JSN", recepcionista: "MARIA" },
-                    { dataCadastro: "27/02/2026 08:45:00", pColeta: "JSN", recepcionista: "JOANA" },
-                    { dataCadastro: "27/02/2026 16:18:00", pColeta: "NP", recepcionista: "FERNANDA" },
-                    { dataCadastro: "28/02/2026 07:50:00", pColeta: "RN", recepcionista: "JULIANA" },
-                    { dataCadastro: "28/02/2026 08:15:00", pColeta: "RN", recepcionista: "JULIANA" },
-                    { dataCadastro: "28/02/2026 14:30:00", pColeta: "CT", recepcionista: "MARIA" }
-                ];
-                configurarCalendarioDinamico(basePacientes);
-                aplicarFiltros();
-            } finally {
-                document.getElementById('badge-loading').classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // CALENDÁRIO
-        // ==========================================
         function configurarCalendarioDinamico(registros) {
             const diasSet = new Set();
-            registros.forEach(pac => {
-                const infoTempo = parseDataHoraCadastro(pac.dataCadastro);
-                if(infoTempo.dataFormatada) diasSet.add(infoTempo.dataFormatada);
+            registros.forEach((pac) => {
+                const infoTempo = parseDataHoraCadastro(pac.data_cadastro);
+                if (infoTempo.dataFormatada) diasSet.add(infoTempo.dataFormatada);
             });
-            const diasComDados = Array.from(diasSet);
+            const diasComDados = Array.from(diasSet).sort();
+            const configCalendario = {
+                locale: 'pt',
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd/m/Y',
+                enable: diasComDados,
+                disableMobile: true
+            };
 
-            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+            const dtIniAtual = document.getElementById('data-inicial').value;
+            const dtFimAtual = document.getElementById('data-final').value;
 
-            if(calInicial) calInicial.destroy();
-            if(calFinal) calFinal.destroy();
+            if (calInicial) calInicial.destroy();
+            if (calFinal) calFinal.destroy();
             document.getElementById('data-inicial').disabled = false;
             document.getElementById('data-final').disabled = false;
 
-            calInicial = flatpickr("#data-inicial", configCalendario);
-            calFinal = flatpickr("#data-final", configCalendario);
+            calInicial = flatpickr('#data-inicial', configCalendario);
+            calFinal = flatpickr('#data-final', configCalendario);
+
+            if (dtIniAtual) calInicial.setDate(dtIniAtual);
+            if (dtFimAtual) calFinal.setDate(dtFimAtual);
         }
 
         function limparFiltros() {
             document.getElementById('filtro-unidade').value = 'todas';
-            if(calInicial) calInicial.clear();
-            if(calFinal) calFinal.clear();
-            aplicarFiltros();
+            if (calInicial) calInicial.clear();
+            if (calFinal) calFinal.clear();
+            aplicarFiltros(true);
         }
 
-        function aplicarFiltros() {
+        function aplicarFiltros(renderCompleto = true) {
             const fUnidade = document.getElementById('filtro-unidade').value;
             const fDataIni = document.getElementById('data-inicial').value;
             const fDataFim = document.getElementById('data-final').value;
 
-            const dadosFiltrados = basePacientes.filter(paciente => {
-                const infoTempo = parseDataHoraCadastro(paciente.dataCadastro);
-                if(!infoTempo.dataFormatada) return false;
+            const dadosFiltrados = basePacientes.filter((paciente) => {
+                const infoTempo = parseDataHoraCadastro(paciente.data_cadastro);
+                if (!infoTempo.dataFormatada) return false;
 
-                let pUnidade = (fUnidade === 'todas') || (paciente.pColeta === fUnidade);
-                let pDataIni = (!fDataIni) || (infoTempo.dataFormatada >= fDataIni);
-                let pDataFim = (!fDataFim) || (infoTempo.dataFormatada <= fDataFim);
-                
+                const pUnidade = (fUnidade === 'todas') || (paciente.pcoleta === fUnidade);
+                const pDataIni = (!fDataIni) || (infoTempo.dataFormatada >= fDataIni);
+                const pDataFim = (!fDataFim) || (infoTempo.dataFormatada <= fDataFim);
+
                 return pUnidade && pDataIni && pDataFim;
             });
 
             dadosAtuaisGlobais = dadosFiltrados;
-            atualizarPainel(dadosFiltrados);
+            atualizarPainel(dadosFiltrados, renderCompleto);
             calcularCrescimento(fDataIni, fDataFim, fUnidade);
         }
 
         function abrirModalJSON() {
-            const jsonFormatado = JSON.stringify({ "registros": dadosAtuaisGlobais }, null, 4);
+            const jsonFormatado = JSON.stringify({ registros: dadosAtuaisGlobais }, null, 4);
             document.getElementById('json-code').textContent = jsonFormatado;
             document.getElementById('modal-json').classList.remove('hidden');
         }
@@ -363,45 +715,39 @@
             document.getElementById('modal-json').classList.add('hidden');
         }
 
-        // ==========================================
-        // LÓGICA DE NEGÓCIO: CÁLCULO DE CRESCIMENTO
-        // ==========================================
         function calcularCrescimento(fDataIni, fDataFim, fUnidade) {
             const cardCresc = document.getElementById('card-crescimento');
             const textoCresc = document.getElementById('resumo-crescimento');
             const iconCresc = document.getElementById('icone-tendencia');
             const descCresc = document.getElementById('texto-crescimento');
 
-            // Se não filtramos datas, analisamos a base inteira, não faz sentido calcular crescimento
             if (!fDataIni || !fDataFim) {
-                cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors";
-                textoCresc.innerText = "-";
-                textoCresc.className = "text-3xl font-headline font-bold text-on-surface-variant";
-                iconCresc.innerText = "horizontal_rule";
-                iconCresc.className = "material-symbols-outlined text-4xl text-on-surface-variant";
-                descCresc.innerText = "Selecione data Inicial e Final";
+                cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors';
+                textoCresc.innerText = '-';
+                textoCresc.className = 'text-3xl font-headline font-bold text-on-surface-variant';
+                iconCresc.innerText = 'horizontal_rule';
+                iconCresc.className = 'material-symbols-outlined text-4xl text-on-surface-variant';
+                descCresc.innerText = 'Filtre dias para comparar';
                 return;
             }
 
             const dIni = new Date(fDataIni);
             const dFim = new Date(fDataFim);
             const diffTime = Math.abs(dFim - dIni);
-            const numDias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1; // Quantos dias tem no filtro
+            const numDias = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
 
-            // Calcular a janela do período anterior
             const prevFim = new Date(dIni);
-            prevFim.setDate(prevFim.getDate() - 1); // O dia imediatamente antes da data inicial
+            prevFim.setDate(prevFim.getDate() - 1);
             const prevIni = new Date(prevFim);
-            prevIni.setDate(prevIni.getDate() - numDias + 1); // Retrocede a mesma quantidade de dias
+            prevIni.setDate(prevIni.getDate() - numDias + 1);
 
             const strPrevIni = prevIni.toISOString().split('T')[0];
             const strPrevFim = prevFim.toISOString().split('T')[0];
 
-            // Conta os dados antigos usando os mesmos filtros (Unidade) mas datas antigas
-            const dadosPeriodoAnterior = basePacientes.filter(pac => {
-                const dt = parseDataHoraCadastro(pac.dataCadastro).dataFormatada;
-                if(!dt) return false;
-                let cUni = (fUnidade === 'todas') || (pac.pColeta === fUnidade);
+            const dadosPeriodoAnterior = basePacientes.filter((pac) => {
+                const dt = parseDataHoraCadastro(pac.data_cadastro).dataFormatada;
+                if (!dt) return false;
+                const cUni = (fUnidade === 'todas') || (pac.pcoleta === fUnidade);
                 return cUni && (dt >= strPrevIni && dt <= strPrevFim);
             });
 
@@ -411,157 +757,151 @@
             descCresc.innerText = `Comparado aos ${numDias} dias anteriores`;
 
             if (prevTotal === 0 && atualTotal > 0) {
-                // Crescimento infinito
-                cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a] flex flex-col justify-center transition-colors bg-green-50/30";
-                textoCresc.innerText = "+100%";
-                textoCresc.className = "text-3xl font-headline font-bold text-[#2ea84e]";
-                iconCresc.innerText = "trending_up";
-                iconCresc.className = "material-symbols-outlined text-4xl text-[#3ce36a]";
+                cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a] flex flex-col justify-center transition-colors bg-green-50/30';
+                textoCresc.innerText = '+100%';
+                textoCresc.className = 'text-3xl font-headline font-bold text-[#2ea84e]';
+                iconCresc.innerText = 'trending_up';
+                iconCresc.className = 'material-symbols-outlined text-4xl text-[#3ce36a]';
             } else if (prevTotal === 0 && atualTotal === 0) {
-                // Sem dados em ambos
-                cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors";
-                textoCresc.innerText = "0%";
-                textoCresc.className = "text-3xl font-headline font-bold text-on-surface-variant";
-                iconCresc.innerText = "horizontal_rule";
-                iconCresc.className = "material-symbols-outlined text-4xl text-on-surface-variant";
+                cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors';
+                textoCresc.innerText = '0%';
+                textoCresc.className = 'text-3xl font-headline font-bold text-on-surface-variant';
+                iconCresc.innerText = 'horizontal_rule';
+                iconCresc.className = 'material-symbols-outlined text-4xl text-on-surface-variant';
             } else {
-                // Cálculo real
                 const pct = ((atualTotal - prevTotal) / prevTotal) * 100;
-                
                 if (pct > 0) {
-                    cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a] flex flex-col justify-center transition-colors bg-green-50/30";
+                    cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a] flex flex-col justify-center transition-colors bg-green-50/30';
                     textoCresc.innerText = `+${pct.toFixed(1)}%`;
-                    textoCresc.className = "text-3xl font-headline font-bold text-[#2ea84e]";
-                    iconCresc.innerText = "trending_up";
-                    iconCresc.className = "material-symbols-outlined text-4xl text-[#3ce36a]";
+                    textoCresc.className = 'text-3xl font-headline font-bold text-[#2ea84e]';
+                    iconCresc.innerText = 'trending_up';
+                    iconCresc.className = 'material-symbols-outlined text-4xl text-[#3ce36a]';
                 } else if (pct < 0) {
-                    cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center transition-colors bg-red-50/30";
+                    cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error flex flex-col justify-center transition-colors bg-red-50/30';
                     textoCresc.innerText = `${pct.toFixed(1)}%`;
-                    textoCresc.className = "text-3xl font-headline font-bold text-error";
-                    iconCresc.innerText = "trending_down";
-                    iconCresc.className = "material-symbols-outlined text-4xl text-error";
+                    textoCresc.className = 'text-3xl font-headline font-bold text-error';
+                    iconCresc.innerText = 'trending_down';
+                    iconCresc.className = 'material-symbols-outlined text-4xl text-error';
                 } else {
-                    cardCresc.className = "bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors";
-                    textoCresc.innerText = "0%";
-                    textoCresc.className = "text-3xl font-headline font-bold text-on-surface-variant";
-                    iconCresc.innerText = "trending_flat";
-                    iconCresc.className = "material-symbols-outlined text-4xl text-on-surface-variant";
+                    cardCresc.className = 'bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center transition-colors';
+                    textoCresc.innerText = '0%';
+                    textoCresc.className = 'text-3xl font-headline font-bold text-on-surface-variant';
+                    iconCresc.innerText = 'trending_flat';
+                    iconCresc.className = 'material-symbols-outlined text-4xl text-on-surface-variant';
                 }
             }
         }
 
-        // ==========================================
-        // RENDERIZAÇÃO DE GRÁFICOS
-        // ==========================================
-        function atualizarPainel(dados) {
+        function atualizarPainel(dados, renderCompleto) {
             let totalPacientes = 0;
-            let somaPorTempo = {}; 
-            let somaPorRecepcionista = {};
-            let somaPorDia = {}; // NOVO: Para a evolução diária
+            const somaPorTempo = {};
+            const somaPorRecepcionista = {};
+            const somaPorDia = {};
+            const rankingContainer = document.getElementById('ranking-recepcionistas');
 
-            if(dados.length === 0) {
+            if (!dados.length) {
                 document.getElementById('resumo-total').innerText = '0';
                 document.getElementById('resumo-pico-hora').innerText = '--:--';
                 document.getElementById('resumo-recepcionista').innerText = '-';
                 document.getElementById('resumo-recep-qtd').innerText = '0 atendimentos';
-                document.getElementById('ranking-recepcionistas').innerHTML = '';
-                if(chartFluxo) chartFluxo.destroy();
-                if(chartDiario) chartDiario.destroy();
+                if (renderCompleto && basePacientes.length) {
+                    rankingContainer.innerHTML = '<p class="text-sm font-bold text-error text-center mt-10">Sem atendimentos para o filtro atual.</p>';
+                }
+                if (chartFluxo) chartFluxo.destroy();
+                if (chartDiario) chartDiario.destroy();
                 return;
             }
 
-            dados.forEach(paciente => {
-                totalPacientes++; 
-                const infoTempo = parseDataHoraCadastro(paciente.dataCadastro);
-                
-                // Agrupamento para a ONDA (Fluxo Diário)
-                if(infoTempo.horaFormatada) {
+            dados.forEach((paciente) => {
+                totalPacientes += 1;
+                const infoTempo = parseDataHoraCadastro(paciente.data_cadastro);
+                if (infoTempo.horaFormatada) {
                     let chaveAgrupamento = infoTempo.horaFormatada;
-                    if (modoAgrupamento === 'hora') {
-                        chaveAgrupamento = chaveAgrupamento.split(':')[0] + ":00";
-                    }
-                    if(somaPorTempo[chaveAgrupamento] === undefined) somaPorTempo[chaveAgrupamento] = 0;
-                    somaPorTempo[chaveAgrupamento]++;
+                    if (modoAgrupamento === 'hora') chaveAgrupamento = `${chaveAgrupamento.split(':')[0]}:00`;
+                    if (somaPorTempo[chaveAgrupamento] === undefined) somaPorTempo[chaveAgrupamento] = 0;
+                    somaPorTempo[chaveAgrupamento] += 1;
                 }
-
-                // Agrupamento para a EVOLUÇÃO DIÁRIA (Dias)
-                if(infoTempo.dataFormatada) {
-                    if(!somaPorDia[infoTempo.dataFormatada]) somaPorDia[infoTempo.dataFormatada] = 0;
-                    somaPorDia[infoTempo.dataFormatada]++;
+                if (infoTempo.dataFormatada) {
+                    if (!somaPorDia[infoTempo.dataFormatada]) somaPorDia[infoTempo.dataFormatada] = 0;
+                    somaPorDia[infoTempo.dataFormatada] += 1;
                 }
-
-                // Ranking
                 const recep = paciente.recepcionista || 'Desconhecida';
-                if(!somaPorRecepcionista[recep]) somaPorRecepcionista[recep] = 0;
-                somaPorRecepcionista[recep]++;
+                if (!somaPorRecepcionista[recep]) somaPorRecepcionista[recep] = 0;
+                somaPorRecepcionista[recep] += 1;
             });
 
-            // Preenchimento de KPIs
             let picoDoTempo = '--:--';
-            try { picoDoTempo = Object.keys(somaPorTempo).reduce((a, b) => somaPorTempo[a] > somaPorTempo[b] ? a : b); } catch(e) {}
+            try { picoDoTempo = Object.keys(somaPorTempo).reduce((a, b) => somaPorTempo[a] > somaPorTempo[b] ? a : b); } catch (e) {}
             let melhorRecepcionista = '-';
-            try { melhorRecepcionista = Object.keys(somaPorRecepcionista).reduce((a, b) => somaPorRecepcionista[a] > somaPorRecepcionista[b] ? a : b); } catch(e) {}
+            try { melhorRecepcionista = Object.keys(somaPorRecepcionista).reduce((a, b) => somaPorRecepcionista[a] > somaPorRecepcionista[b] ? a : b); } catch (e) {}
 
             document.getElementById('resumo-total').innerText = totalPacientes;
             document.getElementById('resumo-pico-hora').innerText = picoDoTempo;
             document.getElementById('resumo-recepcionista').innerText = melhorRecepcionista;
-            document.getElementById('resumo-recep-qtd').innerText = melhorRecepcionista !== '-' ? `${somaPorRecepcionista[melhorRecepcionista]} cadastros` : '0';
+            document.getElementById('resumo-recep-qtd').innerText = melhorRecepcionista !== '-' ? `${somaPorRecepcionista[melhorRecepcionista]} atendimentos` : '0 atendimentos';
 
-            // Tabela de Ranking Lateral
-            const rankingContainer = document.getElementById('ranking-recepcionistas');
             rankingContainer.innerHTML = '';
-            Object.keys(somaPorRecepcionista).map(nome => ({ nome, qtd: somaPorRecepcionista[nome] })).sort((a, b) => b.qtd - a.qtd).forEach((rec, index) => {
-                const isTop1 = index === 0;
-                const corBadge = isTop1 ? 'bg-tertiary-fixed-dim text-tertiary-container' : 'bg-surface-container-high text-on-surface-variant';
-                const medalha = isTop1 ? '<span class="material-symbols-outlined text-yellow-500 text-lg">workspace_premium</span>' : '';
-                rankingContainer.innerHTML += `
-                    <div class="flex items-center justify-between p-3 mb-2 rounded border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
-                        <div class="flex items-center gap-3">
-                            <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">${rec.nome.substring(0,2)}</div>
-                            <div>
-                                <h4 class="text-sm font-bold text-on-surface flex items-center gap-1">${rec.nome} ${medalha}</h4>
-                                <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Pacientes</p>
+            Object.keys(somaPorRecepcionista)
+                .map((nome) => ({ nome, qtd: somaPorRecepcionista[nome] }))
+                .sort((a, b) => b.qtd - a.qtd)
+                .forEach((rec, index) => {
+                    const isTop1 = index === 0;
+                    const corBadge = isTop1 ? 'bg-tertiary-fixed-dim text-tertiary-container' : 'bg-surface-container-high text-on-surface-variant';
+                    const medalha = isTop1 ? '<span class="material-symbols-outlined text-yellow-500 text-lg">workspace_premium</span>' : '';
+                    rankingContainer.innerHTML += `
+                        <div class="flex items-center justify-between p-3 mb-2 rounded border border-outline-variant/20 hover:bg-surface-container-high transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs uppercase">${rec.nome.substring(0, 2)}</div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-on-surface flex items-center gap-1">${rec.nome} ${medalha}</h4>
+                                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Atendimentos</p>
+                                </div>
                             </div>
-                        </div>
-                        <span class="px-2 py-1 rounded text-xs font-bold ${corBadge}">${rec.qtd}</span>
-                    </div>`;
-            });
+                            <span class="px-2 py-1 rounded text-xs font-bold ${corBadge}">${rec.qtd}</span>
+                        </div>`;
+                });
 
-            // Preparar dados para Gráficos
             const somaPorTempoOrdenado = {};
-            Object.keys(somaPorTempo).sort().forEach(h => somaPorTempoOrdenado[h] = somaPorTempo[h]);
+            Object.keys(somaPorTempo).sort().forEach((hora) => { somaPorTempoOrdenado[hora] = somaPorTempo[hora]; });
 
             const somaPorDiaOrdenado = {};
-            Object.keys(somaPorDia).sort().forEach(d => {
-                const partes = d.split('-');
-                const labelBr = `${partes[2]}/${partes[1]}`; // Ex: 27/02
-                somaPorDiaOrdenado[labelBr] = somaPorDia[d];
+            Object.keys(somaPorDia).sort().forEach((diaIso) => {
+                const partes = diaIso.split('-');
+                somaPorDiaOrdenado[`${partes[2]}/${partes[1]}`] = somaPorDia[diaIso];
             });
 
-            desenharGraficoFluxo(somaPorTempoOrdenado);
-            desenharGraficoDiario(somaPorDiaOrdenado);
+            desenharGraficoFluxo(somaPorTempoOrdenado, renderCompleto);
+            desenharGraficoDiario(somaPorDiaOrdenado, renderCompleto);
         }
 
-        function desenharGraficoFluxo(somaPorTempo) {
+        function desenharGraficoFluxo(somaPorTempo, renderCompleto) {
             const ctx = document.getElementById('graficoFluxo').getContext('2d');
+            const confAnimacao = renderCompleto ? {} : { animation: false };
             if (chartFluxo) chartFluxo.destroy();
-
-            const textoBaseY = modoAgrupamento === 'hora' ? 'Pacientes / Hora' : 'Pacientes / Minuto';
-
+            const textoBaseY = modoAgrupamento === 'hora' ? 'Atendimentos / Hora' : 'Atendimentos / Minuto';
             chartFluxo = new Chart(ctx, {
                 type: 'line',
                 data: {
                     labels: Object.keys(somaPorTempo),
                     datasets: [{
-                        label: 'Volume de Atendimento',
+                        label: 'Fluxo de atendimento',
                         data: Object.values(somaPorTempo),
-                        borderColor: '#ba1a1a', backgroundColor: 'rgba(186, 26, 26, 0.1)', 
-                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#ba1a1a',
-                        pointRadius: 4, pointHoverRadius: 6, fill: true, tension: 0.4 
+                        borderColor: '#ba1a1a',
+                        backgroundColor: 'rgba(186, 26, 26, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#ba1a1a',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.4
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, title: { display: true, text: textoBaseY, font: { family: 'Inter', size: 10 } }, ticks: { stepSize: 1 } },
                         x: { display: true }
@@ -570,23 +910,26 @@
             });
         }
 
-        function desenharGraficoDiario(somaPorDia) {
+        function desenharGraficoDiario(somaPorDia, renderCompleto) {
             const ctx = document.getElementById('graficoDiario').getContext('2d');
+            const confAnimacao = renderCompleto ? {} : { animation: false };
             if (chartDiario) chartDiario.destroy();
-
             chartDiario = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: Object.keys(somaPorDia),
                     datasets: [{
-                        label: 'Pacientes no Dia',
+                        label: 'Atendimentos no dia',
                         data: Object.values(somaPorDia),
                         backgroundColor: '#003366',
                         borderRadius: 4
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
                         x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10, weight: 'bold' } } }
@@ -595,5 +938,6 @@
             });
         }
     </script>
+
 </body>
 </html>

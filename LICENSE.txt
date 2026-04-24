@@ -1,0 +1,17 @@
+Termos e Condições de Uso - Atlas Gerência
+
+Última atualização: 25 de Março de 2026.
+
+Ao acessar e utilizar o sistema Atlas Gerência, você concorda em cumprir os termos e condições descritos no documento `termo.html`. Este documento aborda temas como:
+
+- **Aceitação dos Termos** – utilização do software implica a aceitação de todas as diretrizes.
+- **Confidencialidade e Sigilo Médico** – tratamento e proteção de dados sensíveis de pacientes e instituições.
+- **Proteção de Dados (LGPD)** – conformidade com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018).
+- **Propriedade Intelectual** – todos os direitos sobre o código-fonte e o layout pertencem à Atlas Lab.
+- **Credenciais de Acesso** – cada utilizador é responsável pela guarda das suas credenciais.
+- **Limitação de Responsabilidade** – relatórios e projeções dependem da qualidade dos dados inseridos.
+- **Atualizações do Sistema e dos Termos** – a Atlas Lab pode atualizar o software e este documento periodicamente.
+
+Para ler o texto completo com detalhes e obrigações legais, consulte o arquivo `termo.html` incluído neste pacote.
+
+Copyright © 2026 Atlas Lab – Todos os direitos reservados.

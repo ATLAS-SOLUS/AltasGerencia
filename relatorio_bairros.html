@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Atlas Gerência — Geolocalização</title>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary":                    "#001e40",
+                        "on-primary":                 "#ffffff",
+                        "surface-container-low":      "#f6f3f2",
+                        "surface-container-lowest":   "#ffffff",
+                        "surface-container-high":     "#ebe7e7",
+                        "error":                      "#ba1a1a",
+                        "outline-variant":            "#c3c6d1",
+                        "tertiary-container":         "#003c13",
+                        "tertiary-fixed-dim":         "#3ce36a",
+                        "on-surface-variant":         "#43474f",
+                    },
+                    fontFamily: { "headline": ["Manrope"], "body": ["Inter"] }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(0,30,64,0.2); border-radius: 10px; }
+        pre { white-space: pre-wrap; word-wrap: break-word; }
+
+        /* ── LOADING OVERLAY ── */
+        #loading-overlay {
+            position: fixed; inset: 0; z-index: 99998;
+            background: rgba(0,10,20,0.85);
+            backdrop-filter: blur(6px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: opacity .35s;
+        }
+        #loading-overlay.visible { opacity: 1; pointer-events: all; }
+
+        .loading-card {
+            background: #fff; border-radius: 16px;
+            width: 100%; max-width: 460px; margin: 1rem;
+            overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.4);
+        }
+        .loading-header {
+            background: #001e40; padding: 20px 24px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .loading-header-icon {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: rgba(255,255,255,.12);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .loading-header h2 {
+            font-family: 'Manrope', sans-serif; font-size: 14px;
+            font-weight: 700; color: #fff; margin: 0;
+        }
+        .loading-header p { font-size: 11px; color: rgba(255,255,255,.55); margin: 2px 0 0; }
+
+        .loading-body { padding: 20px 24px 24px; }
+
+        .load-stage {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; border-radius: 8px;
+            border: 1px solid #e8e8e8; margin-bottom: 8px;
+            transition: all .3s;
+        }
+        .load-stage.active { border-color: #3B8BD4; background: #f0f7ff; }
+        .load-stage.done   { border-color: #3ce36a; background: #f0fff5; }
+        .load-stage.error  { border-color: #ba1a1a; background: #fff5f5; }
+
+        .load-stage-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+        .load-stage-label { font-family: 'Manrope',sans-serif; font-size: 12px; font-weight: 700; color: #001e40; flex: 1; }
+        .load-stage-detail { font-size: 10px; color: #43474f; margin-top: 1px; }
+        .load-stage-badge {
+            font-size: 10px; font-weight: 700; font-family: 'Manrope',sans-serif;
+            padding: 2px 8px; border-radius: 20px;
+            background: #f0f0f0; color: #43474f;
+            transition: all .3s; white-space: nowrap;
+        }
+        .load-stage.done .load-stage-badge { background: #d4f5dc; color: #003c13; }
+        .load-stage.active .load-stage-badge { background: #daeeff; color: #003a7a; }
+
+        /* barra progresso */
+        .prog-row { display: flex; align-items: center; gap: 10px; margin: 14px 0 10px; }
+        .prog-track { flex: 1; height: 5px; background: #e8e8e8; border-radius: 3px; overflow: hidden; }
+        .prog-fill {
+            height: 100%; border-radius: 3px;
+            background: linear-gradient(90deg, #001e40, #3B8BD4);
+            width: 0%; transition: width .2s cubic-bezier(.4,0,.2,1);
+        }
+        .prog-pct { font-size: 11px; font-weight: 700; color: #001e40; font-family: 'Manrope',sans-serif; min-width: 32px; text-align: right; }
+
+        /* terminal ticker */
+        .terminal {
+            background: #001e40; border-radius: 8px;
+            padding: 8px 12px; height: 64px; overflow: hidden;
+        }
+        .tick-line {
+            font-size: 10px; line-height: 21px; font-family: 'Courier New', monospace;
+            display: flex; align-items: center; gap: 6px; color: #a7c8ff;
+            opacity: 0; transform: translateY(5px);
+            transition: all .25s ease;
+        }
+        .tick-line.show { opacity: 1; transform: translateY(0); }
+        .tick-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+        .tc-blue  { background: #3B8BD4; }
+        .tc-green { background: #3ce36a; }
+        .tc-amber { background: #EF9F27; }
+        .tc-gray  { background: #5F5E5A; }
+        .tc-red   { background: #E24B4A; }
+
+        /* ── MODAL ERRO CRÍTICO ── */
+        #modal-erro { position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(4px); z-index: 99999; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .3s; pointer-events: none; }
+        #modal-erro.visible { opacity: 1; pointer-events: all; }
+        .erro-card { background: #fff; border-radius: 16px; width: 100%; max-width: 420px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.4); margin: 1rem; transform: scale(.96); transition: transform .3s; }
+        #modal-erro.visible .erro-card { transform: scale(1); }
+
+        /* badge pulsante no header */
+        .live-badge {
+            display: inline-flex; align-items: center; gap: 5px;
+            background: #e8f4ff; border: 1px solid #3B8BD4; color: #003a7a;
+            font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px;
+            font-family: 'Manrope',sans-serif;
+        }
+        .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #3ce36a; animation: blink 1.5s ease infinite; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+/* ── REDE DE UNIDADES V4 ── */
+.rede-shell {
+    position: relative;
+    min-height: 640px;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(59,139,212,.10), transparent 18%),
+        radial-gradient(circle at 84% 16%, rgba(124,58,237,.08), transparent 16%),
+        radial-gradient(circle at 82% 84%, rgba(60,227,106,.08), transparent 18%),
+        linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    transition: box-shadow .28s ease, transform .28s ease;
+}
+.rede-shell.animando {
+    box-shadow: inset 0 0 0 1px rgba(0,30,64,.05), 0 16px 40px rgba(0,30,64,.06);
+}
+.rede-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(0,30,64,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,30,64,.03) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: linear-gradient(180deg, rgba(0,0,0,.82), rgba(0,0,0,.20));
+    pointer-events: none;
+}
+#rede-svg { display:none !important; }
+#rede-mapa {
+    position: relative;
+    z-index: 1;
+    min-height: 640px;
+    padding: 22px;
+}
+.rede-flow-wrap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+.rede-flow-intro {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    border: 1px solid rgba(0,30,64,.08);
+    background: rgba(255,255,255,.82);
+    box-shadow: 0 10px 28px rgba(0,30,64,.05);
+}
+.rede-flow-intro p {
+    font-size: 12px;
+    color: #43505f;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.rede-unit-panel {
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(0,30,64,.08);
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 14px 34px rgba(0,30,64,.06);
+    min-height: 520px;
+    display: flex;
+    flex-direction: column;
+}
+.rede-unit-header {
+    position: relative;
+    padding: 16px 18px;
+    color: #fff;
+    overflow: hidden;
+}
+.rede-unit-header::after {
+    content: '';
+    position: absolute;
+    right: -18px;
+    top: -14px;
+    width: 86px;
+    height: 86px;
+    border-radius: 22px;
+    background: rgba(255,255,255,.10);
+    transform: rotate(18deg);
+}
+.rede-unit-header-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+}
+.rede-unit-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.16);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #fff;
+}
+.rede-unit-illus {
+    width: 48px;
+    height: 48px;
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+    flex-shrink: 0;
+}
+.rede-unit-illus .material-symbols-outlined {
+    font-size: 24px;
+    color: #fff;
+}
+.rede-unit-title {
+    margin-top: 12px;
+    position: relative;
+    z-index: 1;
+}
+.rede-unit-title .nome {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    line-height: 1.16;
+    font-weight: 800;
+}
+.rede-unit-title .sub {
+    margin-top: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .92;
+}
+.rede-unit-meta {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+}
+.rede-unit-kpi {
+    font-family: 'Manrope', sans-serif;
+    font-size: 24px;
+    line-height: 1;
+    font-weight: 800;
+}
+.rede-unit-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .92;
+    margin-top: 4px;
+}
+.rede-unit-list {
+    padding: 14px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 620px;
+    overflow: auto;
+    background: linear-gradient(180deg, rgba(248,251,255,.96) 0%, rgba(255,255,255,.98) 100%);
+}
+.rede-unit-list-empty {
+    padding: 18px 14px 8px;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.rede-flow-row {
+    display: grid;
+    grid-template-columns: 72px minmax(0,1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px 8px;
+    border-radius: 16px;
+    border: 1px solid rgba(0,30,64,.06);
+    background: rgba(255,255,255,.92);
+}
+.rede-link-cell {
+    position: relative;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+.rede-link-cell::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 0;
+    top: 50%;
+    height: 1px;
+    background: rgba(0,30,64,.08);
+    transform: translateY(-50%);
+}
+.rede-link-cell > span {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    border-radius: 999px;
+    min-height: 3px;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.22);
+}
+.rede-row-main {
+    min-width: 0;
+}
+.rede-row-main .bairro {
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #001e40;
+    line-height: 1.15;
+    text-transform: uppercase;
+}
+.rede-row-main .meta {
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.35;
+    color: #4a5565;
+    font-weight: 700;
+}
+.rede-row-side {
+    text-align: right;
+    min-width: 82px;
+}
+.rede-row-side .qtd {
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    line-height: 1;
+    font-weight: 800;
+    color: #001e40;
+}
+.rede-row-side .pct {
+    margin-top: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+#rede-resumo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.rede-ranking-card {
+    border: 1px solid rgba(0,30,64,.08);
+    background: linear-gradient(180deg, rgba(255,255,255,.97) 0%, rgba(247,250,255,.97) 100%);
+    border-radius: 18px;
+    padding: 15px 16px;
+    box-shadow: 0 12px 28px rgba(0,30,64,.06);
+}
+.rede-ranking-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+.rede-ranking-medal {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 10px 22px rgba(0,30,64,.12);
+}
+.rede-ranking-barra {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(0,30,64,.08);
+    overflow: hidden;
+    margin: 10px 0 12px;
+}
+.rede-ranking-barra > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transform-origin: left center;
+    animation: barraGrow .8s ease forwards;
+}
+.rede-pill-soft {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+.rede-vazio {
+    min-height: 380px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #475569;
+    padding: 24px;
+    font-weight: 600;
+}
+@keyframes barraGrow {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+@media (max-width: 1024px) {
+    #rede-mapa {
+        padding: 16px;
+    }
+    .rede-flow-wrap {
+        grid-template-columns: 1fr;
+    }
+    .rede-unit-panel {
+        min-height: unset;
+    }
+    .rede-unit-list {
+        max-height: 520px;
+    }
+}
+
+
+    </style>
+</head>
+
+<body class="bg-surface-container-low font-body text-on-surface min-h-screen flex overflow-hidden relative">
+
+<div id="modal-erro">
+    <div class="erro-card">
+        <div class="bg-error p-5 flex flex-col items-center text-center">
+            <span class="material-symbols-outlined text-white text-5xl mb-2">warning</span>
+            <h2 id="erro-titulo" class="text-white font-headline font-bold text-lg uppercase tracking-wider"></h2>
+        </div>
+        <div class="p-6 flex flex-col items-center text-center">
+            <p id="erro-mensagem" class="text-sm font-medium text-on-surface-variant mb-3"></p>
+            <div class="w-full bg-surface-container-low p-3 rounded border border-outline-variant/30 max-h-28 overflow-auto text-left mb-5">
+                <code id="erro-detalhes" class="text-[10px] text-error font-mono break-words"></code>
+            </div>
+            <button onclick="fecharErro()" class="bg-error text-white px-8 py-2.5 rounded-full font-bold uppercase tracking-widest text-xs hover:opacity-90 transition w-full">
+                Fechar
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="loading-overlay">
+    <div class="loading-card">
+        <div class="loading-header">
+            <div class="loading-header-icon">
+                <span class="material-symbols-outlined text-white text-[20px]">dataset</span>
+            </div>
+            <div>
+                <h2>Motor de Pacientes WS</h2>
+                <p id="lov-sub">Conectando ao WebSocket...</p>
+            </div>
+        </div>
+        <div class="loading-body">
+            <div class="load-stage" id="lst0">
+                <span class="load-stage-icon">📡</span>
+                <div style="flex:1">
+                    <div class="load-stage-label">Sessão WebSocket</div>
+                    <div class="load-stage-detail" id="lst0d">Aguardando...</div>
+                </div>
+                <span class="load-stage-badge" id="lst0b">—</span>
+            </div>
+            <div class="load-stage" id="lst1">
+                <span class="load-stage-icon">📋</span>
+                <div style="flex:1">
+                    <div class="load-stage-label">Leitura / Envio de Dados</div>
+                    <div class="load-stage-detail" id="lst1d">Aguardando...</div>
+                </div>
+                <span class="load-stage-badge" id="lst1b">—</span>
+            </div>
+            <div class="load-stage" id="lst2">
+                <span class="load-stage-icon">📦</span>
+                <div style="flex:1">
+                    <div class="load-stage-label">Processamento em Lotes</div>
+                    <div class="load-stage-detail" id="lst2d">Aguardando...</div>
+                </div>
+                <span class="load-stage-badge" id="lst2b">—</span>
+            </div>
+            <div class="load-stage" id="lst3">
+                <span class="load-stage-icon">📊</span>
+                <div style="flex:1">
+                    <div class="load-stage-label">Montagem do Painel</div>
+                    <div class="load-stage-detail" id="lst3d">Aguardando...</div>
+                </div>
+                <span class="load-stage-badge" id="lst3b">—</span>
+            </div>
+
+            <div class="prog-row">
+                <span style="font-size:11px;color:#43474f;white-space:nowrap" id="lov-count">0 / 0 registros</span>
+                <div class="prog-track"><div class="prog-fill" id="lov-fill"></div></div>
+                <span class="prog-pct" id="lov-pct">0%</span>
+            </div>
+
+            <div class="terminal">
+                <div class="tick-line" id="tk0"><span class="tick-dot tc-gray"></span><span>Pronto. Aguardando dados...</span></div>
+                <div class="tick-line" id="tk1"></div>
+                <div class="tick-line" id="tk2"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="atlas-menu-lateral"></div>
+
+<main class="flex-grow flex flex-col h-screen overflow-hidden bg-surface-container-low relative">
+
+    <header class="bg-surface-container-lowest border-b border-outline-variant/30 px-8 py-5 flex justify-between items-center z-10 shadow-sm">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">Módulo Estratégico Bioteste</span>
+                <span class="live-badge" id="live-badge" style="display:none">
+                    <span class="live-dot"></span> Dados Carregados
+                </span>
+            </div>
+            <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Geolocalização Multidirecional</h1>
+        </div>
+        <div class="flex items-center gap-3">
+            
+            <input type="file" id="file-import" accept=".xls,.xlsx" class="hidden" onchange="processarArquivoImportacao(event)" />
+            <button onclick="document.getElementById('file-import').click()" class="bg-[#3ce36a]/10 text-tertiary-container border border-[#3ce36a]/50 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-[#3ce36a]/20 transition flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px]">upload_file</span> Alimentar (XLS)
+            </button>
+            
+            <button onclick="reconectar()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition flex items-center gap-2 ml-2">
+                <span class="material-symbols-outlined text-[16px]">sync</span> Reconectar
+            </button>
+            <button onclick="abrirJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition flex items-center gap-2">
+                <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
+            </button>
+            <button onclick="limparFiltros()" class="text-on-surface-variant text-xs font-bold uppercase tracking-wider hover:text-error transition ml-1">
+                Limpar Filtros
+            </button>
+        </div>
+    </header>
+
+    <div class="flex-grow p-8 overflow-y-auto">
+
+        <div id="status-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-all">
+            <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+            <div>
+                <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                <p id="status-msg" class="text-xs font-medium"></p>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-start relative z-20">
+
+            <div class="flex-[1.5] min-w-[240px] border-r border-outline-variant/30 pr-4">
+                <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[14px]">calendar_month</span> Meses de Referência
+                </label>
+                <div id="lista-meses" class="max-h-[110px] overflow-y-auto bg-surface-container-low border border-outline-variant/30 rounded-sm p-2 text-sm flex flex-col gap-1.5 shadow-inner">
+                    <div class="text-xs text-on-surface-variant italic p-1">Aguardando conexão...</div>
+                </div>
+                <button onclick="carregarMesesSelecionados()" id="btn-carregar-meses" class="mt-2 w-full bg-primary/10 text-primary px-3 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition flex items-center justify-center gap-2 disabled:opacity-50" disabled>
+                    <span class="material-symbols-outlined text-[16px]">download</span> Carregar Lotes
+                </button>
+            </div>
+
+            <div class="flex-1 min-w-[140px]">
+                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Estado (UF)</label>
+                <select id="fil-estado" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[140px]">
+                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Cidade</label>
+                <select id="fil-cidade" onchange="cascadeBairros(); aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[140px]">
+                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Bairro</label>
+                <select id="fil-bairro" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[150px]">
+                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade / PColeta</label>
+                <select id="fil-unidade" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                    <option value="">Todas</option>
+                </select>
+            </div>
+
+            <div class="flex-1 min-w-[140px]">
+                <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Convênio</label>
+                <select id="fil-convenio" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
+                    <option value="">Todos</option>
+                </select>
+            </div>
+
+            <div class="w-full flex gap-4 mt-2">
+                <div class="flex-[0.5] min-w-[140px]">
+                    <div class="relative">
+                        <input type="text" id="data-inicial" placeholder="Data Inicial" disabled class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9">
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
+                    </div>
+                </div>
+                <div class="flex-[0.5] min-w-[140px]">
+                    <div class="relative">
+                        <input type="text" id="data-final" placeholder="Data Final" disabled class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9">
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
+                    </div>
+                </div>
+                <div class="flex-[1.5] min-w-[160px]">
+                    <input type="text" id="fil-nome" placeholder="Busca por nome..." oninput="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                </div>
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar Painel
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-primary">
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Volume Regional</p>
+                <h3 class="text-3xl font-headline font-bold text-primary" id="kpi-total">0</h3>
+                <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Pacientes no filtro</p>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#3ce36a]">
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Cidade Dominante</p>
+                <h3 class="text-xl font-headline font-bold text-on-surface mt-1 truncate" id="kpi-cidade">—</h3>
+                <p class="text-[10px] text-tertiary-container mt-1 font-bold" id="kpi-cidade-pct">0% do total</p>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-error">
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Bairro Top 1</p>
+                <h3 class="text-2xl font-headline font-bold text-on-surface mt-1 truncate" id="kpi-bairro">—</h3>
+                <p class="text-[10px] text-error mt-1 font-bold" id="kpi-bairro-qtd">0 pacientes</p>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#799dd6]">
+                <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Alcance Territorial</p>
+                <h3 class="text-3xl font-headline font-bold text-primary" id="kpi-alcance">0</h3>
+                <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Bairros distintos</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm lg:col-span-2 flex flex-col">
+                <div class="flex justify-between items-center mb-4 border-b border-outline-variant/20 pb-2">
+                    <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">bar_chart</span>
+                        Top 15 Bairros
+                    </h3>
+                </div>
+                <div class="flex-grow relative min-h-[350px] w-full">
+                    <canvas id="grafico-bairros"></canvas>
+                </div>
+            </div>
+            <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm flex flex-col">
+                <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">pie_chart</span>
+                    Distribuição por Cidades
+                </h3>
+                <div class="flex-grow flex items-center justify-center relative min-h-[300px]">
+                    <canvas id="grafico-cidades"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm mb-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4 border-b border-outline-variant/20 pb-3">
+                <div>
+                    <h3 class="text-sm font-bold text-primary uppercase tracking-wider flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">hub</span>
+                        Rede Viva das Unidades
+                    </h3>
+                    <p class="text-xs text-on-surface-variant mt-1 font-medium">
+                        Fluxo completo por unidade, mostrando todos os bairros do filtro ligados à sua unidade correspondente.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                    <span class="px-2 py-1 rounded-full bg-primary/10 text-primary" id="rede-total-unidades">0 unidades</span>
+                    <span class="px-2 py-1 rounded-full bg-[#3ce36a]/15 text-tertiary-container" id="rede-total-bairros">0 vínculos de bairro</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 2xl:grid-cols-[1.25fr_0.75fr] gap-6">
+                <div class="rede-shell border border-outline-variant/20">
+                    <div class="rede-grid-bg"></div>
+                    <svg id="rede-svg" viewBox="0 0 1200 470" preserveAspectRatio="none"></svg>
+                    <div id="rede-mapa"></div>
+                </div>
+                <div id="rede-resumo" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <div class="bg-surface-container-lowest rounded-lg border border-outline-variant/30 shadow-sm overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-outline-variant/30 bg-surface-container-low flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">map</span>
+                    <h3 class="text-sm font-bold text-primary uppercase tracking-wider">Matriz de Influência Geográfica</h3>
+                </div>
+                <span class="text-[10px] text-on-surface-variant font-bold" id="tabela-count">0 grupos</span>
+            </div>
+            <div class="flex-grow overflow-auto max-h-[500px]">
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead class="bg-surface-container-high text-on-surface-variant text-[11px] uppercase tracking-wider sticky top-0 shadow-sm z-10">
+                        <tr>
+                            <th class="p-3 font-bold">Unidade</th>
+                            <th class="p-3 font-bold">Estado / Cidade</th>
+                            <th class="p-3 font-bold">Bairro</th>
+                            <th class="p-3 font-bold">Rua (referência)</th>
+                            <th class="p-3 font-bold text-right">Pacientes</th>
+                            <th class="p-3 font-bold text-right">% Região</th>
+                            <th class="p-3 font-bold text-center">Convênio Dom.</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-body" class="divide-y divide-outline-variant/20">
+                        <tr><td colspan="7" class="p-8 text-center text-on-surface-variant font-bold">Selecione meses e carregue os lotes.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<div id="modal-json" class="fixed inset-0 bg-on-surface/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest w-full max-w-4xl h-[80vh] rounded-lg shadow-2xl flex flex-col overflow-hidden border border-outline-variant/50 m-4">
+        <div class="bg-primary p-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="material-symbols-outlined text-tertiary-fixed-dim">api</span>
+                <h2 class="text-on-primary font-bold tracking-wider text-sm uppercase">Retorno da API — Dados Filtrados</h2>
+            </div>
+            <button onclick="fecharJSON()" class="text-on-primary/60 hover:text-on-primary">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="flex-grow bg-[#1e1e1e] p-4 overflow-auto">
+            <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
+        </div>
+        <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
+            <span id="json-total" class="font-bold">0</span> pacientes filtrados ·
+            <span id="json-bairros" class="font-bold">0</span> bairros ·
+            <span id="json-cidades" class="font-bold">0</span> cidades
+        </div>
+    </div>
+</div>
+
+<script src="menu.js" onerror="console.warn('menu.js não encontrado')"></script>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CONFIGURAÇÕES, DICIONÁRIO E WEBSOCKET [cite: 398]
+// ══════════════════════════════════════════════════════════════
+const WS_URL = 'ws://relatoriov3.biotesteinline.shop'; // Rota padrão documentada
+
+
+// Dicionário de localidades carregado externamente do mesmo diretório da página
+const DICIONARIO_URL = './dicionario_locais.json';
+let dicionario_locais = { cidades: {}, bairros: {} };
+
+const UNIDADES_CORES = {
+    CT:  { base: '#001e40', suave: '#d9e8ff', glow: 'rgba(0,30,64,.18)' },
+    JM:  { base: '#0f7b6c', suave: '#dbfaf4', glow: 'rgba(15,123,108,.18)' },
+    JNS: { base: '#7c3aed', suave: '#efe5ff', glow: 'rgba(124,58,237,.18)' },
+    NP:  { base: '#ef9f27', suave: '#fff1da', glow: 'rgba(239,159,39,.20)' },
+    RN:  { base: '#e24b4a', suave: '#ffe2e1', glow: 'rgba(226,75,74,.18)' }
+};
+
+const UNIDADES_OFICIAIS = {
+    CT:  { codigo: 'CT',  nome: 'Bioteste Central',                aliases: ['CT', 'CENTRAL', 'BIOTESTE CENTRAL', 'CENTRAL BIOTESTE'] },
+    JM:  { codigo: 'JM',  nome: 'Bioteste Jerônimo Monteiro',      aliases: ['JM', 'JERONIMO MONTEIRO', 'BIOTESTE JERONIMO MONTEIRO', 'JERÔNIMO MONTEIRO'] },
+    JNS: { codigo: 'JNS', nome: 'Bioteste Jones dos Santos Neves', aliases: ['JNS', 'JSN', 'JONES DOS SANTOS NEVES', 'BIOTESTE JONES DOS SANTOS NEVES', 'JONES SANTOS NEVES', 'JONES SANOS NEVES', 'JONES SANOS NEVS', 'JONES DOS SANOS NEVES', 'BIOTESTE JONES SANOS NEVES', 'JSN', 'BIOTESTE JSN', 'BIOTESTE JONES DOS SANTOS NEVS'] },
+    NP:  { codigo: 'NP',  nome: 'Bioteste Novo Parque',            aliases: ['NP', 'NOVO PARQUE', 'BIOTESTE NOVO PARQUE'] },
+    RN:  { codigo: 'RN',  nome: 'Bioteste Rio Novo',               aliases: ['RN', 'RIO NOVO', 'BIOTESTE RIO NOVO', 'RIO NOVO DO SUL'] }
+};
+
+const indiceAliasUnidades = (() => {
+    const mapa = new Map();
+    Object.values(UNIDADES_OFICIAIS).forEach(unidade => {
+        mapa.set(sanitizarChaveLocal(unidade.codigo), unidade);
+        mapa.set(sanitizarChaveLocal(unidade.nome), unidade);
+        (unidade.aliases || []).forEach(alias => mapa.set(sanitizarChaveLocal(alias), unidade));
+    });
+    return mapa;
+})();
+
+function recriarIndicesNormalizacao() {
+    indiceNormalizacaoLocais.cidades = criarIndiceNormalizacao('cidades');
+    indiceNormalizacaoLocais.bairros = criarIndiceNormalizacao('bairros');
+}
+
+async function carregarDicionarioLocais() {
+    try {
+        const resposta = await fetch(DICIONARIO_URL, { cache: 'no-store' });
+        if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+        const json = await resposta.json();
+
+        dicionario_locais = {
+            cidades: json?.cidades || {},
+            bairros: json?.bairros || {}
+        };
+        recriarIndicesNormalizacao();
+
+        if (typeof pushTick === 'function') {
+            pushTick('tc-green', '✓ dicionario_locais.json carregado com sucesso.');
+        }
+        return true;
+    } catch (erro) {
+        console.warn('Falha ao carregar dicionario_locais.json:', erro);
+        dicionario_locais = { cidades: {}, bairros: {} };
+        recriarIndicesNormalizacao();
+
+        const box = document.getElementById('status-box');
+        if (box && box.classList.contains('hidden')) {
+            mostrarStatus('erro', 'Dicionário externo não encontrado', 'A página seguiu sem o dicionário_locais.json.');
+        }
+        if (typeof pushTick === 'function') {
+            pushTick('tc-red', 'Falha ao carregar dicionario_locais.json. Continuando sem normalização externa.');
+        }
+        return false;
+    }
+}
+
+let ws           = null;
+let base         = [];
+let filtrados    = [];
+let chartBairros = null;
+let chartCidades = null;
+let calInicial, calFinal;
+
+let controleExportacao = {
+    mesesPendentes: 0,
+    totalEsperado: 0,
+    totalRecebido: 0
+};
+
+// ══════════════════════════════════════════════════════════════
+//  LÓGICA DO DICIONÁRIO
+// ══════════════════════════════════════════════════════════════
+function sanitizarChaveLocal(valor) {
+    return String(valor || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[’'`´]/g, '')
+        .replace(/[.,;:/\\|()[\]{}_-]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function criarIndiceNormalizacao(tipo) {
+    const indice = new Map();
+    const grupo = dicionario_locais[tipo] || {};
+
+    for (const [canonico, variantes] of Object.entries(grupo)) {
+        const chaveCanonica = sanitizarChaveLocal(canonico);
+        if (chaveCanonica) indice.set(chaveCanonica, canonico);
+
+        (variantes || []).forEach(variante => {
+            const chaveVariante = sanitizarChaveLocal(variante);
+            if (chaveVariante && !indice.has(chaveVariante)) {
+                indice.set(chaveVariante, canonico);
+            }
+        });
+    }
+
+    return indice;
+}
+
+const indiceNormalizacaoLocais = {
+    cidades: new Map(),
+    bairros: new Map()
+};
+
+function normalizarNome(nome, tipo) {
+    if (nome === null || nome === undefined) return '';
+    const original = String(nome).trim();
+    if (!original) return '';
+
+    const chave = sanitizarChaveLocal(original);
+    const indice = indiceNormalizacaoLocais[tipo] || new Map();
+
+    if (indice.has(chave)) {
+        return indice.get(chave);
+    }
+
+    return original.toUpperCase().replace(/\s+/g, ' ').trim();
+}
+
+
+function normalizarUnidade(valor) {
+    const original = String(valor || '').trim();
+    if (!original) {
+        return { codigo: '', nome: '', original: '' };
+    }
+
+    const chave = sanitizarChaveLocal(original);
+    const unidade = indiceAliasUnidades.get(chave);
+
+    if (unidade) {
+        return { codigo: unidade.codigo, nome: unidade.nome, original };
+    }
+
+    const nomeLimpo = original.toUpperCase().replace(/\s+/g, ' ').trim();
+    return { codigo: nomeLimpo, nome: nomeLimpo, original };
+}
+
+function obterListaUnidadesOficiais() {
+    return ['CT', 'JM', 'JNS', 'NP', 'RN']
+        .map(codigo => UNIDADES_OFICIAIS[codigo])
+        .filter(Boolean);
+}
+
+
+function escapeHtml(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function formatPct(valor) {
+    return `${Number(valor || 0).toFixed(1)}%`;
+}
+
+function criarPathCurvo(x1, y1, x2, y2, puxada = 90) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const c1x = x1 + dx * 0.35;
+    const c1y = y1 + (dy > 0 ? puxada : -puxada * 0.45);
+    const c2x = x1 + dx * 0.78;
+    const c2y = y2 - (dy > 0 ? puxada * 0.35 : -puxada * 0.35);
+    return `M ${x1} ${y1} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${x2} ${y2}`;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  LOADING OVERLAY E TERMINAL VIRTUAL
+// ══════════════════════════════════════════════════════════════
+function abrirOverlay(sub) {
+    document.getElementById('lov-sub').textContent = sub || 'Conectando...';
+    document.getElementById('loading-overlay').classList.add('visible');
+    for(let i=0;i<4;i++) setStage(i,'','Aguardando...','—');
+    setProgress(0,0,0);
+    pushTick('tc-gray','Inicializando sequência...');
+}
+
+function fecharOverlay() {
+    document.getElementById('loading-overlay').classList.remove('visible');
+    document.getElementById('live-badge').style.display = 'inline-flex';
+}
+
+function setStage(i, state, detail, badge) {
+    const el = document.getElementById('lst'+i);
+    if(!el) return;
+    el.className = 'load-stage ' + state;
+    if(detail) document.getElementById('lst'+i+'d').textContent = detail;
+    if(badge)  document.getElementById('lst'+i+'b').textContent = badge;
+    const icons = [['📡','⏳','✓'],['📋','⏳','✓'],['📦','📥','✓'],['📊','📈','✓']];
+    const map = {'':0,'active':1,'done':2,'error':0};
+    el.querySelector('.load-stage-icon').textContent = icons[i][map[state]??0];
+}
+
+function setProgress(pct, cur, total) {
+    document.getElementById('lov-fill').style.width  = Math.round(pct)+'%';
+    document.getElementById('lov-pct').textContent   = Math.round(pct)+'%';
+    document.getElementById('lov-count').textContent = cur.toLocaleString('pt-BR')+' / '+total.toLocaleString('pt-BR')+' registros';
+}
+
+function pushTick(color, text) {
+    const ids = ['tk0','tk1','tk2'];
+    for(let i=0;i<ids.length-1;i++){
+        const src = document.getElementById(ids[i+1]);
+        const dst = document.getElementById(ids[i]);
+        dst.innerHTML = src.innerHTML;
+        dst.className = src.className;
+    }
+    const last = document.getElementById(ids[ids.length-1]);
+    last.innerHTML = `<span class="tick-dot ${color}"></span><span>${text}</span>`;
+    last.className = 'tick-line show';
+}
+
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+function mostrarStatus(tipo, titulo, msg) {
+    const box  = document.getElementById('status-box');
+    const ico  = document.getElementById('status-icone');
+    const tit  = document.getElementById('status-titulo');
+    const txt  = document.getElementById('status-msg');
+    box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-all';
+    box.classList.remove('hidden');
+    ico.className = 'material-symbols-outlined text-3xl';
+    if(tipo==='erro'){
+        box.classList.add('bg-error/10','border-error','text-error');
+        ico.textContent='warning';
+    } else if(tipo==='ok'){
+        box.classList.add('bg-tertiary-fixed-dim/20','border-tertiary-fixed-dim','text-tertiary-container');
+        ico.textContent='check_circle';
+        setTimeout(()=>box.classList.add('hidden'), 5000);
+    } else {
+        box.classList.add('bg-primary/10','border-primary/30','text-primary');
+        ico.textContent='sync'; ico.classList.add('spin');
+    }
+    tit.textContent = titulo;
+    txt.textContent = msg;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  MODAIS E EXTRAÇÃO
+// ══════════════════════════════════════════════════════════════
+function mostrarErro(titulo, msg, detalhe) {
+    document.getElementById('erro-titulo').textContent   = titulo;
+    document.getElementById('erro-mensagem').textContent = msg;
+    document.getElementById('erro-detalhes').textContent = detalhe||'';
+    document.getElementById('modal-erro').classList.add('visible');
+}
+function fecharErro(){ document.getElementById('modal-erro').classList.remove('visible'); }
+
+function abrirJSON() {
+    const bairros  = new Set(filtrados.map(p=>p.Bairro||'')).size;
+    const cidades  = new Set(filtrados.map(p=>p.Cidade||'')).size;
+    document.getElementById('json-code').textContent = JSON.stringify({
+        ok: true, evento: 'geolocalizacao',
+        total_filtrado: filtrados.length,
+        bairros_distintos: bairros,
+        cidades_distintas: cidades,
+        registros: filtrados
+    }, null, 2);
+    document.getElementById('json-total').textContent   = filtrados.length;
+    document.getElementById('json-bairros').textContent = bairros;
+    document.getElementById('json-cidades').textContent = cidades;
+    document.getElementById('modal-json').classList.remove('hidden');
+}
+function fecharJSON(){ document.getElementById('modal-json').classList.add('hidden'); }
+
+function extrairData(pac) {
+    let s = pac._dataCadastroIso || pac.DataCadastro || '';
+    if(!s) return null;
+    if(s.includes('T')) return s.split('T')[0];
+    try {
+        const p = s.split(' ')[0].split('/');
+        if(p.length===3) return `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+        if(s.includes('-')) return s.split(' ')[0];
+    } catch(e){}
+    return null;
+}
+
+function fillSelect(id, itens, preservar) {
+    const sel = document.getElementById(id);
+    const prev = preservar ? sel.value : '';
+    sel.innerHTML = '<option value="">Todos</option>';
+    itens.forEach(v => {
+        const o = document.createElement('option');
+        o.value = v; o.textContent = v;
+        if(v === prev) o.selected = true;
+        sel.appendChild(o);
+    });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  IMPORTAÇÃO DE PLANILHA VIA WS [cite: 186, 193]
+// ══════════════════════════════════════════════════════════════
+function processarArquivoImportacao(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+        mostrarStatus('erro', 'Sem Conexão', 'Conecte-se ao servidor antes de importar.');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        const base64Limpo = e.target.result.split(',')[1];
+        
+        abrirOverlay('Enviando planilha para o Motor WS...');
+        setStage(0,'done','Sessão Pronta','✓ OK');
+        setStage(1,'active',`Enviando arquivo: ${file.name}`, '...');
+        pushTick('tc-blue', `Efetuando upload de ${file.name}...`);
+        
+        ws.send(JSON.stringify({
+            route: 'pacientes.importar.xls',
+            requestId: `imp-${Date.now()}`,
+            data: { fileName: file.name, fileBase64: base64Limpo }
+        }));
+        
+        event.target.value = ''; 
+    };
+    reader.readAsDataURL(file);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  CONEXÃO E ROTEAMENTO WEBSOCKET [cite: 398]
+// ══════════════════════════════════════════════════════════════
+function reconectar() {
+    if(ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({route: 'pacientes.meses.listar', requestId: 'req-1', data: {}}));
+        return;
+    }
+    abrirOverlay('Estabelecendo túnel de dados...');
+    setStage(0,'active','Conectando a '+WS_URL,'...');
+    pushTick('tc-blue','Abrindo WebSocket no Motor de Pacientes...');
+    mostrarStatus('info','Conectando...','Aguarde.');
+
+    try {
+        ws = new WebSocket(WS_URL);
+
+        ws.onmessage = (ev) => {
+            const msg = JSON.parse(ev.data);
+
+            switch(msg.route) {
+                case 'system.connected':
+                    setStage(0,'done','Túnel aberto com sucesso','✓ OK');
+                    pushTick('tc-green','✓ Sessão aceita. Server Time: ' + (msg.serverTime || 'N/A'));
+                    setStage(1,'active','Lendo catálogo de meses...','...');
+                    ws.send(JSON.stringify({route: 'pacientes.meses.listar', requestId: 'meses-1', data: {}}));
+                    break;
+
+                case 'pacientes.meses.listar.success':
+                    const meses = msg.data.meses || [];
+                    popularMesesMultiplos(meses);
+                    setStage(1,'done', meses.length + ' competências disponíveis', '✓ OK');
+                    pushTick('tc-green', `✓ Catálogo atualizado com ${meses.length} registros.`);
+                    document.getElementById('btn-carregar-meses').disabled = false;
+                    setTimeout(fecharOverlay, 1000);
+                    mostrarStatus('ok','Conexão Estabelecida','Pronto para selecionar os lotes.');
+                    break;
+
+                case 'pacientes.importar.xls.success':
+                    pushTick('tc-green', `✓ Planilha importada. ${msg.data.inseridos} novos, ${msg.data.atualizados} atualizados.`);
+                    setStage(1,'done','Importação Concluída', '✓ OK');
+                    mostrarStatus('ok', 'Importação Concluída', `Planilha salva. Inseridos: ${msg.data.inseridos} | Atualizados: ${msg.data.atualizados}`);
+                    ws.send(JSON.stringify({route: 'pacientes.meses.listar', requestId: 'req-reload', data: {}}));
+                    break;
+
+                case 'pacientes.exportar.mes.started':
+                    pushTick('tc-blue', `Preparando exportação para ${msg.data.ano}-${msg.data.mes}`);
+                    break;
+
+                case 'pacientes.exportar.mes.batch':
+                    if (msg.data && msg.data.rows) {
+                        // APLICAÇÃO DA LÓGICA DO DICIONÁRIO AQUI
+                        const rowsNormalizadas = msg.data.rows.map(paciente => {
+                            const unidadeNormalizada = normalizarUnidade(paciente.PColeta);
+                            return {
+                                ...paciente,
+                                _CidadeOriginal: paciente.Cidade || '',
+                                _BairroOriginal: paciente.Bairro || '',
+                                _PColetaOriginal: paciente.PColeta || '',
+                                Cidade: normalizarNome(paciente.Cidade, 'cidades'),
+                                Bairro: normalizarNome(paciente.Bairro, 'bairros'),
+                                UnidadeCodigo: unidadeNormalizada.codigo,
+                                UnidadeNome: unidadeNormalizada.nome,
+                                PColeta: unidadeNormalizada.nome || (paciente.PColeta || '')
+                            };
+                        });
+
+                        base = base.concat(rowsNormalizadas);
+                        controleExportacao.totalRecebido += rowsNormalizadas.length;
+                        let pct = (controleExportacao.totalRecebido / controleExportacao.totalEsperado) * 100;
+                        setProgress(pct, controleExportacao.totalRecebido, controleExportacao.totalEsperado);
+                        pushTick('tc-blue', `Lote ${msg.data.batchNumber} recebido. Restam: ${msg.data.restante}`);
+                    }
+                    break;
+
+                case 'pacientes.exportar.mes.finished':
+                    controleExportacao.mesesPendentes--;
+                    pushTick('tc-green', `✓ Competência ${msg.data.ano}-${msg.data.mes} concluída.`);
+                    if(controleExportacao.mesesPendentes <= 0) finalizarCarregamento();
+                    break;
+
+                default:
+                    if(msg.route && msg.route.endsWith('.error')) {
+                        mostrarStatus('erro', 'Erro Operacional', msg.error?.message || 'Falha na rota.');
+                        mostrarErro('Erro do Motor', msg.error?.message || 'Ocorreu um erro.', JSON.stringify(msg.error?.details || {}));
+                        fecharOverlay();
+                    }
+                    break;
+            }
+        };
+
+        ws.onerror = () => {
+            mostrarStatus('erro','Falha de Conexão','Não foi possível alcançar '+WS_URL+'.');
+            mostrarErro('Erro de Conexão','O servidor WS não está respondendo.','Verifique se o backend está rodando em '+WS_URL);
+            fecharOverlay();
+        };
+
+        ws.onclose = () => {
+            const box = document.getElementById('status-box');
+            if(box.classList.contains('bg-tertiary-fixed-dim/20')) return;
+            if(!box.classList.contains('bg-error/10'))
+                mostrarStatus('erro','Desconectado','Conexão encerrada. Religue o serviço.');
+        };
+
+    } catch(e) {
+        mostrarErro('Erro interno', 'Falha ao iniciar conexão.', String(e));
+        fecharOverlay();
+    }
+}
+
+// ══════════════════════════════════════════════════════════════
+//  UI DE SELEÇÃO MÚLTIPLA E DISPARO DE LOTES
+// ══════════════════════════════════════════════════════════════
+function popularMesesMultiplos(meses) {
+    const container = document.getElementById('lista-meses');
+    if(!meses || meses.length === 0) {
+        container.innerHTML = `<div class="text-xs text-error font-bold p-1">Nenhum dado encontrado no banco.</div>`;
+        return;
+    }
+    
+    container.innerHTML = '';
+    meses.forEach(m => {
+        const valueStr = `${m.ano}-${m.mes}`;
+        container.innerHTML += `
+            <label class="flex items-center gap-2 cursor-pointer hover:bg-surface-container-high p-1.5 rounded transition border border-transparent hover:border-outline-variant/30">
+                <input type="checkbox" value="${valueStr}" data-total="${m.total}" class="chk-mes accent-primary w-3.5 h-3.5 rounded-sm border-outline-variant">
+                <span class="text-xs font-medium text-on-surface">${m.label} <span class="text-[10px] text-on-surface-variant">(${m.total} pac.)</span></span>
+            </label>
+        `;
+    });
+}
+
+function carregarMesesSelecionados() {
+    const checkboxes = document.querySelectorAll('.chk-mes:checked');
+    if(checkboxes.length === 0) {
+        mostrarStatus('erro','Seleção Vazia','Marque ao menos um mês para carregar os dados.');
+        return;
+    }
+
+    base = [];
+    filtrados = [];
+    resetKpis();
+    renderTabela([]);
+
+    controleExportacao.mesesPendentes = checkboxes.length;
+    controleExportacao.totalEsperado = 0;
+    controleExportacao.totalRecebido = 0;
+
+    const exportCommands = [];
+
+    checkboxes.forEach(chk => {
+        controleExportacao.totalEsperado += parseInt(chk.getAttribute('data-total') || 0);
+        const [ano, mes] = chk.value.split('-');
+        exportCommands.push({
+            route: "pacientes.exportar.mes",
+            requestId: `exp-${ano}-${mes}`,
+            data: { ano: parseInt(ano), mes: parseInt(mes), batchSize: 500 }
+        });
+    });
+
+    abrirOverlay('Efetuando download de registros...');
+    setStage(0,'done','Sessão Pronta','✓');
+    setStage(1,'done','Catálogo Lido','✓');
+    setStage(2,'active', `Requisitando ${checkboxes.length} lote(s)...`, '...');
+    
+    exportCommands.forEach(cmd => ws.send(JSON.stringify(cmd)));
+}
+
+async function finalizarCarregamento() {
+    setStage(2,'done', base.length.toLocaleString('pt-BR')+' pacientes recebidos','✓ OK');
+    setStage(3,'active','Processando filtros avançados...','...');
+    pushTick('tc-amber','Mapeando Estados, Cidades e Unidades...');
+    setProgress(100, base.length, base.length);
+
+    preencherSelects(base);
+    configurarCalendario(base);
+    aplicarFiltros(true);
+
+    setStage(3,'done','Painel geográfico consolidado!','✓ OK');
+    pushTick('tc-green','✓ Dados disponíveis para análise.');
+    mostrarStatus('ok','Lotes Processados', base.length.toLocaleString('pt-BR')+' pacientes importados.');
+    await sleep(900);
+    fecharOverlay();
+}
+
+// ══════════════════════════════════════════════════════════════
+//  FILTROS E ATUALIZAÇÕES COMPLETAS
+// ══════════════════════════════════════════════════════════════
+
+function preencherSelects(dados) {
+    const estados   = [...new Set(dados.map(p=>p.UF||'').filter(Boolean))].sort();
+    const cidades   = [...new Set(dados.map(p=>p.Cidade||'').filter(Boolean))].sort();
+    const bairros   = [...new Set(dados.map(p=>p.Bairro||'').filter(Boolean))].sort();
+
+    const nomesOficiais = obterListaUnidadesOficiais().map(u => u.nome);
+    const unidades = [...new Set([
+        ...dados.map(p => (p.UnidadeNome || p.PColeta || '')),
+        ...nomesOficiais
+    ].filter(Boolean))].sort((a, b) => {
+        const ordem = new Map(nomesOficiais.map((nome, idx) => [nome, idx]));
+        const oa = ordem.has(a) ? ordem.get(a) : 999;
+        const ob = ordem.has(b) ? ordem.get(b) : 999;
+        if (oa !== ob) return oa - ob;
+        return a.localeCompare(b, 'pt-BR');
+    });
+
+    const convenios = [...new Set(dados.map(p=>p.Convenio||'').filter(Boolean))].sort();
+
+    fillSelect('fil-estado',   estados,   true);
+    fillSelect('fil-cidade',   cidades,   true);
+    fillSelect('fil-bairro',   bairros,   true);
+    fillSelect('fil-unidade',  unidades,  true);
+    fillSelect('fil-convenio', convenios, true);
+}
+
+function cascadeBairros() {
+    const fCidade = document.getElementById('fil-cidade').value;
+    const arrayUsado = fCidade ? base.filter(p => p.Cidade === fCidade) : base;
+    const bairrosFiltrados = [...new Set(arrayUsado.map(p=>p.Bairro||'').filter(Boolean))].sort();
+    fillSelect('fil-bairro', bairrosFiltrados, false);
+}
+
+function configurarCalendario(dados) {
+    const dias = new Set(dados.map(p=>extrairData(p)).filter(Boolean));
+    const cfg  = { locale:'pt', dateFormat:'Y-m-d', altInput:true, altFormat:'d/m/Y',
+                   enable:Array.from(dias), disableMobile:'true',
+                   onChange: ()=>aplicarFiltros() };
+    const diOld = document.getElementById('data-inicial').value;
+    const dfOld = document.getElementById('data-final').value;
+    if(calInicial) calInicial.destroy();
+    if(calFinal)   calFinal.destroy();
+    document.getElementById('data-inicial').disabled = false;
+    document.getElementById('data-final').disabled   = false;
+    calInicial = flatpickr('#data-inicial', cfg);
+    calFinal   = flatpickr('#data-final',   cfg);
+    if(diOld) calInicial.setDate(diOld);
+    if(dfOld) calFinal.setDate(dfOld);
+}
+
+function limparFiltros() {
+    document.getElementById('fil-estado').value   = '';
+    document.getElementById('fil-cidade').value   = '';
+    document.getElementById('fil-bairro').value   = '';
+    document.getElementById('fil-unidade').value  = '';
+    document.getElementById('fil-convenio').value = '';
+    document.getElementById('fil-nome').value     = '';
+    if(calInicial) calInicial.clear();
+    if(calFinal)   calFinal.clear();
+    preencherSelects(base);
+    aplicarFiltros(true);
+}
+
+function aplicarFiltros(full=true) {
+    const fEstado   = document.getElementById('fil-estado').value;
+    const fCidade   = document.getElementById('fil-cidade').value;
+    const fBairro   = document.getElementById('fil-bairro').value;
+    const fUnidade  = document.getElementById('fil-unidade').value;
+    const fConvenio = document.getElementById('fil-convenio').value;
+    const fNome     = document.getElementById('fil-nome').value.trim().toUpperCase();
+    const fDI       = document.getElementById('data-inicial').value;
+    const fDF       = document.getElementById('data-final').value;
+
+    filtrados = base.filter(pac => {
+        const data = extrairData(pac);
+        if(fEstado   && (pac.UF       ||'') !== fEstado)   return false;
+        if(fCidade   && (pac.Cidade   ||'') !== fCidade)   return false;
+        if(fBairro   && (pac.Bairro   ||'') !== fBairro)   return false;
+        if(fUnidade  && ((pac.UnidadeNome || pac.PColeta || '')) !== fUnidade)  return false;
+        if(fConvenio && (pac.Convenio ||'') !== fConvenio) return false;
+        if(fNome     && !(pac.Nome||'').toUpperCase().includes(fNome)) return false;
+        if(fDI && data && data < fDI) return false;
+        if(fDF && data && data > fDF) return false;
+        return true;
+    });
+
+    atualizarKpis(filtrados);
+    renderTabela(filtrados);
+    renderRedeUnidades(filtrados);
+    if(full) desenharGraficos(filtrados);
+}
+
+// ══════════════════════════════════════════════════════════════
+//  KPIs COMPLETOS
+// ══════════════════════════════════════════════════════════════
+function resetKpis() {
+    document.getElementById('kpi-total').textContent      = '0';
+    document.getElementById('kpi-cidade').textContent     = '—';
+    document.getElementById('kpi-cidade-pct').textContent = '0% do total';
+    document.getElementById('kpi-bairro').textContent     = '—';
+    document.getElementById('kpi-bairro-qtd').textContent = '0 pacientes';
+    document.getElementById('kpi-alcance').textContent    = '0';
+}
+
+function atualizarKpis(dados) {
+    if(!dados.length){ resetKpis(); return; }
+    const total = dados.length;
+    const somC={}, somB={};
+    dados.forEach(p=>{
+        const c = p.Cidade || 'Desconhecida';
+        const b = p.Bairro || 'Não informado';
+        somC[c] = (somC[c]||0)+1;
+        somB[b] = (somB[b]||0)+1;
+    });
+    const topC = Object.keys(somC).sort((a,b)=>somC[b]-somC[a])[0];
+    const topB = Object.keys(somB).sort((a,b)=>somB[b]-somB[a])[0];
+    document.getElementById('kpi-total').textContent      = total.toLocaleString('pt-BR');
+    document.getElementById('kpi-cidade').textContent     = topC;
+    document.getElementById('kpi-cidade-pct').textContent = ((somC[topC]/total)*100).toFixed(1)+'% do total';
+    document.getElementById('kpi-bairro').textContent     = topB;
+    document.getElementById('kpi-bairro-qtd').textContent = somB[topB]+' pacientes';
+    document.getElementById('kpi-alcance').textContent    = Object.keys(somB).length;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  TABELA MATRIZ GEOGRÁFICA
+// ══════════════════════════════════════════════════════════════
+function renderTabela(dados) {
+    const tbody = document.getElementById('tabela-body');
+    if(!dados.length){
+        tbody.innerHTML='<tr><td colspan="7" class="p-8 text-center text-on-surface-variant font-bold">Sem resultados encontrados. Verifique a seleção de lotes ou os filtros.</td></tr>';
+        document.getElementById('tabela-count').textContent='0 grupos';
+        return;
+    }
+
+    const total  = dados.length;
+    const grupos = {};
+
+    dados.forEach(pac=>{
+        const estado  = pac.UF       || '--';
+        const cidade  = pac.Cidade   || 'Desconhecida';
+        const bairro  = pac.Bairro   || 'Não informado';
+        const unidade = pac.UnidadeNome || pac.PColeta || 'Sem Unidade';
+        
+        const chave = `${unidade}||${estado}||${cidade}||${bairro}`;
+        if(!grupos[chave]) grupos[chave]={ unidade, estado, cidade, bairro, total:0, ruas:new Set(), convenios:{} };
+        grupos[chave].total++;
+        
+        const rua = (pac.Endereco||'').split(',')[0].trim();
+        if(rua) grupos[chave].ruas.add(rua);
+        const cv = pac.Convenio||'N/A';
+        grupos[chave].convenios[cv]=(grupos[chave].convenios[cv]||0)+1;
+    });
+
+    const sorted = Object.values(grupos).sort((a,b)=>b.total-a.total);
+    const maxQtd = sorted[0]?.total||1;
+    document.getElementById('tabela-count').textContent = sorted.length+' grupos';
+
+    const frag = document.createDocumentFragment();
+    sorted.forEach(g=>{
+        const pct      = ((g.total/total)*100).toFixed(1);
+        const barW     = Math.round((g.total/maxQtd)*80);
+        const topConv  = Object.keys(g.convenios).sort((a,b)=>g.convenios[b]-g.convenios[a])[0]||'—';
+        const ruaLabel = [...g.ruas].slice(0,2).join(', ')||'—';
+        const ruaAll   = [...g.ruas].join(', ');
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-surface-container-high transition-colors';
+        tr.innerHTML =
+            `<td class="p-3 text-on-surface font-bold text-xs">${g.unidade}</td>`+
+            `<td class="p-3 text-on-surface-variant font-medium">${g.estado} - ${g.cidade}</td>`+
+            `<td class="p-3 text-primary font-bold">${g.bairro}</td>`+
+            `<td class="p-3 text-on-surface-variant text-xs max-w-[200px] truncate" title="${ruaAll}">${ruaLabel}</td>`+
+            `<td class="p-3 text-right font-mono font-bold text-primary">${g.total.toLocaleString('pt-BR')}</td>`+
+            `<td class="p-3 text-right">
+                <div style="display:inline-flex;align-items:center;gap:6px">
+                    <div style="width:${barW}px;height:5px;border-radius:3px;background:#001e40;min-width:3px"></div>
+                    <span class="text-on-surface-variant text-xs font-mono">${pct}%</span>
+                </div>
+            </td>`+
+            `<td class="p-3 text-center">
+                <span class="bg-tertiary-fixed-dim/20 text-tertiary-container text-[10px] px-2 py-1 rounded font-bold tracking-widest uppercase">${topConv}</span>
+            </td>`;
+        frag.appendChild(tr);
+    });
+    tbody.innerHTML='';
+    tbody.appendChild(frag);
+}
+
+
+
+function renderRedeUnidades(dados) {
+    const mapa = document.getElementById('rede-mapa');
+    const svg = document.getElementById('rede-svg');
+    const resumo = document.getElementById('rede-resumo');
+    const badgeUnidades = document.getElementById('rede-total-unidades');
+    const badgeBairros = document.getElementById('rede-total-bairros');
+    const shell = document.querySelector('.rede-shell');
+
+    if (!mapa || !resumo || !badgeUnidades || !badgeBairros) return;
+
+    if (shell) {
+        shell.classList.remove('animando');
+        void shell.offsetWidth;
+        shell.classList.add('animando');
+        setTimeout(() => shell.classList.remove('animando'), 380);
+    }
+
+    if (svg) {
+        svg.innerHTML = '';
+        svg.style.display = 'none';
+    }
+
+    const oficiais = obterListaUnidadesOficiais();
+    const oficiaisPorCodigo = new Map(oficiais.map((u, idx) => [u.codigo, { ...u, ordem: idx }]));
+    const extras = new Map();
+
+    dados.forEach((pac) => {
+        const nome = String(pac.UnidadeNome || pac.PColeta || '').trim();
+        const codigo = String(pac.UnidadeCodigo || '').trim();
+        const oficial = oficiaisPorCodigo.get(codigo) || indiceAliasUnidades.get(sanitizarChaveLocal(nome));
+        if (!oficial && nome && !extras.has(nome)) {
+            extras.set(nome, { codigo: codigo || nome.slice(0, 3).toUpperCase(), nome, ordem: 1000 + extras.size });
+        }
+    });
+
+    const bases = [
+        ...oficiais.map((u, idx) => ({ codigo: u.codigo, nome: u.nome, ordem: idx })),
+        ...Array.from(extras.values())
+    ];
+
+    const corFallback = [
+        { base: '#0f766e', suave: '#d8fbf5', glow: 'rgba(15,118,110,.18)' },
+        { base: '#6d28d9', suave: '#efe5ff', glow: 'rgba(109,40,217,.18)' },
+        { base: '#b45309', suave: '#ffeed5', glow: 'rgba(180,83,9,.18)' },
+        { base: '#be123c', suave: '#ffe4ec', glow: 'rgba(190,18,60,.18)' }
+    ];
+
+    const grupos = new Map();
+    bases.forEach((base, idx) => {
+        grupos.set(base.codigo + '||' + base.nome, {
+            codigo: base.codigo,
+            nome: base.nome,
+            ordem: base.ordem,
+            cor: UNIDADES_CORES[base.codigo] || corFallback[idx % corFallback.length],
+            total: 0,
+            bairros: new Map(),
+            ativa: false
+        });
+    });
+
+    dados.forEach((pac) => {
+        const nome = String(pac.UnidadeNome || pac.PColeta || '').trim();
+        const codigo = String(pac.UnidadeCodigo || '').trim();
+        const oficial = oficiaisPorCodigo.get(codigo) || indiceAliasUnidades.get(sanitizarChaveLocal(nome));
+        const chave = oficial
+            ? oficial.codigo + '||' + oficial.nome
+            : ((codigo || nome.slice(0, 3).toUpperCase()) + '||' + nome);
+
+        if (!grupos.has(chave)) {
+            grupos.set(chave, {
+                codigo: codigo || nome.slice(0, 3).toUpperCase(),
+                nome: nome || 'Sem Unidade',
+                ordem: 9999,
+                cor: corFallback[grupos.size % corFallback.length],
+                total: 0,
+                bairros: new Map(),
+                ativa: false
+            });
+        }
+
+        const grupo = grupos.get(chave);
+        grupo.total += 1;
+        grupo.ativa = true;
+
+        const bairro = String(pac.Bairro || 'Não informado').trim() || 'Não informado';
+        if (!grupo.bairros.has(bairro)) {
+            grupo.bairros.set(bairro, { bairro, qtd: 0 });
+        }
+        grupo.bairros.get(bairro).qtd += 1;
+    });
+
+    const totalGeral = dados.length;
+    const lista = Array.from(grupos.values())
+        .sort((a, b) => (a.ordem - b.ordem) || a.nome.localeCompare(b.nome, 'pt-BR'))
+        .map((grupo) => {
+            const bairros = Array.from(grupo.bairros.values())
+                .sort((a, b) => (b.qtd - a.qtd) || a.bairro.localeCompare(b.bairro, 'pt-BR'))
+                .map((item) => ({
+                    ...item,
+                    pctUnidade: grupo.total ? (item.qtd / grupo.total) * 100 : 0,
+                    pctGeral: totalGeral ? (item.qtd / totalGeral) * 100 : 0
+                }));
+
+            return {
+                ...grupo,
+                pctTotal: totalGeral ? (grupo.total / totalGeral) * 100 : 0,
+                bairros,
+                totalBairros: bairros.length,
+                topBairro: bairros[0] || null,
+                maxBairroQtd: bairros[0]?.qtd || 0
+            };
+        });
+
+    const totalLigacoes = lista.reduce((acc, item) => acc + item.totalBairros, 0);
+    badgeUnidades.textContent = `${lista.length} unidades`;
+    badgeBairros.textContent = `${totalLigacoes} vínculos de bairro`;
+
+    const introHtml = `
+        <div class="rede-flow-intro">
+            <div>
+                <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-primary/70 mb-1">Fluxo territorial completo</div>
+                <div class="font-headline text-base font-extrabold text-primary">Todas as unidades e todos os bairros do filtro</div>
+                <p class="mt-1">Agora a visualização ficou mais leve: cada unidade mostra a lista completa dos bairros ligados a ela. A espessura da ligação cresce conforme o volume de atendimento.</p>
+            </div>
+            <div class="text-right text-xs font-semibold text-on-surface-variant">
+                <div>${totalGeral.toLocaleString('pt-BR')} paciente(s) no filtro</div>
+                <div>${totalLigacoes.toLocaleString('pt-BR')} relações unidade × bairro</div>
+            </div>
+        </div>
+    `;
+
+    if (!lista.length) {
+        mapa.innerHTML = `<div class="rede-vazio">Nenhum dado disponível para montar o fluxo por unidade.</div>`;
+        resumo.innerHTML = '';
+        return;
+    }
+
+    const cardsHtml = lista.map((unidade) => {
+        const cor = unidade.cor;
+        const vazio = !unidade.total;
+        const bairrosHtml = vazio
+            ? `<div class="rede-unit-list-empty">Sem pacientes neste filtro. A unidade continua visível para você não perder o contexto do painel.</div>`
+            : unidade.bairros.map((bairro, idx) => {
+                const espessura = Math.max(3, Math.min(14, (bairro.qtd / Math.max(unidade.maxBairroQtd || 1, 1)) * 14));
+                const pillBg = cor.suave;
+                const lineOpacity = Math.max(.30, bairro.qtd / Math.max(unidade.maxBairroQtd || 1, 1));
+                return `
+                    <div class="rede-flow-row">
+                        <div class="rede-link-cell"><span style="height:${espessura.toFixed(1)}px; background:${cor.base}; opacity:${lineOpacity.toFixed(2)}"></span></div>
+                        <div class="rede-row-main">
+                            <div class="bairro">${escapeHtml(bairro.bairro)}</div>
+                            <div class="meta">${bairro.qtd.toLocaleString('pt-BR')} paciente(s) · ${formatPct(bairro.pctGeral)} do geral · posição ${idx + 1}</div>
+                        </div>
+                        <div class="rede-row-side">
+                            <div class="qtd">${bairro.qtd.toLocaleString('pt-BR')}</div>
+                            <div class="pct" style="background:${pillBg}; color:${cor.base}">${formatPct(bairro.pctUnidade)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+        return `
+            <section class="rede-unit-panel">
+                <div class="rede-unit-header" style="background:linear-gradient(135deg, ${cor.base} 0%, color-mix(in srgb, ${cor.base} 82%, white 18%) 100%)">
+                    <div class="rede-unit-header-main">
+                        <span class="rede-unit-illus"><span class="material-symbols-outlined">apartment</span></span>
+                        <span class="rede-unit-badge">${escapeHtml(unidade.codigo)}</span>
+                    </div>
+                    <div class="rede-unit-title">
+                        <div class="nome">${escapeHtml(unidade.nome)}</div>
+                        <div class="sub">${vazio ? 'sem dados no filtro' : `${unidade.totalBairros.toLocaleString('pt-BR')} bairro(s) ligados`}</div>
+                    </div>
+                    <div class="rede-unit-meta">
+                        <div>
+                            <div class="rede-unit-kpi">${unidade.total.toLocaleString('pt-BR')}</div>
+                            <div class="rede-unit-label">paciente(s)</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div class="rede-unit-kpi">${formatPct(unidade.pctTotal)}</div>
+                            <div class="rede-unit-label">do filtro</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="rede-unit-list">${bairrosHtml}</div>
+            </section>
+        `;
+    }).join('');
+
+    mapa.innerHTML = `<div class="rede-flow-wrap">${introHtml}${cardsHtml}</div>`;
+
+    const ranking = [...lista].sort((a, b) => (b.total - a.total) || a.nome.localeCompare(b.nome, 'pt-BR'));
+    resumo.innerHTML = `
+        <div class="rede-ranking-card">
+            <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-primary/70 mb-2">Ranking lateral</div>
+            <div class="font-headline text-lg font-extrabold text-primary">Unidades com maior peso no filtro</div>
+            <div class="text-xs text-on-surface-variant font-medium mt-1">A lista ao lado resume participação, total de bairros e o principal bairro de cada unidade.</div>
+        </div>
+        ${ranking.map((unidade, idx) => {
+            const cor = unidade.cor;
+            const top = unidade.topBairro;
+            return `
+                <div class="rede-ranking-card">
+                    <div class="rede-ranking-head">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="rede-ranking-medal" style="background:${cor.base}">${idx + 1}º</span>
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase tracking-[0.20em]" style="color:${cor.base}">${escapeHtml(unidade.codigo)}</div>
+                                <div class="font-headline font-extrabold text-primary text-sm truncate">${escapeHtml(unidade.nome)}</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Participação</div>
+                            <div class="font-headline font-extrabold text-lg" style="color:${cor.base}">${formatPct(unidade.pctTotal)}</div>
+                        </div>
+                    </div>
+                    <div class="rede-ranking-barra"><span style="width:${Math.max(unidade.pctTotal, 2)}%; background:${cor.base}"></span></div>
+                    <div class="flex items-center justify-between gap-3 text-xs mb-2">
+                        <span class="text-on-surface-variant font-medium">${unidade.total.toLocaleString('pt-BR')} paciente(s)</span>
+                        <span class="rede-pill-soft" style="background:${cor.suave}; color:${cor.base}">${unidade.totalBairros} bairro(s)</span>
+                    </div>
+                    ${top ? `
+                        <div class="text-xs font-bold text-on-surface">Bairro líder: <span style="color:${cor.base}">${escapeHtml(top.bairro)}</span></div>
+                        <div class="text-[11px] text-on-surface-variant font-medium mt-1">${top.qtd.toLocaleString('pt-BR')} paciente(s) · ${formatPct(top.pctUnidade)} da unidade</div>
+                    ` : `
+                        <div class="text-xs text-on-surface-variant font-medium">Sem bairros no filtro atual.</div>
+                    `}
+                </div>
+            `;
+        }).join('')}
+    `;
+}
+
+// ══════════════════════════════════════════════════════════════
+//  GRÁFICOS COMPLETOS (CHART.JS)
+// ══════════════════════════════════════════════════════════════
+function desenharGraficos(dados) {
+    const somB={}, somC={};
+    dados.forEach(p=>{
+        const b = p.Bairro || 'Não informado';
+        const c = p.Cidade || 'Desconhecida';
+        somB[b] = (somB[b]||0)+1;
+        somC[c] = (somC[c]||0)+1;
+    });
+
+    // Gráfico de Barras - Top 15 Bairros
+    const ctxB = document.getElementById('grafico-bairros').getContext('2d');
+    if(chartBairros) chartBairros.destroy();
+    const topB = Object.keys(somB).sort((a,b)=>somB[b]-somB[a]).slice(0,15);
+    chartBairros = new Chart(ctxB,{
+        type:'bar',
+        data:{
+            labels: topB,
+            datasets:[{
+                label:'Pacientes',
+                data: topB.map(b=>somB[b]),
+                backgroundColor: '#001e40',
+                borderRadius: 4
+            }]
+        },
+        options:{
+            indexAxis:'y', responsive:true, maintainAspectRatio:false,
+            plugins:{ legend:{display:false} },
+            scales:{
+                x:{ beginAtZero:true, grid:{color:'rgba(0,0,0,0.05)'} },
+                y:{ grid:{display:false}, ticks:{font:{family:'Inter',size:10}} }
+            }
+        }
+    });
+
+    // Gráfico Doughnut - Cidades
+    const ctxC = document.getElementById('grafico-cidades').getContext('2d');
+    if(chartCidades) chartCidades.destroy();
+    chartCidades = new Chart(ctxC,{
+        type:'doughnut',
+        data:{
+            labels: Object.keys(somC),
+            datasets:[{
+                data: Object.values(somC),
+                backgroundColor:['#001e40','#799dd6','#3ce36a','#ba1a1a','#55656d','#9ca3af','#EF9F27','#3B8BD4'],
+                borderWidth:2, borderColor:'#ffffff'
+            }]
+        },
+        options:{
+            responsive:true, maintainAspectRatio:false, cutout:'60%',
+            plugins:{legend:{position:'bottom',labels:{padding:15,font:{family:'Inter',size:11}}}}
+        }
+    });
+}
+
+// ══════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════
+window.onload = async () => {
+    abrirOverlay('Preparando dicionário e sessão...');
+    setStage(0, 'active', 'Carregando dicionario_locais.json...', '...');
+    await carregarDicionarioLocais();
+    setStage(0, 'done', 'Dicionário pronto', '✓ OK');
+    await sleep(250);
+    reconectar();
+};
+</script>
+</body>
+</html>

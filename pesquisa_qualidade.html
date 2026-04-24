@@ -40,11 +40,9 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(0, 30, 64, 0.2); border-radius: 10px; }
         
-        /* Estilos para as Abas */
         .tab-btn { border-bottom: 3px solid transparent; color: #43474f; transition: all 0.2s ease; }
         .tab-btn.active { border-bottom-color: #0ea5e9; color: #0ea5e9; font-weight: 800; }
         
-        /* Matriz de calor */
         .bg-excelente { background-color: rgba(60, 227, 106, 0.2); color: #003c13; }
         .bg-alerta { background-color: rgba(234, 179, 8, 0.2); color: #713f12; }
         .bg-critico { background-color: rgba(186, 26, 26, 0.15); color: #ba1a1a; }
@@ -108,6 +106,9 @@
                     <button onclick="mudarGuia('guia-calendario')" id="btn-guia-calendario" class="tab-btn pb-3 text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
                         <span class="material-symbols-outlined text-[18px]">event_available</span> Calendário de Dados
                     </button>
+                    <button onclick="mudarGuia('guia-feedbacks')" id="btn-guia-feedbacks" class="tab-btn pb-3 text-sm font-bold uppercase tracking-wider flex items-center gap-2 whitespace-nowrap">
+                        <span class="material-symbols-outlined text-[18px]">forum</span> Voz do Paciente (Feedbacks) <span id="badge-feedbacks" class="bg-error text-white text-[10px] px-1.5 py-0.5 rounded-full ml-1">0</span>
+                    </button>
                 </div>
             </div>
 
@@ -116,21 +117,35 @@
                 <div id="guia-geral" class="block space-y-6">
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                         <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm">
-                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Pesquisas Captadas</p>
+                            <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Pacientes Representados</p>
                             <h3 class="text-3xl font-headline font-bold text-primary" id="kpi-total">0</h3>
+                            <p class="text-[10px] text-on-surface-variant mt-1 font-medium">Formulários validados no período</p>
                         </div>
                         <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-[#3ce36a]">
                             <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Índice Satisfação Geral</p>
                             <h3 class="text-3xl font-headline font-bold text-[#2ea84e]" id="kpi-satisfacao">0%</h3>
+                            <p class="text-[10px] text-on-surface-variant mt-1 font-medium">Média de avaliações (Ótimo/Bom)</p>
                         </div>
                         <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-primary">
                             <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Unidade Destaque</p>
                             <h3 class="text-xl font-headline font-bold text-primary mt-1 truncate" id="kpi-unidade">-</h3>
+                            <p class="text-[10px] text-on-surface-variant mt-1 font-medium">Maior volume de avaliações</p>
                         </div>
                         <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm border-b-4 border-b-warning">
                             <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Principal Motivação</p>
                             <h3 class="text-xl font-headline font-bold text-on-surface mt-1 truncate" id="kpi-motivo">-</h3>
+                            <p class="text-[10px] text-on-surface-variant mt-1 font-medium">Razão de escolha do laboratório</p>
                         </div>
+                    </div>
+
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm">
+                        <h3 class="text-sm font-bold text-primary uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-primary">analytics</span> Desempenho Global por Pergunta
+                        </h3>
+                        <p class="text-xs text-on-surface-variant mb-4">Acompanhe a taxa de aprovação de cada setor e a amostra exata de pacientes que respondeu a cada critério.</p>
+                        
+                        <div id="container-perguntas-globais" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -139,7 +154,7 @@
                             <div class="flex-grow relative min-h-[250px]"><canvas id="graficoEvolucao"></canvas></div>
                         </div>
                         <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col">
-                            <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Convênios</h3>
+                            <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Convênios Atendidos</h3>
                             <div class="flex-grow relative min-h-[250px]"><canvas id="graficoConvenios"></canvas></div>
                         </div>
                     </div>
@@ -221,9 +236,23 @@
                                 <h4 class="text-3xl font-headline font-bold text-bi-accent" id="kpi-dias-coleta">0</h4>
                             </div>
                         </div>
+                        <div id="container-meses" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+                    </div>
+                </div>
 
-                        <div id="container-meses" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                            </div>
+                <div id="guia-feedbacks" class="hidden space-y-6">
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant/30 shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-5 border-b border-outline-variant/30 bg-surface-container-lowest">
+                            <h3 class="text-lg font-bold text-primary font-headline flex items-center gap-2">
+                                <span class="material-symbols-outlined text-error">campaign</span> 
+                                Críticas e Sugestões dos Pacientes
+                            </h3>
+                            <p class="text-xs text-on-surface-variant mt-1">Aqui estão listados apenas os formulários onde o paciente optou por deixar um comentário escrito.</p>
+                        </div>
+                        
+                        <div id="lista-feedbacks" class="divide-y divide-outline-variant/20 max-h-[600px] overflow-y-auto">
+                            <div class="p-8 text-center text-on-surface-variant font-bold">Carregando feedbacks...</div>
+                        </div>
                     </div>
                 </div>
 
@@ -255,9 +284,8 @@
             buscarDadosDaAPI();
         };
 
-        // --- NAVEGAÇÃO ENTRE GUIAS ---
         function mudarGuia(guiaId) {
-            ['guia-geral', 'guia-unidades', 'guia-calendario'].forEach(id => {
+            ['guia-geral', 'guia-unidades', 'guia-calendario', 'guia-feedbacks'].forEach(id => {
                 document.getElementById(id).classList.add('hidden');
                 document.getElementById('btn-' + id).classList.remove('active');
             });
@@ -266,7 +294,6 @@
             document.getElementById('btn-' + guiaId).classList.add('active');
         }
 
-        // --- BUSCA NA API ---
         async function buscarDadosDaAPI() {
             document.getElementById('badge-loading').classList.remove('hidden');
             const dtIni = document.getElementById('data-inicial').value;
@@ -307,16 +334,26 @@
 
             processarGuiaGeral(baseFiltrada);
             processarGuiaUnidades(baseFiltrada);
-            processarGuiaCalendario(baseFiltrada); // NOVO PROCESSO PARA O CALENDÁRIO
+            processarGuiaCalendario(baseFiltrada);
+            processarGuiaFeedbacks(baseFiltrada); // NOVO
         }
 
         // ==========================================
-        // LÓGICA: GUIA 1 (VISÃO GERAL)
+        // LÓGICA: GUIA 1 (VISÃO GERAL & BARRAS DE PERGUNTA)
         // ==========================================
         function processarGuiaGeral(dados) {
             let dias = {}, convenios = {}, motivos = {}, unidades = {};
             let totalPerg = 0, totalBons = 0;
             const isBom = (t) => t && (t.includes('Ótimo') || t.includes('Bom'));
+
+            // Estrutura para contar as respostas individuais de cada pergunta
+            let perguntasGlobais = {
+                "Recepção": { chave: "em_relacao_a_cordialidade_de_nossa_equipe_de_recepcao_como_voce_classificaria_o_atendimento", otimoBom: 0, total: 0 },
+                "Coleta": { chave: "sobre_a_cordialidade_do_a_profissional_de_coleta_responsavel_pelo_seu_exame_qual_sua_avaliacao", otimoBom: 0, total: 0 },
+                "Espera": { chave: "qual_e_a_sua_avaliacao_sobre_o_tempo_de_espera_para_ser_atendido", otimoBom: 0, total: 0 },
+                "Clareza": { chave: "como_o_a_senhor_a_avalia_a_clareza_das_informacoes_que_lhe_foram_fornecidas", otimoBom: 0, total: 0 },
+                "Prazo": { chave: "quanto_ao_prazo_estipulado_para_a_entrega_do_seu_resultado_qual_e_a_sua_avaliacao", otimoBom: 0, total: 0 }
+            };
 
             dados.forEach(p => {
                 if(p._data_iso) dias[p._data_iso] = (dias[p._data_iso] || 0) + 1;
@@ -324,19 +361,57 @@
                 const m = p.gostariamos_de_saber_o_que_o_a_motivou_a_procurar_nossos_servicos || 'Outros'; motivos[m] = (motivos[m]||0) + 1;
                 const u = p.de_qual_unidade || 'N/A'; unidades[u] = (unidades[u]||0) + 1;
 
-                [   p.qual_e_a_sua_avaliacao_sobre_o_tempo_de_espera_para_ser_atendido,
-                    p.em_relacao_a_cordialidade_de_nossa_equipe_de_recepcao_como_voce_classificaria_o_atendimento,
-                    p.sobre_a_cordialidade_do_a_profissional_de_coleta_responsavel_pelo_seu_exame_qual_sua_avaliacao,
-                    p.como_o_a_senhor_a_avalia_a_clareza_das_informacoes_que_lhe_foram_fornecidas,
-                    p.quanto_ao_prazo_estipulado_para_a_entrega_do_seu_resultado_qual_e_a_sua_avaliacao
-                ].forEach(resp => { if(resp) { totalPerg++; if(isBom(resp)) totalBons++; } });
+                // Contagem para o KPI Geral e para as barras individuais
+                for (let key in perguntasGlobais) {
+                    let resp = p[perguntasGlobais[key].chave];
+                    if (resp) {
+                        totalPerg++;
+                        perguntasGlobais[key].total++;
+                        
+                        if (isBom(resp)) {
+                            totalBons++;
+                            perguntasGlobais[key].otimoBom++;
+                        }
+                    }
+                }
             });
 
+            // Preencher KPIs
             document.getElementById('kpi-total').innerText = dados.length;
             document.getElementById('kpi-satisfacao').innerText = totalPerg > 0 ? ((totalBons/totalPerg)*100).toFixed(1) + '%' : '0%';
             try { document.getElementById('kpi-unidade').innerText = Object.keys(unidades).reduce((a,b)=>unidades[a]>unidades[b]?a:b) || '-'; } catch(e){}
             try { document.getElementById('kpi-motivo').innerText = Object.keys(motivos).reduce((a,b)=>motivos[a]>motivos[b]?a:b) || '-'; } catch(e){}
 
+            // Preencher as Barras de Desempenho por Pergunta
+            const containerPerguntas = document.getElementById('container-perguntas-globais');
+            let htmlBarras = '';
+
+            for (let key in perguntasGlobais) {
+                let d = perguntasGlobais[key];
+                let pct = d.total > 0 ? ((d.otimoBom / d.total) * 100).toFixed(1) : 0;
+                let corBarra = pct >= 85 ? 'bg-[#3ce36a]' : (pct >= 70 ? 'bg-warning' : 'bg-error');
+
+                htmlBarras += `
+                    <div class="bg-surface-container-low p-4 rounded-lg border border-outline-variant/30">
+                        <div class="flex justify-between items-end mb-2">
+                            <h4 class="font-bold text-sm text-primary">${key}</h4>
+                            <span class="text-xs font-bold text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded shadow-sm">
+                                <span class="material-symbols-outlined text-[12px] align-middle">groups</span> ${d.total} pacientes
+                            </span>
+                        </div>
+                        <div class="w-full bg-outline-variant/30 rounded-full h-3 mb-1 overflow-hidden">
+                            <div class="${corBarra} h-3 rounded-full transition-all duration-1000" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center mt-1">
+                            <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-wider">Aprovação</span>
+                            <span class="text-sm font-black text-primary">${pct}%</span>
+                        </div>
+                    </div>
+                `;
+            }
+            containerPerguntas.innerHTML = htmlBarras;
+
+            // Gráficos
             const dOrd = Object.keys(dias).sort();
             if(chartEvolucao) chartEvolucao.destroy();
             chartEvolucao = new Chart(document.getElementById('graficoEvolucao'), {
@@ -418,7 +493,7 @@
         }
 
         // ==========================================
-        // LÓGICA: GUIA 3 (CALENDÁRIO DE DADOS)
+        // LÓGICA: GUIA 3 (CALENDÁRIO)
         // ==========================================
         function processarGuiaCalendario(dados) {
             const container = document.getElementById('container-meses');
@@ -431,40 +506,31 @@
                 return;
             }
 
-            // Agrupa as datas 
             dados.forEach(p => {
                 const mesIso = p._ano_mes || (p._data_iso ? p._data_iso.substring(0,7) : null);
-                if (!mesIso) return; // Ignora se a data for inválida
+                if (!mesIso) return; 
 
                 const mesBr = p._mes_br || mesIso;
                 const dataIso = p._data_iso;
                 const dataBr = p._data_br;
                 const diaNum = p._dia || dataBr.split('/')[0];
 
-                if (!estruturaMeses[mesIso]) {
-                    estruturaMeses[mesIso] = { nome: mesBr, total_pesquisas: 0, dias: {} };
-                }
+                if (!estruturaMeses[mesIso]) estruturaMeses[mesIso] = { nome: mesBr, total_pesquisas: 0, dias: {} };
 
                 estruturaMeses[mesIso].total_pesquisas++;
                 totalDiasUnicos.add(dataIso);
 
-                if (!estruturaMeses[mesIso].dias[dataIso]) {
-                    estruturaMeses[mesIso].dias[dataIso] = { label: diaNum, total: 0 };
-                }
+                if (!estruturaMeses[mesIso].dias[dataIso]) estruturaMeses[mesIso].dias[dataIso] = { label: diaNum, total: 0 };
                 estruturaMeses[mesIso].dias[dataIso].total++;
             });
 
-            // Atualiza KPI
             document.getElementById('kpi-dias-coleta').innerText = totalDiasUnicos.size;
 
-            // Renderiza Interface
             let htmlMeses = '';
-            const mesesOrdenados = Object.keys(estruturaMeses).sort(); // YYYY-MM order (crescente)
+            const mesesOrdenados = Object.keys(estruturaMeses).sort(); 
 
             mesesOrdenados.forEach(mesKey => {
                 const objMes = estruturaMeses[mesKey];
-                
-                // Ordenar dias dentro do mês
                 const diasOrdenados = Object.keys(objMes.dias).sort();
                 
                 let htmlDias = '';
@@ -482,18 +548,71 @@
                     <div class="bg-surface-container-low border border-outline-variant/30 rounded-lg p-5 flex flex-col">
                         <div class="flex justify-between items-center border-b border-outline-variant/40 pb-3 mb-4">
                             <h4 class="font-bold text-sm text-primary uppercase tracking-wider">${objMes.nome}</h4>
-                            <span class="text-[10px] bg-primary text-on-primary font-bold px-2 py-1 rounded shadow-sm">
-                                ${objMes.total_pesquisas} Registros
-                            </span>
+                            <span class="text-[10px] bg-primary text-on-primary font-bold px-2 py-1 rounded shadow-sm">${objMes.total_pesquisas} Registros</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-2 flex-grow content-start">
-                            ${htmlDias}
-                        </div>
+                        <div class="grid grid-cols-2 gap-2 flex-grow content-start">${htmlDias}</div>
                     </div>
                 `;
             });
 
             container.innerHTML = htmlMeses;
+        }
+
+        // ==========================================
+        // LÓGICA: GUIA 4 (VOZ DO PACIENTE - FEEDBACKS)
+        // ==========================================
+        function processarGuiaFeedbacks(dados) {
+            const container = document.getElementById('lista-feedbacks');
+            let htmlFeedbacks = '';
+            let countFeedbacksValidos = 0;
+
+            dados.forEach(p => {
+                const texto = p.disponibilizamos_este_espaco_para_que_voce_possa_registrar_suas_valiosas_sugestoes_e_ou_criticas_construtivas;
+                
+                // Ignorar feedbacks vazios, muito curtos ou as respostas padrão de anonimato
+                if (texto && texto.trim().length > 4 && !texto.includes("Não, prefiro não me identificar")) {
+                    
+                    const dataFormatada = p._data_br || p.carimbo_de_data_hora || "Data não informada";
+                    const unidade = p.de_qual_unidade || "Unidade não informada";
+                    const nomePaciente = p.nome_completo ? p.nome_completo : "Paciente Anônimo";
+                    const corIcone = nomePaciente === "Paciente Anônimo" ? "text-on-surface-variant" : "text-bi-accent";
+
+                    htmlFeedbacks += `
+                        <div class="p-6 hover:bg-surface-container-high transition-colors group">
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full bg-surface-container-low border border-outline-variant/30 flex items-center justify-center">
+                                        <span class="material-symbols-outlined text-[16px] ${corIcone}">person</span>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-sm text-primary leading-tight">${nomePaciente}</h4>
+                                        <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">${unidade}</span>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-mono text-on-surface-variant">${dataFormatada}</span>
+                            </div>
+                            <p class="text-sm text-on-surface italic bg-surface-container-lowest p-4 rounded-lg border border-outline-variant/20 shadow-sm relative">
+                                <span class="material-symbols-outlined absolute top-2 left-2 text-outline-variant/20 text-3xl rotate-180">format_quote</span>
+                                <span class="relative z-10 ml-4 inline-block">${texto}</span>
+                            </p>
+                        </div>
+                    `;
+                    countFeedbacksValidos++;
+                }
+            });
+
+            if (countFeedbacksValidos === 0) {
+                htmlFeedbacks = `
+                    <div class="p-12 text-center flex flex-col items-center justify-center text-on-surface-variant">
+                        <span class="material-symbols-outlined text-4xl mb-3 opacity-50">speaker_notes_off</span>
+                        <p class="font-bold">Nenhum feedback por escrito neste período.</p>
+                        <p class="text-xs mt-1">Os pacientes não deixaram comentários ou sugestões.</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = htmlFeedbacks;
+            document.getElementById('badge-feedbacks').innerText = countFeedbacksValidos;
         }
 
     </script>

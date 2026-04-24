@@ -51,15 +51,12 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">Módulo Analítico</span>
-                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
-                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar API...
-                    </span>
                 </div>
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Pacientes por Convénio</h1>
             </div>
             <div class="flex items-center gap-4">
-                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                <button onclick="conectarWebTracker()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">wifi_protected_setup</span> Reconectar API
                 </button>
                 <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
                     <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
@@ -71,15 +68,32 @@
         </header>
 
         <div class="flex-grow p-8 overflow-y-auto">
+
+            <div id="status-conexao-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors">
+                <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+                <div>
+                    <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                    <p id="status-mensagem" class="text-xs font-medium"></p>
+                </div>
+            </div>
             
             <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
                 
-                <div class="flex-1 min-w-[180px]">
-                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade (Posto de Coleta)</label>
-                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                <div class="flex-1 min-w-[200px] border-r border-outline-variant/30 pr-4">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">calendar_month</span> Mês de Referência
+                    </label>
+                    <select id="seletor-mes" onchange="solicitarMesEspecifico(this.value)" class="w-full bg-primary/5 px-3 py-2 text-sm font-bold text-primary rounded-sm border border-primary/30 focus:border-primary outline-none cursor-pointer disabled:opacity-50">
+                        <option value="">Aguardando conexão...</option>
+                    </select>
+                </div>
+
+                <div class="flex-1 min-w-[150px] pl-2">
+                    <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade</label>
+                    <select id="filtro-unidade" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
                         <option value="todas">Todas as Unidades</option>
                         <option value="CT">Central (CT)</option>
-                        <option value="JSN">Bioteste JSN (Jones dos Santos Neves)</option>
+                        <option value="JSN">Bioteste JSN</option>
                         <option value="NP">Novo Parque (NP)</option>
                         <option value="RN">Rio Novo (RN)</option>
                         <option value="JM">Jerónimo (JM)</option>
@@ -88,7 +102,7 @@
 
                 <div class="flex-1 min-w-[220px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Plano / Convénio</label>
-                    <select id="filtro-convenio" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                    <select id="filtro-convenio" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
                         <option value="todos">A carregar convénios...</option>
                     </select>
                 </div>
@@ -97,7 +111,7 @@
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial (Cadastro)</label>
                     <div class="relative">
                         <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="Aguarde..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
 
@@ -105,11 +119,11 @@
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final (Cadastro)</label>
                     <div class="relative">
                         <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="Aguarde..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
 
-                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mb-0.5">
                     <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
                 </button>
             </div>
@@ -135,7 +149,7 @@
                     <h3 class="text-sm font-bold text-on-surface-variant uppercase tracking-wider mb-4 border-b border-outline-variant/20 pb-2">Distribuição por Convénio</h3>
                     <div class="flex-grow flex items-center justify-center relative min-h-[300px]">
                         <canvas id="graficoPizza"></canvas>
-                        <div id="loading-grafico" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -157,7 +171,8 @@
                                 </tr>
                             </thead>
                             <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
-                                </tbody>
+                                <tr><td colspan="4" class="p-8 text-center text-on-surface-variant font-bold">Selecione um mês de referência acima.</td></tr>
+                            </tbody>
                         </table>
                     </div>
                 </div>
@@ -171,7 +186,8 @@
                 </div>
                 <div class="p-6 overflow-auto">
                     <div class="flex gap-4" id="detalhamento-diario">
-                        </div>
+                        <p class="text-sm font-bold text-on-surface-variant w-full text-center mt-4 mb-4">Aguardando dados...</p>
+                    </div>
                 </div>
             </div>
 
@@ -193,7 +209,7 @@
                 <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
             </div>
             <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
-                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos de pacientes recuperados do servidor.
+                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos recuperados.
             </div>
         </div>
     </div>
@@ -201,8 +217,11 @@
     <script src="menu.js"></script>
 
     <script>
-        const HTTP_URL = 'https://sistemav10.biotesteinline.shop';
+        // CONFIGURAÇÃO DA API WEBSOCKET PARA MOTOR DE PACIENTES
+        const WS_URL = 'wss://sistemav10.biotesteinline.shop';
+        const API_KEY = '1526';
         
+        let wsConnection = null;
         let meuGraficoPizza = null;
         let calInicial, calFinal;
         
@@ -212,15 +231,193 @@
         window.onload = () => {
             const savedUser = localStorage.getItem('atlas_logged_user');
             if (!savedUser) { window.location.replace('index.html'); return; }
-            buscarDadosDaAPI();
+            
+            conectarWebTracker();
         };
 
         // ==========================================
-        // 1. FUNÇÃO PARA CONVERTER A DATA DO CADASTRO
+        // UI DE STATUS DE CONEXÃO
         // ==========================================
-        // Transforma "27/02/2026 16:18:00" em "2026-02-27" para os filtros funcionarem
+        function mostrarStatusConexao(tipo, mensagem) {
+            const box = document.getElementById('status-conexao-box');
+            const icone = document.getElementById('status-icone');
+            const titulo = document.getElementById('status-titulo');
+            const msg = document.getElementById('status-mensagem');
+
+            box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors';
+            icone.className = 'material-symbols-outlined text-3xl';
+            box.classList.remove('hidden');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-error/10', 'border-error', 'text-error');
+                icone.innerText = 'warning';
+                titulo.innerText = 'Erro de Conexão';
+                msg.innerText = mensagem;
+            } else if (tipo === 'sucesso') {
+                box.classList.add('bg-tertiary-fixed-dim/20', 'border-tertiary-fixed-dim', 'text-tertiary-container');
+                icone.innerText = 'check_circle';
+                titulo.innerText = 'Motor Conectado';
+                msg.innerText = mensagem;
+                setTimeout(() => box.classList.add('hidden'), 5000);
+            } else if (tipo === 'conectando') {
+                box.classList.add('bg-primary/10', 'border-primary/30', 'text-primary');
+                icone.innerText = 'sync';
+                icone.classList.add('animate-spin');
+                titulo.innerText = 'Conectando ao Motor de Pacientes...';
+                msg.innerText = mensagem;
+            }
+        }
+
+        // ==========================================
+        // 1. CONEXÃO WEBSOCKET
+        // ==========================================
+        function conectarWebTracker() {
+            if (wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+                mostrarStatusConexao('conectando', 'Solicitando atualização da lista de meses...');
+                wsConnection.send(JSON.stringify({ tipo: 'listar_meses' }));
+                return;
+            }
+
+            const selectMes = document.getElementById('seletor-mes');
+            selectMes.innerHTML = '<option value="">Conectando...</option>';
+            selectMes.disabled = true;
+
+            mostrarStatusConexao('conectando', `Estabelecendo túnel com o motor em ${WS_URL}...`);
+            
+            try {
+                wsConnection = new WebSocket(WS_URL);
+
+                wsConnection.onopen = () => {
+                    mostrarStatusConexao('conectando', 'Túnel aberto. Realizando autenticação...');
+                    wsConnection.send(JSON.stringify({ 
+                        tipo: "auth", 
+                        api_key: API_KEY 
+                    }));
+                };
+
+                wsConnection.onmessage = (event) => {
+                    const msg = JSON.parse(event.data);
+
+                    switch(msg.tipo) {
+                        case 'auth_ok':
+                            mostrarStatusConexao('conectando', 'Autenticado no Motor. Carregando meses disponíveis...');
+                            wsConnection.send(JSON.stringify({ tipo: 'listar_meses' }));
+                            break;
+
+                        case 'meses_disponiveis':
+                            const meses = msg.meses || [];
+                            selectMes.innerHTML = '<option value="">Selecione o mês desejado...</option>';
+                            selectMes.disabled = false;
+                            
+                            if(meses.length === 0) {
+                                selectMes.innerHTML = '<option value="">Nenhum paciente cadastrado</option>';
+                                selectMes.disabled = true;
+                                mostrarStatusConexao('erro', 'O banco de pacientes está vazio.');
+                            } else {
+                                meses.forEach(m => {
+                                    const opt = document.createElement('option');
+                                    opt.value = m.ano_mes;
+                                    opt.innerText = `${m.label} (${m.quantidade} pacientes)`;
+                                    selectMes.appendChild(opt);
+                                });
+                                mostrarStatusConexao('sucesso', 'Motor pronto para análise. Escolha um mês.');
+                            }
+                            break;
+
+                        case 'dados_mes_inicio':
+                            basePacientes = [];
+                            document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="4" class="p-8 text-center text-primary font-bold"><span class="material-symbols-outlined animate-spin text-3xl mb-2">sync</span><br>Baixando lote 0...</td></tr>';
+                            mostrarStatusConexao('conectando', 'Iniciando transferência da base de pacientes...');
+                            document.getElementById('loading-grafico').classList.remove('hidden');
+                            break;
+
+                        case 'dados_mes_parcial':
+                            if (msg.dados && msg.dados.length > 0) {
+                                basePacientes = basePacientes.concat(msg.dados);
+                            }
+                            mostrarStatusConexao('conectando', `Baixando pacientes. Lote ${msg.lote_atual} de ${msg.total_lotes} recebido.`);
+                            // Extrai os convênios à medida que os dados chegam e plota
+                            preencherDropdownConvenios(basePacientes);
+                            aplicarFiltros(false); 
+                            break;
+                            
+                        case 'dados_mes':
+                            basePacientes = msg.dados || [];
+                            finalizarCarregamentoWS();
+                            preencherDropdownConvenios(basePacientes);
+                            configurarCalendarioDinamico(basePacientes);
+                            aplicarFiltros(true);
+                            break;
+
+                        case 'dados_mes_fim':
+                            finalizarCarregamentoWS();
+                            preencherDropdownConvenios(basePacientes);
+                            configurarCalendarioDinamico(basePacientes);
+                            aplicarFiltros(true); 
+                            break;
+
+                        case 'erro':
+                            console.error("ERRO MOTOR:", msg);
+                            mostrarStatusConexao('erro', `Erro retornado pelo motor: ${msg.mensagem} (Código: ${msg.codigo})`);
+                            finalizarCarregamento(true);
+                            break;
+                    }
+                };
+
+                wsConnection.onerror = (error) => {
+                    console.error("Erro na conexão WebSocket:", error);
+                    mostrarStatusConexao('erro', `Falha ao conectar no Motor de Pacientes em ${WS_URL}. Verifique a sua internet.`);
+                    finalizarCarregamento(true);
+                };
+
+                wsConnection.onclose = () => {
+                    console.log("WebSocket desconectado.");
+                    const box = document.getElementById('status-conexao-box');
+                    if (!box.classList.contains('bg-error/10')) {
+                        mostrarStatusConexao('erro', 'A conexão com o motor de pacientes foi encerrada.');
+                    }
+                };
+
+            } catch (erro) {
+                console.error("Erro Fatal no JS (WebSocket):", erro);
+                mostrarStatusConexao('erro', 'Erro interno ao tentar iniciar WebSocket.');
+                finalizarCarregamento(true);
+            }
+        }
+
+        function solicitarMesEspecifico(ano_mes) {
+            if (!ano_mes || !wsConnection || wsConnection.readyState !== WebSocket.OPEN) return;
+            
+            document.getElementById('loading-grafico').classList.remove('hidden');
+            
+            wsConnection.send(JSON.stringify({
+                tipo: "selecionar_mes",
+                ano_mes: ano_mes
+            }));
+        }
+
+        function finalizarCarregamentoWS() {
+            document.getElementById('loading-grafico').classList.add('hidden');
+            mostrarStatusConexao('sucesso', 'Transferência de base de pacientes concluída.');
+        }
+        
+        function finalizarCarregamento(teveErro) {
+            document.getElementById('loading-grafico').classList.add('hidden');
+            if(teveErro) {
+                document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="4" class="p-8 text-center text-error font-bold">Falha ao baixar dados.</td></tr>';
+            }
+        }
+
+        // ==========================================
+        // 2. FUNÇÃO PARA CONVERTER A DATA DO CADASTRO
+        // ==========================================
         function parseDataCadastro(dataCadStr) {
             if (!dataCadStr) return null;
+            // Se for formato ISO ex: 2026-04-03T09:10:00.000Z
+            if (dataCadStr.includes('T')) {
+                return dataCadStr.split('T')[0];
+            }
+            // Fallback
             try {
                 const partes = dataCadStr.split(' ')[0].split('/');
                 if (partes.length === 3) {
@@ -229,52 +426,8 @@
                     const ano = partes[2];
                     return `${ano}-${mes}-${dia}`;
                 }
-            } catch(e) {
-                console.warn("Erro ao fazer parse da data:", dataCadStr);
-            }
+            } catch(e) {}
             return null;
-        }
-
-        // ==========================================
-        // 2. REQUISIÇÃO REAL À API DE PACIENTES
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            document.getElementById('loading-grafico').classList.remove('hidden');
-            if(meuGraficoPizza) meuGraficoPizza.destroy();
-            
-            try {
-                // Rota que importa os Pacientes
-                const resposta = await fetch(`${HTTP_URL}/pacientes?limite=todos`);
-                const dadosJson = await resposta.json();
-
-                if (resposta.ok && dadosJson.dados && dadosJson.dados.registros) {
-                    basePacientes = dadosJson.dados.registros;
-                    preencherDropdownConvenios(basePacientes);
-                    configurarCalendarioDinamico(basePacientes);
-                    aplicarFiltros();
-                } else {
-                    alert("Aviso: O servidor não retornou a lista de pacientes.");
-                }
-            } catch (erro) {
-                console.warn("API inacessível. A carregar dados simulados com formato de dataCadastro.");
-                basePacientes = [
-                    { dataCadastro: "24/03/2026 10:00:00", pColeta: "CT", convenio: "(U) UNIMED CENTRAL" },
-                    { dataCadastro: "24/03/2026 11:00:00", pColeta: "CT", convenio: "(U) UNIMED CENTRAL" },
-                    { dataCadastro: "24/03/2026 12:00:00", pColeta: "CT", convenio: "PARTICULAR" },
-                    { dataCadastro: "25/03/2026 08:00:00", pColeta: "JSN", convenio: "SUS" },
-                    { dataCadastro: "25/03/2026 09:00:00", pColeta: "JSN", convenio: "BRADESCO SAUDE" },
-                    { dataCadastro: "25/03/2026 10:00:00", pColeta: "NP", convenio: "SUS" },
-                    { dataCadastro: "26/03/2026 07:00:00", pColeta: "NP", convenio: "SUS" },
-                    { dataCadastro: "26/03/2026 08:00:00", pColeta: "RN", convenio: "(U) UNIMED CENTRAL" }
-                ];
-                preencherDropdownConvenios(basePacientes);
-                configurarCalendarioDinamico(basePacientes);
-                aplicarFiltros();
-            } finally {
-                document.getElementById('badge-loading').classList.add('hidden');
-                document.getElementById('loading-grafico').classList.add('hidden');
-            }
         }
 
         // ==========================================
@@ -282,34 +435,45 @@
         // ==========================================
         function preencherDropdownConvenios(registros) {
             const selectConvenio = document.getElementById('filtro-convenio');
+            const selecoesAtuais = Array.from(selectConvenio.selectedOptions).map(opt => opt.value);
+
             const conveniosSet = new Set();
-            
-            // Extrai todos os convénios únicos
             registros.forEach(pac => {
                 if (pac.convenio) conveniosSet.add(pac.convenio);
             });
 
             selectConvenio.innerHTML = '<option value="todos">Todos os Convénios</option>';
             
-            // Popula em ordem alfabética
+            let manteveSelecao = false;
+
             Array.from(conveniosSet).sort().forEach(conv => {
                 const opt = document.createElement('option');
                 opt.value = conv;
                 opt.innerText = conv;
+                if(selecoesAtuais.includes(conv)) {
+                    opt.selected = true;
+                    manteveSelecao = true;
+                }
                 selectConvenio.appendChild(opt);
             });
+
+            if(!manteveSelecao && selecoesAtuais.length > 0 && !selecoesAtuais.includes('todos')) {
+                selectConvenio.options[0].selected = true;
+            }
         }
 
         function configurarCalendarioDinamico(registros) {
             const diasSet = new Set();
             registros.forEach(pac => {
-                // Utiliza a nossa função para extrair a data correta do dataCadastro
-                const dataFormatada = parseDataCadastro(pac.dataCadastro);
+                const dataFormatada = parseDataCadastro(pac.data_cadastro);
                 if(dataFormatada) diasSet.add(dataFormatada);
             });
             const diasComDados = Array.from(diasSet);
 
             const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+
+            const dtIniAtual = document.getElementById('data-inicial').value;
+            const dtFimAtual = document.getElementById('data-final').value;
 
             if(calInicial) calInicial.destroy();
             if(calFinal) calFinal.destroy();
@@ -320,6 +484,9 @@
 
             calInicial = flatpickr("#data-inicial", configCalendario);
             calFinal = flatpickr("#data-final", configCalendario);
+
+            if(dtIniAtual) calInicial.setDate(dtIniAtual);
+            if(dtFimAtual) calFinal.setDate(dtFimAtual);
         }
 
         function limparFiltros() {
@@ -327,21 +494,20 @@
             document.getElementById('filtro-convenio').value = 'todos';
             if(calInicial) calInicial.clear();
             if(calFinal) calFinal.clear();
-            aplicarFiltros();
+            aplicarFiltros(true);
         }
 
-        function aplicarFiltros() {
+        function aplicarFiltros(renderCompleto = true) {
             const fUnidade = document.getElementById('filtro-unidade').value;
             const fConvenio = document.getElementById('filtro-convenio').value;
             const fDataIni = document.getElementById('data-inicial').value;
             const fDataFim = document.getElementById('data-final').value;
 
             const dadosFiltrados = basePacientes.filter(paciente => {
-                // Utiliza a função para extrair a data "YYYY-MM-DD"
-                const dataPac = parseDataCadastro(paciente.dataCadastro);
+                const dataPac = parseDataCadastro(paciente.data_cadastro);
                 if(!dataPac) return false;
 
-                const unidadeDb = paciente.pColeta || "";
+                const unidadeDb = paciente.pcoleta || "";
                 const convenioDb = paciente.convenio || "";
                 
                 let pUnidade = (fUnidade === 'todas') || (unidadeDb === fUnidade);
@@ -353,12 +519,12 @@
             });
 
             dadosAtuaisGlobais = dadosFiltrados;
-            atualizarPainel(dadosFiltrados);
+            atualizarPainel(dadosFiltrados, renderCompleto);
         }
 
         function abrirModalJSON() {
             const jsonFormatado = JSON.stringify({ 
-                "ok": true, "evento": "paciente.listar", 
+                "ok": true, "evento": "paciente.ws.listar", 
                 "total_filtrado": dadosAtuaisGlobais.length, "registros": dadosAtuaisGlobais 
             }, null, 4);
             document.getElementById('json-code').textContent = jsonFormatado;
@@ -373,7 +539,7 @@
         // ==========================================
         // 4. RENDERIZAÇÃO DA PÁGINA
         // ==========================================
-        function atualizarPainel(dados) {
+        function atualizarPainel(dados, renderCompleto) {
             let totalPacientes = 0;
             let somaConvenios = {};
             let somaUnidades = {};
@@ -386,8 +552,12 @@
                 document.getElementById('resumo-total').innerText = '0';
                 document.getElementById('resumo-convenio').innerText = '-';
                 document.getElementById('resumo-unidade').innerText = '-';
-                tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-error font-bold">Nenhum paciente encontrado para os filtros selecionados.</td></tr>`;
-                document.getElementById('detalhamento-diario').innerHTML = '<p class="text-on-surface-variant text-sm">Sem dados diários.</p>';
+                
+                if (renderCompleto && document.getElementById('seletor-mes').value !== '') {
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-error font-bold">Nenhum paciente encontrado para os filtros selecionados.</td></tr>`;
+                    document.getElementById('detalhamento-diario').innerHTML = '<p class="text-on-surface-variant w-full text-center text-sm font-bold">Sem dados diários.</p>';
+                }
+                
                 if(meuGraficoPizza) meuGraficoPizza.destroy();
                 return;
             }
@@ -396,9 +566,8 @@
                 totalPacientes++;
                 
                 const conv = paciente.convenio || "Não Informado";
-                const uni = paciente.pColeta || "N/A";
-                // Recupera a data já parseada
-                const dataPac = parseDataCadastro(paciente.dataCadastro);
+                const uni = paciente.pcoleta || "N/A";
+                const dataPac = parseDataCadastro(paciente.data_cadastro);
                 
                 if(!somaConvenios[conv]) somaConvenios[conv] = 0;
                 somaConvenios[conv]++;
@@ -416,13 +585,14 @@
             const topConvenio = Object.keys(somaConvenios).reduce((a, b) => somaConvenios[a] > somaConvenios[b] ? a : b);
             
             let rankingUni = {};
-            dados.forEach(p => { rankingUni[p.pColeta || "N/A"] = (rankingUni[p.pColeta || "N/A"] || 0) + 1; });
+            dados.forEach(p => { rankingUni[p.pcoleta || "N/A"] = (rankingUni[p.pcoleta || "N/A"] || 0) + 1; });
             const topUnidade = Object.keys(rankingUni).reduce((a, b) => rankingUni[a] > rankingUni[b] ? a : b);
 
             document.getElementById('resumo-total').innerText = totalPacientes.toLocaleString('pt-PT');
             document.getElementById('resumo-convenio').innerText = topConvenio;
             document.getElementById('resumo-unidade').innerText = topUnidade;
 
+            const fragment = document.createDocumentFragment();
             Object.keys(somaUnidades).sort((a,b) => somaUnidades[b] - somaUnidades[a]).forEach(chave => {
                 const [siglaUni, nomeConv] = chave.split('|');
                 const qtd = somaUnidades[chave];
@@ -436,8 +606,9 @@
                     <td class="p-3 text-right font-mono text-primary">${qtd}</td>
                     <td class="p-3 text-right font-mono text-tertiary-container font-bold">${percentual}%</td>
                 `;
-                tbody.appendChild(tr);
+                fragment.appendChild(tr);
             });
+            tbody.appendChild(fragment);
 
             const diarioContainer = document.getElementById('detalhamento-diario');
             diarioContainer.innerHTML = '';
@@ -448,7 +619,7 @@
                 const vol = somaDias[dataStr];
 
                 diarioContainer.innerHTML += `
-                    <div class="min-w-[140px] bg-surface-container-lowest border border-outline-variant/40 rounded-md p-4 flex flex-col items-center justify-center shadow-sm">
+                    <div class="min-w-[140px] bg-surface-container-lowest border border-outline-variant/40 rounded-md p-4 flex flex-col items-center justify-center shadow-sm mb-4">
                         <span class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest">${dataFormatada}</span>
                         <span class="text-2xl font-headline font-bold text-primary mt-2">${vol}</span>
                         <span class="text-[9px] text-outline mt-1 uppercase">Pacientes</span>
@@ -456,11 +627,13 @@
                 `;
             });
 
-            desenharGraficoPizza(somaConvenios);
+            desenharGraficoPizza(somaConvenios, renderCompleto);
         }
 
-        function desenharGraficoPizza(dadosConvenio) {
+        function desenharGraficoPizza(dadosConvenio, renderCompleto) {
             const ctx = document.getElementById('graficoPizza').getContext('2d');
+            const confAnimacao = renderCompleto ? {} : { animation: false };
+
             if (meuGraficoPizza) meuGraficoPizza.destroy();
 
             const topConvObj = {};
@@ -481,6 +654,7 @@
                     }]
                 },
                 options: {
+                    ...confAnimacao,
                     responsive: true, maintainAspectRatio: false,
                     plugins: { legend: { position: 'bottom', labels: { padding: 20, font: { family: 'Inter', size: 11 } } } }
                 }

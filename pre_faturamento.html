@@ -51,15 +51,14 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] font-bold text-tertiary-container uppercase tracking-widest bg-tertiary-fixed-dim/20 px-2 py-0.5 rounded-sm">Módulo Financeiro</span>
-                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
-                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar Nova API...
-                    </span>
+                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm transition-all">
+                        </span>
                 </div>
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Pré-Faturamento (Exames)</h1>
             </div>
             <div class="flex items-center gap-4">
-                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                <button onclick="conectarWebTracker()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">wifi_protected_setup</span> Reconectar API
                 </button>
                 <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
                     <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
@@ -73,9 +72,25 @@
         <div class="flex-grow p-8 overflow-y-auto pb-64">
             
             <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-start">
-                <div class="flex-1 min-w-[150px]">
+                
+                <div class="flex-[1.35] min-w-[280px] border-r border-outline-variant/30 pr-4">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">calendar_month</span> Meses XML para carregar
+                    </label>
+                    <div id="lista-meses" class="w-full bg-primary/5 px-3 py-3 text-sm font-bold text-primary rounded-sm border border-primary/30 min-h-[170px] max-h-[220px] overflow-auto">
+                        <p class="text-sm text-primary/70">Aguardando conexão...</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="selecionarTodosMeses()" class="bg-primary/10 text-primary border border-primary/20 px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors">Marcar todos</button>
+                        <button onclick="limparSelecaoMeses()" class="bg-surface-container-low text-on-surface-variant border border-outline-variant px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">Limpar</button>
+                        <button onclick="carregarMesesSelecionados()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2"><span class="material-symbols-outlined text-[14px]">download</span> Baixar meses XML</button>
+                    </div>
+                    <p id="meses-helper" class="text-[10px] text-on-surface-variant mt-2 font-bold uppercase tracking-wider">Nenhum mês marcado.</p>
+                </div>
+
+                <div class="flex-1 min-w-[140px] pl-2">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade</label>
-                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                    <select id="filtro-unidade" onchange="aoMudarUnidade()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
                         <option value="todas">Todas as Unidades</option>
                         <option value="CT">Central (CT)</option>
                         <option value="JSN">Bioteste JSN</option>
@@ -84,7 +99,7 @@
                         <option value="JM">Jerónimo (JM)</option>
                     </select>
                 </div>
-                <div class="flex-1 min-w-[180px]">
+                <div class="flex-1 min-w-[170px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1 flex justify-between">
                         <span>Convênios</span>
                         <span class="text-[9px] text-primary/60 font-normal normal-case">(CTRL p/ vários)</span>
@@ -93,18 +108,18 @@
                         <option value="todos" selected class="font-bold border-b border-outline-variant/20 pb-1 mb-1">Mostrar Todos</option>
                     </select>
                 </div>
-                <div class="flex-1 min-w-[150px]">
+                <div class="flex-1 min-w-[140px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial</label>
                     <div class="relative">
                         <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
-                <div class="flex-1 min-w-[150px]">
+                <div class="flex-1 min-w-[140px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final</label>
                     <div class="relative">
                         <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
                 <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mt-4">
@@ -147,7 +162,7 @@
                     </h3>
                     <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
                         <canvas id="graficoFaturamento"></canvas>
-                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -160,7 +175,7 @@
                     </h3>
                     <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
                         <canvas id="graficoTopExames"></canvas>
-                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -187,7 +202,8 @@
                             </tr>
                         </thead>
                         <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
-                            </tbody>
+                            <tr><td colspan="6" class="p-8 text-center text-on-surface-variant font-bold">Selecione um mês de referência acima para carregar os dados.</td></tr>
+                        </tbody>
                     </table>
                 </div>
             </div>
@@ -217,303 +233,269 @@
     <script src="menu.js"></script>
 
     <script>
-        // ROTA DA NOVA API
-        const HTTP_URL = 'https://xmlapi.biotesteinline.shop';
-        const API_KEY = '1526';
-        
-        let chartFaturamento = null;
-        let chartTopExames = null;
-        let calInicial, calFinal;
-        
-        let baseExamesFinanceiro = []; 
-        let dadosAtuaisGlobais = [];
-        const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+const WS_URL = API_BASE_URL.replace(/^http/, 'ws');
 
-        window.onload = () => {
-            const savedUser = localStorage.getItem('atlas_logged_user');
-            if (!savedUser) { window.location.replace('index.html'); return; }
-            buscarDadosDaAPI();
-        };
+const UNIDADE_LABELS = { CT:'Central (CT)', JSN:'Bioteste JSN', NP:'Novo Parque (NP)', RN:'Rio Novo (RN)', JM:'Jerónimo (JM)' };
+let wsConnection = null;
+let chartFaturamento = null;
+let chartTopExames = null;
+let calInicial, calFinal;
+let baseExamesFinanceiro = [];
+let dadosAtuaisGlobais = [];
+let mesesDisponiveis = [];
+let requestCounter = 0;
+const exportacoesPendentes = new Map();
+const formatadorBRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
-        // ==========================================
-        // 1. REQUISIÇÃO REAL À API NOVA
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            document.getElementById('loading-grafico1').classList.remove('hidden');
-            document.getElementById('loading-grafico2').classList.remove('hidden');
-            
-            const tbody = document.getElementById('tabela-dados');
-            tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-on-surface-variant"><span class="material-symbols-outlined animate-spin text-3xl">sync</span> Consultando nova API...</td></tr>';
-            
-            try {
-                const resposta = await fetch(`${HTTP_URL}/api/exames?api_key=${API_KEY}&limite=100000`);
-                const dadosJson = await resposta.json();
+window.onload = () => {
+  const savedUser = localStorage.getItem('atlas_logged_user');
+  if (!savedUser) { window.location.replace('index.html'); return; }
+  conectarWebTracker();
+};
 
-                if (resposta.ok && (dadosJson.sucesso || dadosJson.ok) && dadosJson.dados) {
-                    baseExamesFinanceiro = dadosJson.dados;
-                } else {
-                    const erroMsg = dadosJson.mensagem || dadosJson.erro || "O servidor não retornou a lista de exames.";
-                    alert("Aviso: " + erroMsg);
-                    baseExamesFinanceiro = [];
-                }
-            } catch (erro) {
-                console.error("ERRO FATAL NA API:", erro.message || erro);
-                alert("Falha de conexão com a API. Verifique a sua internet ou o CORS.");
-                baseExamesFinanceiro = [];
-            } finally {
-                document.getElementById('loading-grafico1').classList.add('hidden');
-                document.getElementById('loading-grafico2').classList.add('hidden');
-                document.getElementById('badge-loading').classList.add('hidden');
-                
-                preencherDropdownConvenios(baseExamesFinanceiro);
-                configurarCalendarioDinamico(baseExamesFinanceiro);
-                aplicarFiltros();
-            }
-        }
+function nextRequestId(prefix='req') { requestCounter += 1; return `${prefix}-${Date.now()}-${requestCounter}`; }
+function mostrarBadge(mensagem, tipo='loading') {
+  const badge = document.getElementById('badge-loading');
+  badge.classList.remove('hidden');
+  badge.classList.add('inline-flex');
+  if (tipo === 'erro') {
+    badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-error uppercase tracking-widest bg-error/10 px-2 py-0.5 rounded-sm transition-all';
+    badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">error</span>' + mensagem;
+  } else if (tipo === 'ok') {
+    badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-tertiary-container uppercase tracking-widest bg-tertiary-fixed-dim/20 px-2 py-0.5 rounded-sm transition-all';
+    badge.innerHTML = '<span class="material-symbols-outlined text-[14px]">done</span>' + mensagem;
+    setTimeout(() => badge.classList.add('hidden'), 3500);
+  } else {
+    badge.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm transition-all';
+    badge.innerHTML = '<span class="material-symbols-outlined text-[14px] animate-spin">sync</span>' + mensagem;
+  }
+}
+function enviarRota(route, data={}, requestId=nextRequestId(route.replace(/\./g, '-'))) {
+  if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN) throw new Error('WebSocket não está conectado.');
+  wsConnection.send(JSON.stringify({ route, requestId, data }));
+  return requestId;
+}
 
-        // ==========================================
-        // 2. PREENCHIMENTO DE FILTROS E CALENDÁRIO
-        // ==========================================
-        function preencherDropdownConvenios(registros) {
-            const selectConvenio = document.getElementById('filtro-convenio');
-            const convSet = new Set();
-            registros.forEach(ex => { if (ex.OH_Conv) convSet.add(ex.OH_Conv); });
-            
-            selectConvenio.innerHTML = '<option value="todos" selected class="font-bold border-b border-outline-variant/20 pb-1 mb-1">Mostrar Todos</option>';
-            Array.from(convSet).sort().forEach(conv => {
-                const opt = document.createElement('option');
-                opt.value = conv; opt.innerText = conv; opt.className = "py-0.5 px-1";
-                selectConvenio.appendChild(opt);
-            });
-        }
+function conectarWebTracker() {
+  const listaMeses = document.getElementById('lista-meses');
+  listaMeses.innerHTML = '<p class="text-sm text-primary/70">Conectando ao motor XML...</p>';
+  mostrarBadge('Conectando XML...');
+  if (wsConnection) { try { wsConnection.close(); } catch (e) {} }
+  wsConnection = new WebSocket(WS_URL);
+  wsConnection.onopen = () => { mostrarBadge('Consultando meses XML...'); carregarListaMeses(); };
+  wsConnection.onmessage = (event) => {
+    let msg; try { msg = JSON.parse(event.data); } catch { return; }
+    const route = msg.route || '';
+    if (route === 'system.connected') { if (!mesesDisponiveis.length) carregarListaMeses(); return; }
+    if (route === 'pacientes.xml.meses.listar.success' || route === 'pacientes.meses.xml.listar.success') {
+      mesesDisponiveis = Array.isArray(msg.data?.meses) ? msg.data.meses.slice() : [];
+      renderizarMesesDisponiveis(mesesDisponiveis); return;
+    }
+    if (route.startsWith('pacientes.xml.exportar.mes.') || route.startsWith('pacientes.exportar.xml.mes.')) { processarEventosExportacao(msg); return; }
+    if (route.endsWith('.error') || route === 'system.message.error') {
+      const mensagem = msg.error?.message || 'Erro não detalhado retornado pelo servidor.';
+      if (exportacoesPendentes.has(msg.requestId)) {
+        const proc = exportacoesPendentes.get(msg.requestId); exportacoesPendentes.delete(msg.requestId); proc.reject(new Error(mensagem)); return;
+      }
+      mostrarBadge(mensagem, 'erro');
+    }
+  };
+  wsConnection.onerror = () => { mostrarBadge(`Falha ao conectar em ${WS_URL}`, 'erro'); finalizarCarregamento(true); };
+  wsConnection.onclose = () => { if (!document.getElementById('badge-loading').classList.contains('bg-error/10')) mostrarBadge('Canal XML desconectado', 'erro'); };
+}
+function carregarListaMeses() { try { enviarRota('pacientes.xml.meses.listar', {}); } catch (erro) { mostrarBadge(erro.message, 'erro'); } }
 
-        function configurarCalendarioDinamico(registros) {
-            const diasSet = new Set();
-            registros.forEach(exame => { if(exame.OH_DataEntr) diasSet.add(exame.OH_DataEntr.split('T')[0]); });
-            const diasComDados = Array.from(diasSet);
-            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
-            
-            if(calInicial) calInicial.destroy();
-            if(calFinal) calFinal.destroy();
-            document.getElementById('data-inicial').disabled = false;
-            document.getElementById('data-final').disabled = false;
-            
-            calInicial = flatpickr("#data-inicial", configCalendario);
-            calFinal = flatpickr("#data-final", configCalendario);
-        }
+function renderizarMesesDisponiveis(meses) {
+  const lista = document.getElementById('lista-meses');
+  if (!meses.length) {
+    lista.innerHTML = '<p class="text-sm text-error font-bold">Nenhum mês encontrado na base XML.</p>';
+    document.getElementById('meses-helper').innerText = 'Nenhum mês disponível.';
+    mostrarBadge('Nenhum mês XML encontrado', 'erro');
+    return;
+  }
+  const ordenados = meses.slice().sort((a,b) => (Number(b.ano)*100+Number(b.mes)) - (Number(a.ano)*100+Number(a.mes)));
+  lista.innerHTML = ordenados.map((item, index) => {
+    const valor = encodeURIComponent(JSON.stringify({ ano:Number(item.ano), mes:Number(item.mes), total:Number(item.total||0), label:item.label || `${item.ano}-${String(item.mes).padStart(2,'0')}` }));
+    const label = item.label || `${item.ano}-${String(item.mes).padStart(2,'0')}`;
+    const total = Number(item.total || 0);
+    return `<label class="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/15 bg-surface-container-lowest hover:bg-surface-container-high transition-colors cursor-pointer mb-2 last:mb-0"><div class="flex items-center gap-3 min-w-0"><input type="checkbox" class="mes-checkbox accent-[#001e40] w-4 h-4" value="${valor}" onchange="atualizarResumoSelecaoMeses()" ${index===0?'checked':''}><div class="min-w-0"><p class="text-sm font-bold text-primary truncate">${label}</p><p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">${total} linhas XML</p></div></div><span class="px-2 py-1 rounded text-[10px] font-bold bg-primary/10 text-primary whitespace-nowrap">${item.ano}</span></label>`;
+  }).join('');
+  atualizarResumoSelecaoMeses();
+  mostrarBadge(`${ordenados.length} mês(es) XML prontos`, 'ok');
+}
+function atualizarResumoSelecaoMeses() {
+  const selecionados = obterMesesSelecionados();
+  const helper = document.getElementById('meses-helper');
+  if (!selecionados.length) { helper.innerText = 'Nenhum mês marcado.'; return; }
+  const labels = selecionados.slice(0,4).map(item => item.label);
+  const resto = selecionados.length > 4 ? ` +${selecionados.length-4}` : '';
+  helper.innerText = `${selecionados.length} mês(es) marcados: ${labels.join(', ')}${resto}`;
+}
+function selecionarTodosMeses() { document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = true); atualizarResumoSelecaoMeses(); }
+function limparSelecaoMeses() { document.querySelectorAll('.mes-checkbox').forEach(el => el.checked = false); atualizarResumoSelecaoMeses(); }
+function obterMesesSelecionados() { return Array.from(document.querySelectorAll('.mes-checkbox:checked')).map(el => { try { return JSON.parse(decodeURIComponent(el.value)); } catch { return null; } }).filter(Boolean).sort((a,b) => (Number(b.ano)*100+Number(b.mes)) - (Number(a.ano)*100+Number(a.mes))); }
 
-        function limparFiltros() {
-            document.getElementById('filtro-unidade').value = 'todas';
-            const selConv = document.getElementById('filtro-convenio');
-            for(let i=0; i<selConv.options.length; i++) selConv.options[i].selected = (selConv.options[i].value === 'todos');
-            if(calInicial) calInicial.clear();
-            if(calFinal) calFinal.clear();
-            aplicarFiltros();
-        }
-
-        function aplicarFiltros() {
-            const fUnidade = document.getElementById('filtro-unidade').value;
-            const fDataIni = document.getElementById('data-inicial').value;
-            const fDataFim = document.getElementById('data-final').value;
-            const selectConv = document.getElementById('filtro-convenio');
-            const fConveniosSelecionados = Array.from(selectConv.selectedOptions).map(opt => opt.value);
-
-            const dadosFiltrados = baseExamesFinanceiro.filter(exame => {
-                if(!exame.OH_DataEntr) return false;
-                const dataExame = exame.OH_DataEntr.split('T')[0];
-                let pUnidade = (fUnidade === 'todas') || (exame.OH_Unit === fUnidade);
-                let pDataIni = (!fDataIni) || (dataExame >= fDataIni);
-                let pDataFim = (!fDataFim) || (dataExame <= fDataFim);
-                let pConvenio = fConveniosSelecionados.includes('todos') || fConveniosSelecionados.includes(exame.OH_Conv || "");
-                return pUnidade && pDataIni && pDataFim && pConvenio;
-            });
-
-            dadosAtuaisGlobais = dadosFiltrados;
-            atualizarPainel(dadosFiltrados);
-        }
-
-        // ==========================================
-        // 3. RENDERIZAÇÃO FINANCEIRA (MESCLAGEM POR PACIENTE)
-        // ==========================================
-        function atualizarPainel(dados) {
-            let totalExames = 0;
-            let faturamentoTotal = 0;
-            let custoTotal = 0;
-            let faturamentoPorDia = {};
-            let faturamentoPorExame = {};
-            let pacientesAgrupados = {};
-
-            const tbody = document.getElementById('tabela-dados');
-            tbody.innerHTML = '';
-
-            if(dados.length === 0) {
-                document.getElementById('resumo-faturamento').innerText = 'R$ 0,00';
-                document.getElementById('resumo-custo').innerText = 'R$ 0,00';
-                document.getElementById('resumo-lucro').innerText = 'R$ 0,00';
-                document.getElementById('resumo-volume').innerText = '0';
-                tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-error font-bold">Nenhum exame encontrado no período.</td></tr>`;
-                if(chartFaturamento) chartFaturamento.destroy();
-                if(chartTopExames) chartTopExames.destroy();
-                return;
-            }
-
-            dados.forEach(exame => {
-                totalExames++; 
-                
-                // Usando as nomenclaturas do XML
-                let preco = parseFloat(exame.TI_PrezTota || exame.OA_PrezTota || exame.TI_Prez || exame.OH_CashTota || 0);
-                let custo = parseFloat(exame.TI_PrezCost || 0);
-
-                faturamentoTotal += preco;
-                custoTotal += custo;
-
-                const dataRaw = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0] : 'N/A';
-                if (dataRaw !== 'N/A') faturamentoPorDia[dataRaw] = (faturamentoPorDia[dataRaw] || 0) + preco;
-                
-                const nomeExame = exame.TA_Desc || exame.OA_Anal || "Desconhecido";
-                faturamentoPorExame[nomeExame] = (faturamentoPorExame[nomeExame] || 0) + preco;
-
-                const pacienteStr = `${exame.PA_Nome || ''} ${exame.PA_Cogn || ''}`.trim();
-                const unidade = exame.OH_Unit || 'N/A';
-                const convenio = exame.OH_Conv || 'N/A';
-                const dataVis = dataRaw !== 'N/A' ? dataRaw.split('-').reverse().join('/') : 'N/A';
-
-                // Ordenação pela importação ou data do exame
-                const timestampImportacao = new Date(exame.data_importacao || exame.criado_em || exame.OH_DataEntr || 0).getTime();
-
-                const chaveUnica = `${pacienteStr}|${dataRaw}|${unidade}`;
-
-                if(!pacientesAgrupados[chaveUnica]) {
-                    pacientesAgrupados[chaveUnica] = {
-                        dataVis: dataVis,
-                        nome: pacienteStr,
-                        unidade: unidade,
-                        convenio: convenio,
-                        listaExames: [],
-                        faturaTotalPaciente: 0,
-                        custoTotalPaciente: 0,
-                        ordemData: timestampImportacao
-                    };
-                }
-
-                pacientesAgrupados[chaveUnica].listaExames.push(nomeExame);
-                pacientesAgrupados[chaveUnica].faturaTotalPaciente += preco;
-                pacientesAgrupados[chaveUnica].custoTotalPaciente += custo;
-            });
-
-            document.getElementById('resumo-faturamento').innerText = formatadorBRL.format(faturamentoTotal);
-            document.getElementById('resumo-custo').innerText = formatadorBRL.format(custoTotal);
-            document.getElementById('resumo-lucro').innerText = formatadorBRL.format(faturamentoTotal - custoTotal);
-            document.getElementById('resumo-volume').innerText = totalExames;
-
-            // Ordena para os mais recentes ficarem no topo
-            const arrayPacientesOrdenados = Object.values(pacientesAgrupados).sort((a, b) => b.ordemData - a.ordemData);
-
-            arrayPacientesOrdenados.forEach(pac => {
-                const examesTexto = pac.listaExames.join(', ');
-                const qtdExames = pac.listaExames.length;
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
-                tr.innerHTML = `
-                    <td class="p-3 font-mono text-primary">${pac.dataVis}</td>
-                    <td class="p-3 font-bold text-on-surface truncate max-w-[150px]">${pac.nome}</td>
-                    <td class="p-3">
-                        <div class="text-xs text-on-surface-variant max-w-sm truncate" title="${examesTexto}">${examesTexto}</div>
-                        <div class="text-[10px] font-bold text-primary mt-1">${qtdExames} exame(s) faturado(s)</div>
-                    </td>
-                    <td class="p-3 text-center">
-                        <div class="font-bold text-xs text-primary">${pac.unidade}</div>
-                        <div class="text-[10px] text-on-surface-variant mt-0.5">${pac.convenio}</div>
-                    </td>
-                    <td class="p-3 text-right font-mono text-error font-semibold">${formatadorBRL.format(pac.custoTotalPaciente)}</td>
-                    <td class="p-3 text-right font-mono text-[#2ea84e] font-bold text-base bg-green-50/10">${formatadorBRL.format(pac.faturaTotalPaciente)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            const somaPorDiaOrdenado = {};
-            Object.keys(faturamentoPorDia).sort().forEach(d => {
-                const p = d.split('-');
-                somaPorDiaOrdenado[`${p[2]}/${p[1]}`] = faturamentoPorDia[d];
-            });
-
-            desenharGraficos(somaPorDiaOrdenado, faturamentoPorExame);
-        }
-
-        // ==========================================
-        // 4. GRÁFICOS FINANCEIROS
-        // ==========================================
-        function desenharGraficos(faturamentoDiario, faturamentoExames) {
-            const ctxFat = document.getElementById('graficoFaturamento').getContext('2d');
-            if (chartFaturamento) chartFaturamento.destroy();
-
-            chartFaturamento = new Chart(ctxFat, {
-                type: 'line',
-                data: {
-                    labels: Object.keys(faturamentoDiario),
-                    datasets: [{
-                        label: 'Receita Bruta (R$)',
-                        data: Object.values(faturamentoDiario),
-                        borderColor: '#3ce36a', backgroundColor: 'rgba(60, 227, 106, 0.15)', 
-                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#3ce36a',
-                        pointRadius: 4, pointHoverRadius: 6, fill: true, tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: function(value) { return 'R$ ' + value; } } },
-                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
-                    },
-                    plugins: { tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.y); } } } }
-                }
-            });
-
-            const ctxTop = document.getElementById('graficoTopExames').getContext('2d');
-            if (chartTopExames) chartTopExames.destroy();
-
-            const top5 = Object.keys(faturamentoExames).map(nome => ({ nome, valor: faturamentoExames[nome] })).sort((a, b) => b.valor - a.valor).slice(0, 5);
-
-            chartTopExames = new Chart(ctxTop, {
-                type: 'bar',
-                data: {
-                    labels: top5.map(item => item.nome),
-                    datasets: [{
-                        label: 'Receita Total',
-                        data: top5.map(item => item.valor),
-                        backgroundColor: '#001e40', borderRadius: 4
-                    }]
-                },
-                options: {
-                    indexAxis: 'y', 
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-                    scales: {
-                        x: { beginAtZero: true, ticks: { callback: function(value) { return 'R$ ' + value; } } },
-                        y: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
-                    },
-                    plugins: { tooltip: { callbacks: { label: function(context) { return formatadorBRL.format(context.parsed.x); } } } }
-                }
-            });
-        }
-
-        // ==========================================
-        // 5. MODAL JSON (PARA DEBUG)
-        // ==========================================
-        function abrirModalJSON() {
-            const jsonFormatado = JSON.stringify({ 
-                "ok": true, "evento": "faturamento.listar", "total_filtrado": dadosAtuaisGlobais.length,
-                "registros": dadosAtuaisGlobais 
-            }, null, 4);
-            document.getElementById('json-code').textContent = jsonFormatado;
-            document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length;
-            document.getElementById('modal-json').classList.remove('hidden');
-        }
-
-        function fecharModalJSON() {
-            document.getElementById('modal-json').classList.add('hidden');
-        }
-    </script>
+async function carregarMesesSelecionados() {
+  const meses = obterMesesSelecionados();
+  if (!meses.length) { mostrarBadge('Marque pelo menos um mês XML', 'erro'); return; }
+  baseExamesFinanceiro = []; dadosAtuaisGlobais = [];
+  document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="6" class="p-8 text-center text-primary font-bold"><span class="material-symbols-outlined animate-spin text-3xl mb-2">sync</span><br>Baixando meses XML selecionados...</td></tr>';
+  document.getElementById('loading-grafico1').classList.remove('hidden');
+  document.getElementById('loading-grafico2').classList.remove('hidden');
+  const vistos = new Set();
+  const carregados = [];
+  try {
+    for (let i=0; i<meses.length; i+=1) {
+      const item = meses[i];
+      mostrarBadge(`Baixando ${item.label} (${i+1}/${meses.length})...`);
+      const rows = await exportarMesXml(item.ano, item.mes, 400);
+      rows.forEach((row) => {
+        const normalizado = normalizarExameXml(row);
+        const chave = normalizado._registroId || `${normalizado.OH_Codi || ''}::${normalizado.OA_ProgAnal || ''}::${normalizado.X_Barcode || ''}::${normalizado.OH_DataEntr || ''}`;
+        if (!vistos.has(chave)) { vistos.add(chave); baseExamesFinanceiro.push(normalizado); }
+      });
+      carregados.push(`${item.label} (${rows.length})`);
+    }
+    popularFiltroUnidades(baseExamesFinanceiro);
+    preencherDropdownConvenios(baseExamesFinanceiro);
+    configurarCalendarioDinamico(baseExamesFinanceiro);
+    aplicarFiltros(true);
+    finalizarCarregamento(false);
+    mostrarBadge(`Meses XML sincronizados: ${carregados.join(', ')}`, 'ok');
+  } catch (erro) {
+    console.error(erro); mostrarBadge(erro.message || 'Falha ao exportar um dos meses XML.', 'erro'); finalizarCarregamento(true);
+  }
+}
+function exportarMesXml(ano, mes, batchSize=400) {
+  return new Promise((resolve, reject) => {
+    const requestId = nextRequestId(`xml-exp-${ano}-${String(mes).padStart(2,'0')}`);
+    exportacoesPendentes.set(requestId, { ano, mes, rows: [], resolve, reject });
+    try { enviarRota('pacientes.xml.exportar.mes', { ano, mes, batchSize }, requestId); } catch (erro) { exportacoesPendentes.delete(requestId); reject(erro); }
+  });
+}
+function processarEventosExportacao(msg) {
+  const proc = exportacoesPendentes.get(msg.requestId); if (!proc) return;
+  const route = msg.route || '';
+  if (route.endsWith('.started')) { mostrarBadge(`Iniciando ${proc.ano}-${String(proc.mes).padStart(2,'0')} com ${Number(msg.data?.total || 0)} linha(s)...`); return; }
+  if (route.endsWith('.batch')) { const rows = Array.isArray(msg.data?.rows) ? msg.data.rows : []; proc.rows.push(...rows); mostrarBadge(`Baixando ${proc.ano}-${String(proc.mes).padStart(2,'0')} • lote ${msg.data?.batchNumber || 0} • ${proc.rows.length} linha(s).`); return; }
+  if (route.endsWith('.success')) { exportacoesPendentes.delete(msg.requestId); proc.resolve(proc.rows); }
+}
+function normalizarExameXml(row) {
+  const dataEntrada = row.OH_DataEntr || row._dateDateTimeIso || row._dateIso || '';
+  const unidade = String(row.OH_Unit || '').trim();
+  const convenio = String(row.OH_Conv || '').trim();
+  const analiseNome = String(row.TA_Desc || row.TA_Mneu || 'Desconhecido').trim();
+  const pacienteNome = [row.PA_Nome || '', row.PA_Cogn || ''].join(' ').replace(/\s+/g, ' ').trim();
+  const preco = parseFloat(row.OA_PrezTota ?? row.TI_PrezTota ?? row.TI_Prez ?? 0) || 0;
+  const custo = parseFloat(row.TI_PrezCost ?? 0) || 0;
+  return { ...row, data_entrada:dataEntrada, unidade, convenio, analise_nome:analiseNome, paciente_nome:pacienteNome || 'Paciente não informado', preco_total:preco, custo, _registroId: row._registroId || `${row.OH_Codi || ''}-${row.OA_ProgAnal || ''}-${row.X_Barcode || ''}-${dataEntrada}` };
+}
+function popularFiltroUnidades(registros) {
+  const select = document.getElementById('filtro-unidade');
+  const atual = select.value || 'todas';
+  const codigos = Array.from(new Set(registros.map(item => (item.unidade || '').trim()).filter(Boolean))).sort();
+  select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+  codigos.forEach((codigo) => { const option = document.createElement('option'); option.value = codigo; option.innerText = UNIDADE_LABELS[codigo] || `${codigo} (${codigo})`; select.appendChild(option); });
+  select.value = (codigos.includes(atual) || atual === 'todas') ? atual : 'todas';
+}
+function convenioPertenceAUnidade(convenioNome, unidadeSelecionada) {
+  if (!convenioNome) return unidadeSelecionada === 'todas' || unidadeSelecionada === 'CT';
+  const conv = convenioNome.toUpperCase().trim();
+  if (unidadeSelecionada === 'todas') return true;
+  if (unidadeSelecionada === 'JSN') return conv.endsWith('JSN');
+  if (unidadeSelecionada === 'RN') return conv.endsWith('RN');
+  if (unidadeSelecionada === 'JM') return conv.endsWith('JM');
+  if (unidadeSelecionada === 'NP') return conv.endsWith('NP');
+  if (unidadeSelecionada === 'CT') { if (conv.endsWith('CT')) return true; if (conv.endsWith('JSN') || conv.endsWith('RN') || conv.endsWith('JM') || conv.endsWith('NP')) return false; return true; }
+  return true;
+}
+function aoMudarUnidade() { preencherDropdownConvenios(baseExamesFinanceiro); aplicarFiltros(true); }
+function preencherDropdownConvenios(registros) {
+  const selectConvenio = document.getElementById('filtro-convenio');
+  const unidadeSelecionada = document.getElementById('filtro-unidade').value;
+  const selecoesAtuais = Array.from(selectConvenio.selectedOptions).map(opt => opt.value);
+  const convSet = new Set();
+  registros.forEach((ex) => { if (ex.convenio && convenioPertenceAUnidade(ex.convenio, unidadeSelecionada)) convSet.add(ex.convenio); });
+  selectConvenio.innerHTML = '<option value="todos" class="font-bold border-b border-outline-variant/20 pb-1 mb-1">Mostrar Todos</option>';
+  let manteveSelecao = false;
+  Array.from(convSet).sort().forEach((conv) => { const opt = document.createElement('option'); opt.value = conv; opt.innerText = conv; opt.className = 'py-0.5 px-1'; if (selecoesAtuais.includes(conv)) { opt.selected = true; manteveSelecao = true; } selectConvenio.appendChild(opt); });
+  if (!manteveSelecao || selecoesAtuais.length === 0 || selecoesAtuais.includes('todos')) selectConvenio.options[0].selected = true;
+}
+function solicitarMesEspecifico() { carregarMesesSelecionados(); }
+function parseDataEntrada(dataStr) {
+  if (!dataStr) return null; const str = String(dataStr);
+  if (str.includes('T')) return str.split('T')[0];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+  try { if (str.includes('/')) { const p = str.split(' ')[0].split('/'); return `${p[2]}-${String(p[1]).padStart(2,'0')}-${String(p[0]).padStart(2,'0')}`; } } catch (e) {}
+  return null;
+}
+function configurarCalendarioDinamico(registros) {
+  const diasSet = new Set(); registros.forEach((exame) => { const data = parseDataEntrada(exame.data_entrada); if (data) diasSet.add(data); });
+  const diasComDados = Array.from(diasSet).sort();
+  const configCalendario = { locale:'pt', dateFormat:'Y-m-d', altInput:true, altFormat:'d/m/Y', enable:diasComDados, disableMobile:true };
+  const dtIniAtual = document.getElementById('data-inicial').value; const dtFimAtual = document.getElementById('data-final').value;
+  if (calInicial) calInicial.destroy(); if (calFinal) calFinal.destroy();
+  document.getElementById('data-inicial').disabled = false; document.getElementById('data-final').disabled = false;
+  calInicial = flatpickr('#data-inicial', configCalendario); calFinal = flatpickr('#data-final', configCalendario);
+  if (dtIniAtual) calInicial.setDate(dtIniAtual); if (dtFimAtual) calFinal.setDate(dtFimAtual);
+}
+function limparFiltros() {
+  document.getElementById('filtro-unidade').value = 'todas'; preencherDropdownConvenios(baseExamesFinanceiro);
+  const selConv = document.getElementById('filtro-convenio'); for (let i=0; i<selConv.options.length; i+=1) selConv.options[i].selected = selConv.options[i].value === 'todos';
+  if (calInicial) calInicial.clear(); if (calFinal) calFinal.clear(); aplicarFiltros(true);
+}
+function aplicarFiltros(renderCompleto=true) {
+  const fUnidade = document.getElementById('filtro-unidade').value; const fDataIni = document.getElementById('data-inicial').value; const fDataFim = document.getElementById('data-final').value;
+  const selectConv = document.getElementById('filtro-convenio'); const fConveniosSelecionados = Array.from(selectConv.selectedOptions).map(opt => opt.value);
+  const dadosFiltrados = baseExamesFinanceiro.filter((exame) => {
+    const dataExame = parseDataEntrada(exame.data_entrada); if (!dataExame) return false;
+    const pUnidade = fUnidade === 'todas' || exame.unidade === fUnidade;
+    const pDataIni = !fDataIni || dataExame >= fDataIni;
+    const pDataFim = !fDataFim || dataExame <= fDataFim;
+    const pConvenio = fConveniosSelecionados.includes('todos') || fConveniosSelecionados.includes(exame.convenio || '');
+    return pUnidade && pDataIni && pDataFim && pConvenio;
+  });
+  dadosAtuaisGlobais = dadosFiltrados; atualizarPainel(dadosFiltrados, renderCompleto);
+}
+function atualizarPainel(dados, renderCompleto=true) {
+  let totalExames = 0, faturamentoTotal = 0, custoTotal = 0;
+  const faturamentoPorDia = {}, faturamentoPorExame = {}, pacientesAgrupados = {};
+  const tbody = document.getElementById('tabela-dados'); tbody.innerHTML = '';
+  if (!dados.length) {
+    document.getElementById('resumo-faturamento').innerText = 'R$ 0,00'; document.getElementById('resumo-custo').innerText = 'R$ 0,00'; document.getElementById('resumo-lucro').innerText = 'R$ 0,00'; document.getElementById('resumo-volume').innerText = '0';
+    if (renderCompleto && obterMesesSelecionados().length) tbody.innerHTML = '<tr><td colspan="6" class="p-4 text-center text-error font-bold">Nenhum exame encontrado no filtro.</td></tr>';
+    if (chartFaturamento) chartFaturamento.destroy(); if (chartTopExames) chartTopExames.destroy(); return;
+  }
+  dados.forEach((exame) => {
+    totalExames += 1; const preco = Number(exame.preco_total || 0); const custo = Number(exame.custo || 0); faturamentoTotal += preco; custoTotal += custo;
+    const dataIso = parseDataEntrada(exame.data_entrada) || 'N/A'; if (dataIso !== 'N/A') faturamentoPorDia[dataIso] = (faturamentoPorDia[dataIso] || 0) + preco;
+    const nomeExame = exame.analise_nome || 'Desconhecido'; faturamentoPorExame[nomeExame] = (faturamentoPorExame[nomeExame] || 0) + preco;
+    const pacienteStr = exame.paciente_nome || 'Paciente não informado'; const unidade = exame.unidade || 'N/A'; const convenio = exame.convenio || 'N/A'; const dataVis = dataIso !== 'N/A' ? dataIso.split('-').reverse().join('/') : 'N/A'; const timestamp = new Date(exame.data_entrada || dataIso || 0).getTime();
+    const chave = `${exame.OH_Codi || ''}|${pacienteStr}|${dataIso}|${unidade}`;
+    if (!pacientesAgrupados[chave]) pacientesAgrupados[chave] = { dataVis, nome:pacienteStr, unidade, convenio, listaExames:[], faturaTotalPaciente:0, custoTotalPaciente:0, ordemData:timestamp };
+    pacientesAgrupados[chave].listaExames.push(nomeExame); pacientesAgrupados[chave].faturaTotalPaciente += preco; pacientesAgrupados[chave].custoTotalPaciente += custo;
+  });
+  document.getElementById('resumo-faturamento').innerText = formatadorBRL.format(faturamentoTotal); document.getElementById('resumo-custo').innerText = formatadorBRL.format(custoTotal); document.getElementById('resumo-lucro').innerText = formatadorBRL.format(faturamentoTotal - custoTotal); document.getElementById('resumo-volume').innerText = String(totalExames);
+  const pacientesOrdenados = Object.values(pacientesAgrupados).sort((a,b) => b.ordemData - a.ordemData); const pacientesView = renderCompleto ? pacientesOrdenados : pacientesOrdenados.slice(0,150);
+  const fragment = document.createDocumentFragment();
+  pacientesView.forEach((pac) => {
+    const examesTexto = pac.listaExames.join(', '); const qtdExames = pac.listaExames.length; const tr = document.createElement('tr'); tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
+    tr.innerHTML = `<td class="p-3 font-mono text-primary">${pac.dataVis}</td><td class="p-3 font-bold text-on-surface truncate max-w-[150px]">${pac.nome}</td><td class="p-3"><div class="text-xs text-on-surface-variant max-w-sm truncate" title="${examesTexto}">${examesTexto}</div><div class="text-[10px] font-bold text-primary mt-1">${qtdExames} exame(s) faturado(s)</div></td><td class="p-3 text-center"><div class="font-bold text-xs text-primary">${pac.unidade}</div><div class="text-[10px] text-on-surface-variant mt-0.5">${pac.convenio}</div></td><td class="p-3 text-right font-mono text-error font-semibold">${formatadorBRL.format(pac.custoTotalPaciente)}</td><td class="p-3 text-right font-mono text-[#2ea84e] font-bold text-base bg-green-50/10">${formatadorBRL.format(pac.faturaTotalPaciente)}</td>`;
+    fragment.appendChild(tr);
+  }); tbody.appendChild(fragment);
+  const somaPorDiaOrdenado = {}; Object.keys(faturamentoPorDia).sort().forEach((d) => { const p = d.split('-'); somaPorDiaOrdenado[`${p[2]}/${p[1]}`] = faturamentoPorDia[d]; });
+  desenharGraficos(somaPorDiaOrdenado, faturamentoPorExame, renderCompleto);
+}
+function desenharGraficos(faturamentoDiario, faturamentoExames, renderCompleto=true) {
+  const confAnimacao = renderCompleto ? {} : { animation:false }; const ctxFat = document.getElementById('graficoFaturamento').getContext('2d'); if (chartFaturamento) chartFaturamento.destroy();
+  chartFaturamento = new Chart(ctxFat, { type:'line', data:{ labels:Object.keys(faturamentoDiario), datasets:[{ label:'Receita Bruta (R$)', data:Object.values(faturamentoDiario), borderColor:'#3ce36a', backgroundColor:'rgba(60, 227, 106, 0.15)', borderWidth:3, pointBackgroundColor:'#ffffff', pointBorderColor:'#3ce36a', pointRadius:4, pointHoverRadius:6, fill:true, tension:0.3 }] }, options:{ ...confAnimacao, responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(context) => formatadorBRL.format(context.parsed.y) } } }, scales:{ y:{ beginAtZero:true, grid:{ color:'rgba(0,0,0,0.05)' }, ticks:{ callback:(value) => `R$ ${value}` } }, x:{ grid:{ display:false }, ticks:{ font:{ family:'Inter', size:10 } } } } } });
+  const ctxTop = document.getElementById('graficoTopExames').getContext('2d'); if (chartTopExames) chartTopExames.destroy(); const top5 = Object.keys(faturamentoExames).map((nome) => ({ nome, valor:faturamentoExames[nome] })).sort((a,b) => b.valor - a.valor).slice(0,5);
+  chartTopExames = new Chart(ctxTop, { type:'bar', data:{ labels:top5.map((item) => item.nome), datasets:[{ label:'Receita Total', data:top5.map((item) => item.valor), backgroundColor:'#001e40', borderRadius:4 }] }, options:{ ...confAnimacao, indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label:(context) => formatadorBRL.format(context.parsed.x) } } }, scales:{ x:{ beginAtZero:true, ticks:{ callback:(value) => `R$ ${value}` } }, y:{ grid:{ display:false }, ticks:{ font:{ family:'Inter', size:10 } } } } } });
+}
+function finalizarCarregamento(teveErro=false) { document.getElementById('loading-grafico1').classList.add('hidden'); document.getElementById('loading-grafico2').classList.add('hidden'); if (teveErro) document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="6" class="p-8 text-center text-error font-bold">Falha ao baixar dados XML.</td></tr>'; }
+function abrirModalJSON() { const jsonFormatado = JSON.stringify({ ok:true, evento:'faturamento.websocket.listar', total_filtrado:dadosAtuaisGlobais.length, registros:dadosAtuaisGlobais }, null, 4); document.getElementById('json-code').textContent = jsonFormatado; document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length; document.getElementById('modal-json').classList.remove('hidden'); }
+function fecharModalJSON() { document.getElementById('modal-json').classList.add('hidden'); }
+</script>
 </body>
 </html>

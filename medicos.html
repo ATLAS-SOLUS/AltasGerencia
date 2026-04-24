@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Atlas Gerência - Médicos Requisitantes</title>
+    <title>Atlas Gerência - Médicos Requisitantes (XML)</title>
     
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
@@ -51,15 +51,12 @@
             <div>
                 <div class="flex items-center gap-2 mb-1">
                     <span class="text-[10px] font-bold text-tertiary-container uppercase tracking-widest bg-tertiary-fixed-dim/20 px-2 py-0.5 rounded-sm">Módulo Comercial / Parcerias</span>
-                    <span id="badge-loading" class="hidden items-center gap-1 text-[10px] font-bold text-primary uppercase tracking-widest bg-primary/10 px-2 py-0.5 rounded-sm">
-                        <span class="material-symbols-outlined text-[14px] animate-spin">sync</span> A Sincronizar Nova API...
-                    </span>
                 </div>
                 <h1 class="font-headline text-2xl font-bold text-on-surface tracking-tight">Médicos Requisitantes</h1>
             </div>
             <div class="flex items-center gap-4">
-                <button onclick="buscarDadosDaAPI()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
-                    <span class="material-symbols-outlined text-[16px]">cloud_download</span> Recarregar Base
+                <button onclick="conectarWebTracker()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[16px]">wifi_protected_setup</span> Reconectar API
                 </button>
                 <button onclick="abrirModalJSON()" class="bg-primary/10 text-primary border border-primary/20 px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors flex items-center gap-2">
                     <span class="material-symbols-outlined text-[16px]">data_object</span> Ver JSON
@@ -71,11 +68,42 @@
         </header>
 
         <div class="flex-grow p-8 overflow-y-auto pb-48">
+
+            <div id="status-conexao-box" class="hidden mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors">
+                <span id="status-icone" class="material-symbols-outlined text-3xl"></span>
+                <div>
+                    <h3 id="status-titulo" class="font-bold text-sm uppercase tracking-wide"></h3>
+                    <p id="status-mensagem" class="text-xs font-medium"></p>
+                </div>
+            </div>
             
             <div class="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant/30 shadow-sm mb-6 flex flex-wrap gap-4 items-end">
-                <div class="flex-1 min-w-[200px]">
+                
+                
+                <div class="flex-[1.35] min-w-[280px] border-r border-outline-variant/30 pr-4">
+                    <label class="block text-[11px] font-bold text-primary uppercase tracking-wide mb-1 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">calendar_month</span> Meses XML para carregar
+                    </label>
+                    <div id="lista-meses" class="w-full bg-primary/5 px-3 py-3 text-sm font-bold text-primary rounded-sm border border-primary/30 min-h-[170px] max-h-[220px] overflow-auto">
+                        <p class="text-sm text-primary/70">Aguardando conexão...</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-3">
+                        <button onclick="selecionarTodosMeses()" class="bg-primary/10 text-primary border border-primary/20 px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-primary/20 transition-colors">
+                            Marcar todos
+                        </button>
+                        <button onclick="limparSelecaoMeses()" class="bg-surface-container-low text-on-surface-variant border border-outline-variant px-3 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:bg-surface-container-high transition-colors">
+                            Limpar
+                        </button>
+                        <button onclick="carregarMesesSelecionados()" class="bg-primary text-on-primary px-4 py-2 rounded-sm text-[10px] font-bold uppercase tracking-wider hover:brightness-110 transition-colors flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[14px]">download</span> Baixar meses XML
+                        </button>
+                    </div>
+                    <p id="meses-helper" class="text-[10px] text-on-surface-variant mt-2 font-bold uppercase tracking-wider">Nenhum mês marcado.</p>
+                </div>
+
+<div class="flex-1 min-w-[180px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Unidade</label>
-                    <select id="filtro-unidade" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none">
+                    <select id="filtro-unidade" onchange="aplicarFiltros()" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none cursor-pointer">
                         <option value="todas">Todas as Unidades</option>
                         <option value="CT">Central (CT)</option>
                         <option value="JSN">Bioteste JSN (Jones dos Santos Neves)</option>
@@ -84,21 +112,22 @@
                         <option value="JM">Jerónimo (JM)</option>
                     </select>
                 </div>
+
                 <div class="flex-1 min-w-[150px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Inicial (Entrada)</label>
                     <div class="relative">
-                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <input type="text" id="data-inicial" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
                 <div class="flex-1 min-w-[150px]">
                     <label class="block text-[11px] font-bold text-on-surface-variant uppercase tracking-wide mb-1">Data Final (Entrada)</label>
                     <div class="relative">
-                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar dados..." disabled>
-                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_month</span>
+                        <input type="text" id="data-final" class="w-full bg-surface-container-low px-3 py-2 text-sm rounded-sm border border-outline-variant focus:border-primary outline-none pl-9" placeholder="A aguardar..." disabled>
+                        <span class="material-symbols-outlined absolute left-2 top-2 text-on-surface-variant text-[18px]">calendar_today</span>
                     </div>
                 </div>
-                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2">
+                <button onclick="aplicarFiltros()" class="bg-primary text-on-primary px-6 py-2 rounded-sm text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-colors h-[38px] flex items-center gap-2 mb-0.5">
                     <span class="material-symbols-outlined text-[16px]">filter_alt</span> Filtrar
                 </button>
             </div>
@@ -114,10 +143,10 @@
                 <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-tertiary-fixed-dim flex flex-col justify-center">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Médico Líder (Top 1)</p>
                     <h3 class="text-2xl font-headline font-bold text-on-surface truncate" id="resumo-medico-top">-</h3>
-                    <p class="text-[10px] text-tertiary-fixed-dim font-bold mt-1" id="resumo-top-qtd">0 exames solicitados</p>
+                    <p class="text-[10px] text-tertiary-container font-bold mt-1" id="resumo-top-qtd">0 exames solicitados</p>
                 </div>
 
-                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-[#a7c8ff] flex flex-col justify-center">
+                <div class="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant/30 shadow-sm border-l-4 border-l-outline-variant flex flex-col justify-center">
                     <p class="text-[10px] font-bold text-on-surface-variant uppercase tracking-widest mb-1">Total de Solicitações</p>
                     <h3 class="text-3xl font-headline font-bold text-on-surface" id="resumo-total">0</h3>
                     <p class="text-[10px] text-on-surface-variant mt-1 font-bold">Exames requisitados no total</p>
@@ -141,7 +170,7 @@
                     </div>
                     <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
                         <canvas id="graficoMedicos"></canvas>
-                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico1" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -154,7 +183,7 @@
                     </h3>
                     <div class="flex-grow relative min-h-[300px] w-full flex items-center justify-center">
                         <canvas id="graficoDiario"></canvas>
-                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2">
+                        <div id="loading-grafico2" class="absolute text-on-surface-variant font-medium flex flex-col items-center gap-2 hidden">
                             <span class="material-symbols-outlined text-4xl animate-spin">sync</span>
                         </div>
                     </div>
@@ -178,6 +207,7 @@
                             </tr>
                         </thead>
                         <tbody id="tabela-dados" class="divide-y divide-outline-variant/20">
+                            <tr><td colspan="5" class="p-8 text-center text-on-surface-variant font-bold">Selecione um mês de referência acima para carregar os dados.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -231,251 +261,529 @@
                     <span class="material-symbols-outlined">close</span>
                 </button>
             </div>
-            <div class="flex-grow bg-[#1e1e1e] p-4 overflow-auto">
-                <pre><code id="json-code" class="text-sm font-mono text-[#a7c8ff]"></code></pre>
+            <div class="flex-grow bg-primary p-4 overflow-auto">
+                <pre><code id="json-code" class="text-sm font-mono text-on-primary"></code></pre>
+            </div>
+            <div class="bg-surface-container-low p-3 border-t border-outline-variant/30 text-xs text-on-surface-variant font-medium text-center">
+                A exibir <span id="json-total-count" class="font-bold">0</span> registos brutos.
             </div>
         </div>
     </div>
 
-    <script src="menu.js"></script>
+        <script src="menu.js"></script>
 
     <script>
-        // ROTA DA NOVA API ATUALIZADA
-        const HTTP_URL = 'https://xmlapi.biotesteinline.shop';
-        
+        const API_BASE_URL = 'https://relatoriov3.biotesteinline.shop';
+        const WS_URL = API_BASE_URL.replace(/^http/, 'ws');
+
+        const UNIDADE_LABELS = {
+            CT: 'Central (CT)',
+            JSN: 'Bioteste JSN (Jones dos Santos Neves)',
+            NP: 'Novo Parque (NP)',
+            RN: 'Rio Novo (RN)',
+            JM: 'Jerónimo (JM)'
+        };
+
+        let wsConnection = null;
         let chartMedicos = null;
         let chartDiario = null;
         let calInicial, calFinal;
-        
-        let baseExamesBruta = []; 
+
+        let baseExamesBruta = [];
         let dadosAtuaisGlobais = [];
+        let mesesDisponiveis = [];
+        let requestCounter = 0;
+        const exportacoesPendentes = new Map();
 
         window.onload = () => {
             const savedUser = localStorage.getItem('atlas_logged_user');
-            if (!savedUser) { window.location.replace('index.html'); return; }
-            buscarDadosDaAPI();
+            if (!savedUser) {
+                window.location.replace('index.html');
+                return;
+            }
+            conectarWebTracker();
         };
 
-        // ==========================================
-        // 1. REQUISIÇÃO REAL À API NOVA
-        // ==========================================
-        async function buscarDadosDaAPI() {
-            document.getElementById('badge-loading').classList.remove('hidden');
-            document.getElementById('loading-grafico1').classList.remove('hidden');
-            document.getElementById('loading-grafico2').classList.remove('hidden');
-            
-            if(chartMedicos) chartMedicos.destroy();
-            if(chartDiario) chartDiario.destroy();
-            
-            try {
-                // AGORA APONTANDO PARA /api/exames COM A API KEY
-                const resposta = await fetch(`${HTTP_URL}/api/exames?api_key=1526&limite=100000`);
-                const dadosJson = await resposta.json();
+        function nextRequestId(prefix = 'req') {
+            requestCounter += 1;
+            return `${prefix}-${Date.now()}-${requestCounter}`;
+        }
 
-                if (resposta.ok && (dadosJson.sucesso || dadosJson.ok) && dadosJson.dados) {
-                    baseExamesBruta = dadosJson.dados;
-                    configurarCalendarioDinamico(baseExamesBruta);
-                    aplicarFiltros();
-                } else {
-                    const msg = dadosJson.mensagem || dadosJson.erro || "O servidor não retornou a lista de exames da nova API.";
-                    alert("Aviso da API: " + msg);
-                }
-            } catch (erro) {
-                console.error("API inacessível:", erro);
-                alert("Falha de conexão com a API. Verifique a sua internet ou o bloqueio de CORS.");
-            } finally {
-                document.getElementById('badge-loading').classList.add('hidden');
-                document.getElementById('loading-grafico1').classList.add('hidden');
-                document.getElementById('loading-grafico2').classList.add('hidden');
+        function enviarRota(route, data = {}, requestId = nextRequestId(route.replace(/\./g, '-'))) {
+            if (!wsConnection || wsConnection.readyState !== WebSocket.OPEN) {
+                throw new Error('WebSocket não está conectado.');
+            }
+            wsConnection.send(JSON.stringify({ route, requestId, data }));
+            return requestId;
+        }
+
+        function mostrarStatusConexao(tipo, mensagem) {
+            const box = document.getElementById('status-conexao-box');
+            const icone = document.getElementById('status-icone');
+            const titulo = document.getElementById('status-titulo');
+            const msg = document.getElementById('status-mensagem');
+
+            box.className = 'mb-6 p-4 rounded-sm border flex items-center gap-3 transition-colors';
+            icone.className = 'material-symbols-outlined text-3xl';
+            icone.classList.remove('animate-spin');
+            box.classList.remove('hidden');
+
+            if (tipo === 'erro') {
+                box.classList.add('bg-error/10', 'border-error', 'text-error');
+                icone.innerText = 'warning';
+                titulo.innerText = 'Erro de Conexão';
+                msg.innerText = mensagem;
+            } else if (tipo === 'sucesso') {
+                box.classList.add('bg-tertiary-fixed-dim/20', 'border-tertiary-fixed-dim', 'text-tertiary-container');
+                icone.innerText = 'check_circle';
+                titulo.innerText = 'Sistema Conectado';
+                msg.innerText = mensagem;
+                setTimeout(() => box.classList.add('hidden'), 4500);
+            } else {
+                box.classList.add('bg-primary/10', 'border-primary/30', 'text-primary');
+                icone.innerText = 'sync';
+                icone.classList.add('animate-spin');
+                titulo.innerText = 'Sincronizando XML';
+                msg.innerText = mensagem;
             }
         }
 
-        // ==========================================
-        // 2. CALENDÁRIO INTELIGENTE
-        // ==========================================
-        function configurarCalendarioDinamico(registros) {
-            const diasSet = new Set();
-            registros.forEach(exame => {
-                if(exame.OH_DataEntr) {
-                    const dataApenas = exame.OH_DataEntr.split('T')[0];
-                    diasSet.add(dataApenas);
+        function conectarWebTracker() {
+            document.getElementById('lista-meses').innerHTML = '<p class="text-sm text-primary/70">Conectando ao motor XML...</p>';
+            mostrarStatusConexao('conectando', `Abrindo canal em ${WS_URL}...`);
+
+            if (wsConnection) {
+                try { wsConnection.close(); } catch (e) {}
+            }
+
+            wsConnection = new WebSocket(WS_URL);
+
+            wsConnection.onopen = () => {
+                mostrarStatusConexao('conectando', 'Canal aberto. Consultando meses XML...');
+                carregarListaMeses();
+            };
+
+            wsConnection.onmessage = (event) => {
+                let msg;
+                try {
+                    msg = JSON.parse(event.data);
+                } catch (erro) {
+                    console.error('Mensagem inválida:', event.data);
+                    return;
+                }
+
+                const route = msg.route || '';
+
+                if (route === 'system.connected') {
+                    if (!mesesDisponiveis.length) carregarListaMeses();
+                    return;
+                }
+
+                if (route === 'pacientes.xml.meses.listar.success' || route === 'pacientes.meses.xml.listar.success') {
+                    mesesDisponiveis = Array.isArray(msg.data?.meses) ? msg.data.meses.slice() : [];
+                    renderizarMesesDisponiveis(mesesDisponiveis);
+                    return;
+                }
+
+                if (route.startsWith('pacientes.xml.exportar.mes.') || route.startsWith('pacientes.exportar.xml.mes.')) {
+                    processarEventosExportacao(msg);
+                    return;
+                }
+
+                if (route.endsWith('.error') || route === 'system.message.error') {
+                    const mensagem = msg.error?.message || 'Erro não detalhado retornado pelo servidor.';
+                    if (exportacoesPendentes.has(msg.requestId)) {
+                        const proc = exportacoesPendentes.get(msg.requestId);
+                        exportacoesPendentes.delete(msg.requestId);
+                        proc.reject(new Error(mensagem));
+                        return;
+                    }
+                    mostrarStatusConexao('erro', mensagem);
+                }
+            };
+
+            wsConnection.onerror = () => {
+                mostrarStatusConexao('erro', `Falha ao conectar em ${WS_URL}.`);
+                finalizarCarregamento(true);
+            };
+
+            wsConnection.onclose = () => {
+                const box = document.getElementById('status-conexao-box');
+                if (!box.classList.contains('bg-error/10')) {
+                    mostrarStatusConexao('erro', 'A conexão com o motor XML foi encerrada.');
+                }
+            };
+        }
+
+        function carregarListaMeses() {
+            try {
+                enviarRota('pacientes.xml.meses.listar', {});
+            } catch (erro) {
+                mostrarStatusConexao('erro', erro.message);
+            }
+        }
+
+        function renderizarMesesDisponiveis(meses) {
+            const lista = document.getElementById('lista-meses');
+
+            if (!meses.length) {
+                lista.innerHTML = '<p class="text-sm text-error font-bold">Nenhum mês encontrado na base XML.</p>';
+                document.getElementById('meses-helper').innerText = 'Nenhum mês disponível.';
+                mostrarStatusConexao('erro', 'Nenhum mês XML encontrado.');
+                return;
+            }
+
+            const ordenados = meses.slice().sort((a, b) => {
+                const av = Number(a.ano) * 100 + Number(a.mes);
+                const bv = Number(b.ano) * 100 + Number(b.mes);
+                return bv - av;
+            });
+
+            lista.innerHTML = ordenados.map((item, index) => {
+                const payload = encodeURIComponent(JSON.stringify({
+                    ano: Number(item.ano),
+                    mes: Number(item.mes),
+                    total: Number(item.total || 0),
+                    label: item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`
+                }));
+                const label = item.label || `${item.ano}-${String(item.mes).padStart(2, '0')}`;
+                const total = Number(item.total || 0);
+                return `
+                    <label class="flex items-center justify-between gap-3 p-3 rounded-md border border-primary/15 bg-surface-container-lowest hover:bg-surface-container-high transition-colors cursor-pointer mb-2 last:mb-0">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <input type="checkbox" class="mes-checkbox accent-[#001e40] w-4 h-4" value="${payload}" onchange="atualizarResumoSelecaoMeses()" ${index === 0 ? 'checked' : ''}>
+                            <div class="min-w-0">
+                                <p class="text-sm font-bold text-primary truncate">${label}</p>
+                                <p class="text-[10px] uppercase tracking-widest text-on-surface-variant font-bold">${total} linhas XML</p>
+                            </div>
+                        </div>
+                        <span class="px-2 py-1 rounded text-[10px] font-bold bg-primary/10 text-primary whitespace-nowrap">${item.ano}</span>
+                    </label>
+                `;
+            }).join('');
+
+            atualizarResumoSelecaoMeses();
+            mostrarStatusConexao('sucesso', `${ordenados.length} mês(es) XML disponíveis.`);
+        }
+
+        function selecionarTodosMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach((el) => { el.checked = true; });
+            atualizarResumoSelecaoMeses();
+        }
+
+        function limparSelecaoMeses() {
+            document.querySelectorAll('.mes-checkbox').forEach((el) => { el.checked = false; });
+            atualizarResumoSelecaoMeses();
+        }
+
+        function obterMesesSelecionados() {
+            return Array.from(document.querySelectorAll('.mes-checkbox:checked')).map((el) => {
+                try {
+                    return JSON.parse(decodeURIComponent(el.value));
+                } catch {
+                    return null;
+                }
+            }).filter(Boolean).sort((a, b) => (Number(b.ano) * 100 + Number(b.mes)) - (Number(a.ano) * 100 + Number(a.mes)));
+        }
+
+        function atualizarResumoSelecaoMeses() {
+            const selecionados = obterMesesSelecionados();
+            const helper = document.getElementById('meses-helper');
+            if (!selecionados.length) {
+                helper.innerText = 'Nenhum mês marcado.';
+                return;
+            }
+            const labels = selecionados.slice(0, 4).map((item) => item.label);
+            const resto = selecionados.length > 4 ? ` +${selecionados.length - 4}` : '';
+            helper.innerText = `${selecionados.length} mês(es) marcados: ${labels.join(', ')}${resto}`;
+        }
+
+        async function carregarMesesSelecionados() {
+            const meses = obterMesesSelecionados();
+            if (!meses.length) {
+                mostrarStatusConexao('erro', 'Marque pelo menos um mês XML.');
+                return;
+            }
+
+            baseExamesBruta = [];
+            dadosAtuaisGlobais = [];
+            document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="5" class="p-8 text-center text-primary font-bold"><span class="material-symbols-outlined animate-spin text-3xl mb-2">sync</span><br>Baixando meses XML selecionados...</td></tr>';
+            document.getElementById('loading-grafico1').classList.remove('hidden');
+            document.getElementById('loading-grafico2').classList.remove('hidden');
+
+            const vistos = new Set();
+            const carregados = [];
+
+            try {
+                for (let i = 0; i < meses.length; i += 1) {
+                    const item = meses[i];
+                    mostrarStatusConexao('conectando', `Baixando ${item.label} (${i + 1}/${meses.length})...`);
+                    const rows = await exportarMesXml(item.ano, item.mes, 400);
+                    rows.forEach((row) => {
+                        const normalizado = normalizarExameXml(row);
+                        const chave = normalizado._registroId || `${normalizado.OH_Codi || ''}::${normalizado.OA_ProgAnal || ''}::${normalizado.X_Barcode || ''}::${normalizado.OH_DataEntr || ''}`;
+                        if (!vistos.has(chave)) {
+                            vistos.add(chave);
+                            baseExamesBruta.push(normalizado);
+                        }
+                    });
+                    carregados.push(`${item.label} (${rows.length})`);
+                }
+
+                popularFiltroUnidades(baseExamesBruta);
+                configurarCalendarioDinamico(baseExamesBruta);
+                aplicarFiltros(true);
+                finalizarCarregamento(false);
+                mostrarStatusConexao('sucesso', `Meses XML sincronizados: ${carregados.join(', ')}`);
+            } catch (erro) {
+                console.error(erro);
+                mostrarStatusConexao('erro', erro.message || 'Falha ao exportar um dos meses XML.');
+                finalizarCarregamento(true);
+            }
+        }
+
+        function exportarMesXml(ano, mes, batchSize = 400) {
+            return new Promise((resolve, reject) => {
+                const requestId = nextRequestId(`xml-exp-${ano}-${String(mes).padStart(2, '0')}`);
+                exportacoesPendentes.set(requestId, { ano, mes, rows: [], resolve, reject });
+                try {
+                    enviarRota('pacientes.xml.exportar.mes', { ano, mes, batchSize }, requestId);
+                } catch (erro) {
+                    exportacoesPendentes.delete(requestId);
+                    reject(erro);
                 }
             });
-            const diasComDados = Array.from(diasSet);
+        }
 
-            const configCalendario = { locale: "pt", dateFormat: "Y-m-d", altInput: true, altFormat: "d/m/Y", enable: diasComDados, disableMobile: "true" };
+        function processarEventosExportacao(msg) {
+            const proc = exportacoesPendentes.get(msg.requestId);
+            if (!proc) return;
 
-            if(calInicial) calInicial.destroy();
-            if(calFinal) calFinal.destroy();
+            const route = msg.route || '';
+            if (route.endsWith('.started')) {
+                const total = Number(msg.data?.total || 0);
+                mostrarStatusConexao('conectando', `Iniciando ${proc.ano}-${String(proc.mes).padStart(2, '0')} com ${total} linha(s)...`);
+                return;
+            }
+
+            if (route.endsWith('.batch')) {
+                const rows = Array.isArray(msg.data?.rows) ? msg.data.rows : [];
+                proc.rows.push(...rows);
+                mostrarStatusConexao('conectando', `Baixando ${proc.ano}-${String(proc.mes).padStart(2, '0')} • lote ${msg.data?.batchNumber || 0} • ${proc.rows.length} linha(s).`);
+                return;
+            }
+
+            if (route.endsWith('.success')) {
+                exportacoesPendentes.delete(msg.requestId);
+                proc.resolve(proc.rows);
+            }
+        }
+
+        function normalizarUrgencia(valor) {
+            const v = String(valor ?? '').trim().toLowerCase();
+            return v === 'true' || v === '1' || v === 's' || v === 'sim';
+        }
+
+        function normalizarExameXml(row) {
+            const dataEntrada = row.OH_DataEntr || row._dateDateTimeIso || row._dateIso || '';
+            const unidade = String(row.OH_Unit || '').trim();
+            const convenio = String(row.OH_Conv || '').trim();
+            const analiseNome = String(row.TA_Desc || row.TA_Mneu || 'Desconhecido').trim();
+            const pacienteNome = [row.PA_Nome || '', row.PA_Cogn || ''].join(' ').replace(/\s+/g, ' ').trim();
+            const medicoNome = [row.RM_Nome || '', row.RM_Cogn || ''].join(' ').replace(/\s+/g, ' ').trim();
+            const medicoRegistro = String(row.RM_CodiRegi || '').trim();
+
+            return {
+                ...row,
+                data_entrada: dataEntrada,
+                unidade,
+                convenio,
+                analise_nome: analiseNome,
+                paciente_nome: pacienteNome || 'Paciente não informado',
+                medico_nome: medicoNome || 'MÉDICO NÃO INFORMADO',
+                medico_registro: medicoRegistro || '-',
+                urgente_bool: normalizarUrgencia(row.Urgente),
+                _registroId: row._registroId || `${row.OH_Codi || ''}-${row.OA_ProgAnal || ''}-${row.X_Barcode || ''}-${dataEntrada}`
+            };
+        }
+
+        function popularFiltroUnidades(registros) {
+            const select = document.getElementById('filtro-unidade');
+            const atual = select.value || 'todas';
+            const codigos = Array.from(new Set(registros.map((item) => (item.unidade || '').trim()).filter(Boolean))).sort();
+
+            select.innerHTML = '<option value="todas">Todas as Unidades</option>';
+            codigos.forEach((codigo) => {
+                const option = document.createElement('option');
+                option.value = codigo;
+                option.innerText = UNIDADE_LABELS[codigo] || `${codigo} (${codigo})`;
+                select.appendChild(option);
+            });
+
+            select.value = codigos.includes(atual) || atual === 'todas' ? atual : 'todas';
+        }
+
+        function convenioPertenceAUnidade(convenioNome, unidadeSelecionada) {
+            if (!convenioNome) return unidadeSelecionada === 'todas' || unidadeSelecionada === 'CT';
+            const conv = convenioNome.toUpperCase().trim();
+
+            if (unidadeSelecionada === 'todas') return true;
+            if (unidadeSelecionada === 'JSN') return conv.endsWith('JSN');
+            if (unidadeSelecionada === 'RN') return conv.endsWith('RN');
+            if (unidadeSelecionada === 'JM') return conv.endsWith('JM');
+            if (unidadeSelecionada === 'NP') return conv.endsWith('NP');
+            if (unidadeSelecionada === 'CT') {
+                if (conv.endsWith('CT')) return true;
+                if (conv.endsWith('JSN') || conv.endsWith('RN') || conv.endsWith('JM') || conv.endsWith('NP')) return false;
+                return true;
+            }
+            return true;
+        }
+
+        function solicitarMesEspecifico() {
+            carregarMesesSelecionados();
+        }
+
+        function parseDataEntrada(dataStr) {
+            if (!dataStr) return null;
+            const str = String(dataStr);
+            if (str.includes('T')) return str.split('T')[0];
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            try {
+                if (str.includes('/')) {
+                    const p = str.split(' ')[0].split('/');
+                    return `${p[2]}-${String(p[1]).padStart(2, '0')}-${String(p[0]).padStart(2, '0')}`;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function configurarCalendarioDinamico(registros) {
+            const diasSet = new Set();
+            registros.forEach((exame) => {
+                const data = parseDataEntrada(exame.data_entrada);
+                if (data) diasSet.add(data);
+            });
+            const diasComDados = Array.from(diasSet).sort();
+            const configCalendario = { locale: 'pt', dateFormat: 'Y-m-d', altInput: true, altFormat: 'd/m/Y', enable: diasComDados, disableMobile: true };
+
+            const dtIniAtual = document.getElementById('data-inicial').value;
+            const dtFimAtual = document.getElementById('data-final').value;
+
+            if (calInicial) calInicial.destroy();
+            if (calFinal) calFinal.destroy();
             document.getElementById('data-inicial').disabled = false;
             document.getElementById('data-final').disabled = false;
 
-            calInicial = flatpickr("#data-inicial", configCalendario);
-            calFinal = flatpickr("#data-final", configCalendario);
+            calInicial = flatpickr('#data-inicial', configCalendario);
+            calFinal = flatpickr('#data-final', configCalendario);
+
+            if (dtIniAtual) calInicial.setDate(dtIniAtual);
+            if (dtFimAtual) calFinal.setDate(dtFimAtual);
         }
 
         function limparFiltros() {
             document.getElementById('filtro-unidade').value = 'todas';
-            if(calInicial) calInicial.clear();
-            if(calFinal) calFinal.clear();
-            aplicarFiltros();
+            if (calInicial) calInicial.clear();
+            if (calFinal) calFinal.clear();
+            aplicarFiltros(true);
         }
 
-        function aplicarFiltros() {
+        function aplicarFiltros(renderCompleto = true) {
             const fUnidade = document.getElementById('filtro-unidade').value;
             const fDataIni = document.getElementById('data-inicial').value;
             const fDataFim = document.getElementById('data-final').value;
 
-            const dadosFiltrados = baseExamesBruta.filter(exame => {
-                if(!exame.OH_DataEntr) return false;
-                const dataExame = exame.OH_DataEntr.split('T')[0];
-                let pUnidade = (fUnidade === 'todas') || (exame.OH_Unit === fUnidade);
-                let pDataIni = (!fDataIni) || (dataExame >= fDataIni);
-                let pDataFim = (!fDataFim) || (dataExame <= fDataFim);
-                return pUnidade && pDataIni && pDataFim;
+            const dadosFiltrados = baseExamesBruta.filter((exame) => {
+                const dataExame = parseDataEntrada(exame.data_entrada);
+                if (!dataExame) return false;
+
+                const pUnidade = (fUnidade === 'todas') || (exame.unidade === fUnidade);
+                const pDataIni = (!fDataIni) || (dataExame >= fDataIni);
+                const pDataFim = (!fDataFim) || (dataExame <= fDataFim);
+                const pConvenioOculto = convenioPertenceAUnidade(exame.convenio, fUnidade);
+
+                return pUnidade && pDataIni && pDataFim && pConvenioOculto;
             });
 
             dadosAtuaisGlobais = dadosFiltrados;
-            atualizarPainel(dadosFiltrados);
+            atualizarPainel(dadosFiltrados, renderCompleto);
         }
 
-        function abrirModalJSON() {
-            const jsonFormatado = JSON.stringify({ 
-                "sucesso": true, "evento": "exame.listar", "foco": "medicos",
-                "registros_filtrados": dadosAtuaisGlobais 
-            }, null, 4);
-            document.getElementById('json-code').textContent = jsonFormatado;
-            document.getElementById('modal-json').classList.remove('hidden');
-        }
-
-        function fecharModalJSON() {
-            document.getElementById('modal-json').classList.add('hidden');
-        }
-
-        // ==========================================
-        // 3. POPUP DO GRÁFICO (PACIENTES DO MÉDICO)
-        // ==========================================
-        function abrirModalDetalhesMedico(nomeMedicoSelecionado) {
-            document.getElementById('modal-detalhes-titulo').innerText = `Solicitações: Dr(a). ${nomeMedicoSelecionado}`;
-            const tbody = document.getElementById('tabela-detalhes-medico');
-            tbody.innerHTML = '';
-
-            const examesDoMedico = dadosAtuaisGlobais.filter(ex => {
-                let nome = `${ex.RM_Nome || ''} ${ex.RM_Cogn || ''}`.trim();
-                if(nome === '') nome = "MÉDICO NÃO INFORMADO";
-                return nome === nomeMedicoSelecionado;
-            }).sort((a, b) => new Date(b.criado_em || b.OH_DataEntr || 0) - new Date(a.criado_em || a.OH_DataEntr || 0));
-
-            document.getElementById('modal-detalhes-total').innerText = `${examesDoMedico.length} exames pedidos`;
-
-            examesDoMedico.forEach(exame => {
-                const dataVis = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0].split('-').reverse().join('/') : 'N/A';
-                const pacienteStr = `${exame.PA_Nome || ''} ${exame.PA_Cogn || ''}`.trim();
-                const exameNome = exame.TA_Desc || exame.OA_Anal || "Desconhecido";
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
-                tr.innerHTML = `
-                    <td class="p-3 font-mono text-primary">${dataVis}</td>
-                    <td class="p-3 font-bold text-on-surface">${pacienteStr}</td>
-                    <td class="p-3 text-on-surface-variant font-medium">${exameNome}</td>
-                    <td class="p-3 text-center"><span class="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded font-bold">${exame.OH_Unit || 'N/A'}</span></td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('modal-detalhes-medico').classList.remove('hidden');
-        }
-
-        function fecharModalDetalhes() {
-            document.getElementById('modal-detalhes-medico').classList.add('hidden');
-        }
-
-        // ==========================================
-        // 4. RENDERIZAÇÃO DA PÁGINA (LÓGICA DE MÉDICOS)
-        // ==========================================
-        function atualizarPainel(dados) {
+        function atualizarPainel(dados, renderCompleto) {
             let totalExames = 0;
-            let agrupamentoMedicos = {}; 
-            let somaPorDia = {};
-
+            const agrupamentoMedicos = {};
+            const somaPorDia = {};
             const tbody = document.getElementById('tabela-dados');
             tbody.innerHTML = '';
 
-            if(dados.length === 0) {
+            if (!dados.length) {
                 document.getElementById('resumo-medicos').innerText = '0';
                 document.getElementById('resumo-medico-top').innerText = '-';
-                document.getElementById('resumo-top-qtd').innerText = '0 exames';
+                document.getElementById('resumo-top-qtd').innerText = '0 exames solicitados';
                 document.getElementById('resumo-total').innerText = '0';
                 document.getElementById('resumo-media').innerText = '0';
-                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-error font-bold">Nenhuma solicitação encontrada no período.</td></tr>`;
-                if(chartMedicos) chartMedicos.destroy();
-                if(chartDiario) chartDiario.destroy();
+                if (renderCompleto && baseExamesBruta.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-error font-bold">Nenhuma solicitação XML encontrada no filtro.</td></tr>';
+                }
+                if (chartMedicos) chartMedicos.destroy();
+                if (chartDiario) chartDiario.destroy();
                 return;
             }
 
-            dados.forEach(exame => {
-                totalExames++; 
-                
-                // Trata o nome do médico usando os campos da nova API
-                let nomeMedico = `${exame.RM_Nome || ''} ${exame.RM_Cogn || ''}`.trim();
-                let crm = exame.RM_CodiRegi || '-';
+            dados.forEach((exame) => {
+                totalExames += 1;
 
-                if (nomeMedico === "") {
-                    nomeMedico = "MÉDICO NÃO INFORMADO";
-                    crm = "-";
-                }
+                const nomeMedico = exame.medico_nome || 'MÉDICO NÃO INFORMADO';
+                const crm = exame.medico_registro || '-';
+                const nomeExame = exame.analise_nome || 'Desconhecido';
+                const dataRaw = parseDataEntrada(exame.data_entrada) || 'N/A';
 
-                const nomeExame = exame.TA_Desc || exame.OA_Anal || "Desconhecido";
-                
-                // Mapeia Fluxo Diário
-                const dataRaw = exame.OH_DataEntr ? exame.OH_DataEntr.split('T')[0] : 'N/A';
-                if(dataRaw !== 'N/A') {
+                if (dataRaw !== 'N/A') {
                     somaPorDia[dataRaw] = (somaPorDia[dataRaw] || 0) + 1;
                 }
 
-                // Mapeia Médicos e os seus exames favoritos
-                if(!agrupamentoMedicos[nomeMedico]) {
-                    agrupamentoMedicos[nomeMedico] = { crm: crm, total: 0, examesPedidos: {} };
+                if (!agrupamentoMedicos[nomeMedico]) {
+                    agrupamentoMedicos[nomeMedico] = { crm, total: 0, examesPedidos: {} };
                 }
-                agrupamentoMedicos[nomeMedico].total++;
+
+                agrupamentoMedicos[nomeMedico].total += 1;
                 agrupamentoMedicos[nomeMedico].examesPedidos[nomeExame] = (agrupamentoMedicos[nomeMedico].examesPedidos[nomeExame] || 0) + 1;
             });
 
-            // Quantos médicos distintos? (Descontando o "Não informado")
             const listaNomes = Object.keys(agrupamentoMedicos);
             let numMedicosAtivos = listaNomes.length;
-            if(agrupamentoMedicos["MÉDICO NÃO INFORMADO"]) numMedicosAtivos--;
+            if (agrupamentoMedicos['MÉDICO NÃO INFORMADO']) numMedicosAtivos -= 1;
 
-            // Acha o Top Médico
-            let topMedico = "-";
+            let topMedico = '-';
             let topQtd = 0;
-            
-            // Filtra o não informado da conta do Top 1
-            const medicosReais = listaNomes.filter(n => n !== "MÉDICO NÃO INFORMADO");
-            if(medicosReais.length > 0) {
-                topMedico = medicosReais.reduce((a, b) => agrupamentoMedicos[a].total > agrupamentoMedicos[b].total ? a : b);
+
+            const medicosReais = listaNomes.filter((n) => n !== 'MÉDICO NÃO INFORMADO');
+            if (medicosReais.length > 0) {
+                topMedico = medicosReais.reduce((a, b) => (agrupamentoMedicos[a].total > agrupamentoMedicos[b].total ? a : b));
                 topQtd = agrupamentoMedicos[topMedico].total;
             }
 
             const mediaPorMedico = numMedicosAtivos > 0 ? (totalExames / numMedicosAtivos) : 0;
 
             document.getElementById('resumo-medicos').innerText = numMedicosAtivos;
-            document.getElementById('resumo-medico-top').innerText = topMedico !== "-" ? `Dr(a). ${topMedico}` : "-";
+            document.getElementById('resumo-medico-top').innerText = topMedico !== '-' ? `Dr(a). ${topMedico}` : '-';
             document.getElementById('resumo-top-qtd').innerText = `${topQtd} exames solicitados`;
             document.getElementById('resumo-total').innerText = totalExames;
             document.getElementById('resumo-media').innerText = mediaPorMedico.toFixed(1);
 
-            // Ordena o array de médicos pelo total de requisições
-            const arrayOrdenado = listaNomes.map(n => ({ nome: n, ...agrupamentoMedicos[n] })).sort((a,b) => b.total - a.total);
+            const arrayOrdenado = listaNomes.map((n) => ({ nome: n, ...agrupamentoMedicos[n] })).sort((a, b) => b.total - a.total);
+            const medicosView = renderCompleto ? arrayOrdenado : arrayOrdenado.slice(0, 100);
 
-            // Preenche Tabela
-            arrayOrdenado.forEach((medico, index) => {
-                const exameFav = Object.keys(medico.examesPedidos).reduce((a,b) => medico.examesPedidos[a] > medico.examesPedidos[b] ? a : b);
-                const pct = ((medico.total / totalExames) * 100).toFixed(1);
-                
-                const medalha = index === 0 && medico.nome !== "MÉDICO NÃO INFORMADO" ? '<span class="material-symbols-outlined text-yellow-500 text-sm ml-1">workspace_premium</span>' : '';
-                const corNome = medico.nome === "MÉDICO NÃO INFORMADO" ? 'text-error italic' : 'text-on-surface font-bold';
+            const fragment = document.createDocumentFragment();
+            medicosView.forEach((medico, index) => {
+                const exameFav = Object.keys(medico.examesPedidos).reduce((a, b) => (medico.examesPedidos[a] > medico.examesPedidos[b] ? a : b));
+                const pct = totalExames > 0 ? ((medico.total / totalExames) * 100).toFixed(1) : '0.0';
+
+                const medalha = index === 0 && medico.nome !== 'MÉDICO NÃO INFORMADO'
+                    ? '<span class="material-symbols-outlined text-yellow-500 text-sm ml-1">workspace_premium</span>'
+                    : '';
+                const corNome = medico.nome === 'MÉDICO NÃO INFORMADO' ? 'text-error italic' : 'text-on-surface font-bold';
 
                 const tr = document.createElement('tr');
                 tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
@@ -488,28 +796,31 @@
                         <span class="bg-surface-container-high text-on-surface-variant px-2 py-1 text-[10px] rounded-md font-bold tracking-wider">${exameFav}</span>
                     </td>
                 `;
-                tbody.appendChild(tr);
+                fragment.appendChild(tr);
             });
+            tbody.appendChild(fragment);
 
             const dadosGraficoTop = {};
-            arrayOrdenado.filter(m => m.nome !== "MÉDICO NÃO INFORMADO").slice(0, 10).forEach(m => {
+            arrayOrdenado.filter((m) => m.nome !== 'MÉDICO NÃO INFORMADO').slice(0, 10).forEach((m) => {
                 dadosGraficoTop[m.nome] = m.total;
             });
 
             const somaPorDiaOrdenado = {};
-            Object.keys(somaPorDia).sort().forEach(d => {
+            Object.keys(somaPorDia).sort().forEach((d) => {
                 const p = d.split('-');
                 somaPorDiaOrdenado[`${p[2]}/${p[1]}`] = somaPorDia[d];
             });
 
-            desenharGraficos(dadosGraficoTop, somaPorDiaOrdenado);
+            desenharGraficos(dadosGraficoTop, somaPorDiaOrdenado, renderCompleto);
         }
 
-        function desenharGraficos(dadosTop, dadosDias) {
+        function desenharGraficos(dadosTop, dadosDias, renderCompleto) {
             const ctxMedicos = document.getElementById('graficoMedicos').getContext('2d');
+            const confAnimacao = renderCompleto ? {} : { animation: false };
+
             if (chartMedicos) chartMedicos.destroy();
 
-            const coresBarra = ['#001e40', '#003366', '#1f477b', '#3a5f94', '#55656d', '#799dd6', '#a7c8ff', '#b8c9d3', '#d1e2ec', '#f0edec'];
+            const coresBarra = ['#001e40', '#3ce36a', '#ba1a1a', '#c3c6d1', '#43474f', '#001e40', '#3ce36a', '#ba1a1a', '#c3c6d1', '#43474f'];
 
             chartMedicos = new Chart(ctxMedicos, {
                 type: 'bar',
@@ -523,11 +834,13 @@
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false,
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' } },
-                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, maxRotation: 45, minRotation: 45 } } 
+                        x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 9 }, maxRotation: 45, minRotation: 45 } }
                     },
                     onHover: (event, chartElement) => {
                         event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
@@ -552,19 +865,88 @@
                     datasets: [{
                         label: 'Exames Solicitados',
                         data: Object.values(dadosDias),
-                        borderColor: '#3ce36a', backgroundColor: 'rgba(60, 227, 106, 0.1)', 
-                        borderWidth: 3, pointBackgroundColor: '#ffffff', pointBorderColor: '#3ce36a',
-                        pointRadius: 4, pointHoverRadius: 6, fill: true, tension: 0.3
+                        borderColor: '#3ce36a',
+                        backgroundColor: 'rgba(60, 227, 106, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#ffffff',
+                        pointBorderColor: '#3ce36a',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.3
                     }]
                 },
                 options: {
-                    responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+                    ...confAnimacao,
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
                     scales: {
                         y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { stepSize: 1 } },
                         x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } }
                     }
                 }
             });
+        }
+
+        function abrirModalDetalhesMedico(nomeMedicoSelecionado) {
+            document.getElementById('modal-detalhes-titulo').innerText = `Solicitações: Dr(a). ${nomeMedicoSelecionado}`;
+            const tbody = document.getElementById('tabela-detalhes-medico');
+            tbody.innerHTML = '';
+
+            const examesDoMedico = dadosAtuaisGlobais
+                .filter((ex) => (ex.medico_nome || 'MÉDICO NÃO INFORMADO') === nomeMedicoSelecionado)
+                .sort((a, b) => new Date(b.data_entrada || 0) - new Date(a.data_entrada || 0));
+
+            document.getElementById('modal-detalhes-total').innerText = `${examesDoMedico.length} exame(s) pedidos`;
+
+            examesDoMedico.forEach((exame) => {
+                const dataIso = parseDataEntrada(exame.data_entrada);
+                const dataVis = dataIso ? dataIso.split('-').reverse().join('/') : 'N/A';
+                const pacienteStr = exame.paciente_nome || 'Paciente não informado';
+                const exameNome = exame.analise_nome || 'Desconhecido';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-surface-container-high transition-colors border-b border-outline-variant/10';
+                tr.innerHTML = `
+                    <td class="p-3 font-mono text-primary">${dataVis}</td>
+                    <td class="p-3 font-bold text-on-surface">${pacienteStr}</td>
+                    <td class="p-3 text-on-surface-variant font-medium">${exameNome}</td>
+                    <td class="p-3 text-center"><span class="bg-primary/10 text-primary text-[10px] px-1.5 py-0.5 rounded font-bold">${exame.unidade || 'N/A'}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('modal-detalhes-medico').classList.remove('hidden');
+        }
+
+        function fecharModalDetalhes() {
+            document.getElementById('modal-detalhes-medico').classList.add('hidden');
+        }
+
+        function abrirModalJSON() {
+            const jsonFormatado = JSON.stringify({
+                sucesso: true,
+                evento: 'pacientes.xml.exportar.mes.batch',
+                foco: 'medicos_requisitantes',
+                total_filtrado: dadosAtuaisGlobais.length,
+                registros: dadosAtuaisGlobais
+            }, null, 4);
+            document.getElementById('json-code').textContent = jsonFormatado;
+            document.getElementById('json-total-count').textContent = dadosAtuaisGlobais.length;
+            document.getElementById('modal-json').classList.remove('hidden');
+        }
+
+        function fecharModalJSON() {
+            document.getElementById('modal-json').classList.add('hidden');
+        }
+
+        function finalizarCarregamento(teveErro) {
+            document.getElementById('loading-grafico1').classList.add('hidden');
+            document.getElementById('loading-grafico2').classList.add('hidden');
+            if (teveErro) {
+                document.getElementById('tabela-dados').innerHTML = '<tr><td colspan="5" class="p-8 text-center text-error font-bold">A transferência falhou. Tente reconectar.</td></tr>';
+            }
         }
     </script>
 </body>

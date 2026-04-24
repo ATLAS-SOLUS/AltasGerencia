@@ -1,40 +1,54 @@
 {
-    "name": "atlas-gerencia",
-    "version": "1.0.0",
-    "main": "main.js",
-    "scripts": {
-        "start": "electron .",
-        "dist": "electron-builder --win"
+  "name": "atlas-gerencia",
+  "version": "1.0.3",
+  "description": "Sistema Atlas Gerencia com instalador e atualização automática",
+  "author": "Atlas Solus",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "dist": "electron-builder --win",
+    "publish": "electron-builder --publish always"
+  },
+  "build": {
+    "appId": "com.atlaslab.gerencia",
+    "productName": "Atlas Gerencia",
+    "directories": {
+      "output": "dist"
     },
-    "build": {
-        "appId": "com.atlaslab.gerencia",
-        "productName": "Atlas Gerencia",
-        "directories": {
-            "output": "dist"
-        },
-        "win": {
-            "target": [
-                {
-                    "target": "nsis",
-                    "arch": [
-                        "x64",
-                        "ia32"
-                    ]
-                }
-            ],
-            "icon": "icone.ico"
-        },
-        "nsis": {
-            "oneClick": false,
-            "allowToChangeInstallationDirectory": true,
-            "createDesktopShortcut": true,
-            "createStartMenuShortcut": true,
-            "shortcutName": "Atlas Gerencia",
-            "artifactName": "${productName} Setup ${version}.${ext}"
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "ia32"
+          ]
         }
+      ],
+      "icon": "icone.ico"
     },
-    "devDependencies": {
-        "electron": "30.0.0",
-        "electron-builder": "^24.13.3"
-    }
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Atlas Gerencia",
+      "artifactName": "${productName} Setup ${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ATLAS-SOLUS",
+        "repo": "AltasGerencia"
+      }
+    ]
+  },
+  "devDependencies": {
+    "electron": "30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "electron-updater": "^6.1.1"
+  }
 }
